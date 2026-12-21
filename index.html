@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Praktisin generator dokumen</title>
+<meta name="claude:search" content="Praktisin, situs generator dokumen online berbahasa Indonesia. Pilih dokumen seperti invoice, kuitansi, surat penawaran, surat jalan, nota, CV, surat lamaran, sertifikat, atau surat resmi, isi formulir, lihat pratinjau langsung, lalu unduh PDF. Ada galeri template, pencarian, dan draf lokal. Tampilan putih dan indigo. Invoice maker, receipt generator, CV builder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Buat invoice, kuitansi, surat penawaran, CV, dan dokumen lain langsung dari browser, lalu unduh sebagai PDF.">
+<meta name="theme-color" content="#4F46E5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234F46E5' fill-rule='evenodd' d='M7 2h12l9 9v3.500a8 8 0 0 1-8 8h-6V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 11v3.500h4a1.75 1.75 0 0 0 0-3.500Z'/%3E%3Cpath fill='%23A5B4FC' d='M19 2l9 9h-7a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 32 32"><path fill="#4F46E5" fill-rule="evenodd" d="M7 2h12l9 9v3.500a8 8 0 0 1-8 8h-6V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 11v3.500h4a1.75 1.75 0 0 0 0-3.500Z"/><path fill="#A5B4FC" d="M19 2l9 9h-7a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="logo-w" viewBox="0 0 32 32"><path fill="#fff" fill-rule="evenodd" d="M7 2h12l9 9v3.500a8 8 0 0 1-8 8h-6V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 11v3.500h4a1.75 1.75 0 0 0 0-3.500Z"/><path fill="#818CF8" d="M19 2l9 9h-7a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+<symbol id="arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
+<symbol id="award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /></symbol>
+<symbol id="briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+<symbol id="building-2" viewBox="0 0 24 24"><path d="M10 12h4" /> <path d="M10 8h4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /> <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol>
+<symbol id="calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+<symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" /></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="file-badge" viewBox="0 0 24 24"><path d="M13 22h5a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.3" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="m7.69 16.479 1.29 4.88a.5.5 0 0 1-.698.591l-1.843-.849a1 1 0 0 0-.879.001l-1.846.85a.5.5 0 0 1-.692-.593l1.29-4.88" /> <circle cx="6" cy="14" r="3" /></symbol>
+<symbol id="file-check" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="m9 15 2 2 4-4" /></symbol>
+<symbol id="file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+<symbol id="graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+<symbol id="id-card" viewBox="0 0 24 24"><path d="M13 19a4 4 0 0 0-8 0" /> <path d="M16 10h2" /> <path d="M16 14h2" /> <circle cx="9" cy="12" r="3" /> <rect x="2" y="5" width="20" height="14" rx="2" /></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+<symbol id="landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol>
+<symbol id="layout-template" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" /></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /></symbol>
+<symbol id="loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+<symbol id="monitor-smartphone" viewBox="0 0 24 24"><path d="M10 14v4" /> <path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" /> <path d="M7 18h4" /> <rect x="15" y="9" width="7" height="12" rx="2" /></symbol>
+<symbol id="palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="pen-line" viewBox="0 0 24 24"><path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+<symbol id="receipt" viewBox="0 0 24 24"><path d="M12 17V7" /> <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" /> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></symbol>
+<symbol id="receipt-text" viewBox="0 0 24 24"><path d="M13 16H8" /> <path d="M14 8H8" /> <path d="M16 12H8" /> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></symbol>
+<symbol id="rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" /></symbol>
+<symbol id="trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+<symbol id="user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+<symbol id="zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></symbol>
+<symbol id="zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="8" x2="14" y1="11" y2="11" /></symbol>
+</defs></svg>
+<a class="skip" href="#utama" data-skip>Lewati ke konten utama</a>
+
+<header class="nav" id="nav"><div class="wrap">
+  <a class="logo" href="#beranda" aria-label="Praktisin, ke beranda"><svg aria-hidden="true"><use href="#logo"/></svg>Praktisin</a>
+  <nav aria-label="Navigasi utama"><ul>
+    <li><a href="#beranda" data-nav="beranda">Beranda</a></li>
+    <li><button type="button" id="megab" aria-expanded="false" aria-controls="mega" data-nav="dokumen">Buat Dokumen <svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></li>
+    <li><a href="#template" data-nav="template">Template</a></li>
+    <li><a href="#cara-kerja">Cara Kerja</a></li>
+    <li><a href="#faq">FAQ</a></li></ul></nav>
+  <div class="end">
+    <button type="button" class="ib" data-act="search" aria-label="Cari dokumen"><svg class="i" aria-hidden="true"><use href="#search"/></svg></button>
+    <a class="btn pri" href="#dokumen">Buat Dokumen <svg class="i go" aria-hidden="true"><use href="#arrow-right"/></svg></a>
+    <button type="button" class="ib burger" data-act="menu" aria-label="Buka menu"><svg class="i" aria-hidden="true"><use href="#menu"/></svg></button>
+  </div></div>
+  <div class="mega wrap" id="mega" hidden></div>
+</header>
+
+<main id="utama" tabindex="-1" style="outline:0">
+<!-- ================= BERANDA ================= -->
+<div id="v-home">
+<section class="hero" aria-labelledby="h-hero"><div class="field" aria-hidden="true"></div>
+  <div class="wrap in">
+    <div>
+      <p class="tag"><svg class="i" aria-hidden="true"><use href="#file-text"/></svg> Generator Dokumen Online</p>
+      <h1 id="h-hero"><span>Buat Dokumen</span> <span>Profesional dalam</span> <span><em>Hitungan Menit.</em></span></h1>
+      <p class="lead">Buat invoice, kuitansi, surat penawaran, CV, dan berbagai dokumen lainnya dengan mudah. Pilih template, isi data, lalu unduh dokumen dalam format PDF.</p>
+      <div class="cta"><a class="btn pri lg" href="#buat-invoice">Buat Dokumen Gratis <svg class="i go" aria-hidden="true"><use href="#arrow-right"/></svg></a><a class="btn out lg" href="#template">Lihat Template</a></div>
+      <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Tanpa perlu daftar</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Gratis digunakan</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Langsung unduh PDF</li></ul>
+    </div>
+    <div class="demo" id="demo" role="group" aria-label="Contoh generator invoice yang bisa dicoba"></div>
+  </div>
+</section>
+
+<section class="find dark" aria-labelledby="h-find"><div class="wrap in">
+  <h2 id="h-find">Dokumen apa yang ingin kamu buat?</h2>
+  <div><div class="sb" id="sb-home"></div><div class="chips x" id="quick" aria-label="Pencarian cepat"></div></div>
+</div></section>
+
+<section class="sec wrap" aria-labelledby="h-pop">
+  <div class="sec-h"><p class="tag">Generator Dokumen</p><h2 id="h-pop">Mulai dari dokumen yang kamu butuhkan.</h2><p class="lead">Temukan berbagai jenis dokumen untuk kebutuhan bisnis, pekerjaan, pendidikan, dan administrasi sehari-hari.</p></div>
+  <div class="grid3" id="pop"></div>
+  <div class="mid"><a class="btn out" href="#dokumen">Lihat Semua Dokumen</a></div>
+</section>
+
+<section class="sec wrap" id="cara-kerja" style="background:var(--bg2)" aria-labelledby="h-how">
+  <div class="sec-h"><h2 id="h-how">Buat dokumen dalam 3 langkah mudah.</h2><p class="lead">Tanpa proses yang rumit. Selesaikan dokumenmu langsung dari browser.</p></div>
+  <ol class="steps" id="steps">
+    <li><div class="pic" id="st1" aria-hidden="true" style="background:var(--soft)"></div><p class="no"><span>1</span></p><h3>Pilih Dokumen</h3><p>Pilih jenis dokumen dan template yang sesuai dengan kebutuhanmu.</p></li>
+    <li><div class="pic" aria-hidden="true"><div class="ff"><div>Nama pelanggan<i class="on">PT Maju Bersama <svg class="i s" aria-hidden="true"><use href="#check"/></svg></i></div><div>Harga satuan<i>Rp1.500.000</i></div><p class="t"><span>Total</span><span>Rp1.500.000</span></p></div></div><p class="no"><span>2</span></p><h3>Isi Informasi</h3><p>Masukkan data yang diperlukan dan lihat hasilnya secara langsung.</p></li>
+    <li><div class="pic" id="st3" aria-hidden="true" style="background:#E0E7FF"></div><p class="no"><span>3</span></p><h3>Unduh PDF</h3><p>Periksa kembali dokumenmu, lalu unduh dalam format PDF siap digunakan.</p></li>
+  </ol>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-tpl">
+  <div class="sec-h row"><div><h2 id="h-tpl">Template profesional untuk setiap kebutuhan.</h2><p class="lead">Pilih tampilan yang sesuai dengan identitas dan kebutuhan dokumenmu.</p></div><a class="btn out" href="#template">Jelajahi Semua Template</a></div>
+  <div class="tgrid" id="show4"></div>
+</section>
+
+<section class="sec wrap" style="background:var(--soft)" aria-labelledby="h-ben"><div class="ben">
+  <div class="stage dark" id="stage"></div>
+  <div><h2 id="h-ben">Lebih mudah, lebih cepat, lebih praktis.</h2>
+  <ul class="bl">
+    <li><svg class="i" aria-hidden="true"><use href="#monitor-smartphone"/></svg><h3>Tanpa Instalasi</h3><p>Gunakan langsung melalui browser di laptop maupun smartphone.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#layout-template"/></svg><h3>Template Profesional</h3><p>Gunakan format dokumen yang rapi dan mudah disesuaikan.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#calculator"/></svg><h3>Perhitungan Otomatis</h3><p>Subtotal, diskon, dan total transaksi dihitung secara otomatis.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#eye"/></svg><h3>Pratinjau Langsung</h3><p>Lihat perubahan dokumen setiap kali kamu mengisi data.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#palette"/></svg><h3>Mudah Disesuaikan</h3><p>Tambahkan logo, ubah warna, dan sesuaikan informasi perusahaan.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#shield-check"/></svg><h3>Privasi Dokumen</h3><p>Dokumen disusun di browsermu. Isi formulir tidak dikirim ke server Praktisin.</p></li>
+  </ul></div>
+</div></section>
+
+<section class="sec wrap" aria-labelledby="h-aud">
+  <div class="sec-h"><h2 id="h-aud">Dirancang untuk berbagai kebutuhan.</h2></div>
+  <div class="aud" id="aud"></div>
+</section>
+
+<section class="sec wrap" id="faq" style="background:var(--bg2)" aria-labelledby="h-faq"><div class="faq">
+  <div><h2 id="h-faq">Pertanyaan yang sering diajukan.</h2><div class="trust"><h3>Isi dokumenmu tetap di perangkatmu</h3><p>Pratinjau dan PDF dibuat di dalam browser. Draf hanya tersimpan saat kamu memintanya, dan bisa kamu hapus kapan saja.</p><a class="lnk" href="#privasi">Baca Kebijakan Privasi <svg class="i go" aria-hidden="true"><use href="#arrow-right"/></svg></a></div></div><div class="acc" id="acc"></div>
+</div></section>
+
+<section class="end-cta dark" aria-labelledby="h-end"><div class="wrap in">
+  <div style="padding-block:clamp(48px,6vw,88px)"><h2 id="h-end">Siap membuat dokumen pertamamu?</h2><p>Mulai sekarang dan buat dokumen profesional dalam beberapa langkah sederhana.</p>
+  <div class="cta"><a class="btn wht lg" href="#buat-invoice">Buat Dokumen Gratis <svg class="i go" aria-hidden="true"><use href="#arrow-right"/></svg></a><span>Tanpa daftar. Tanpa instalasi.</span></div></div>
+  <div class="crop" id="crop" aria-hidden="true"></div>
+</div></section>
+</div>
+
+<div id="v-dokumen" hidden></div>
+<div id="v-template" hidden></div>
+<div id="v-info" hidden></div>
+<div id="v-editor" class="ed" data-tab="isi" hidden></div>
+</main>
+
+<footer class="foot dark" id="foot"><div class="wrap">
+  <div class="top">
+    <div><a class="logo" href="#beranda"><svg aria-hidden="true"><use href="#logo-w"/></svg>Praktisin</a><p>Platform pembuatan dokumen online untuk membantu pekerjaan dan kebutuhan administrasimu menjadi lebih praktis.</p><p class="tl">Buat Dokumen, Jadi Lebih Praktis.</p></div>
+    <div><h2>Produk</h2><ul><li><a href="#dokumen">Semua Dokumen</a></li><li><a href="#template">Template</a></li><li><a href="#buat-invoice">Invoice Generator</a></li><li><a href="#buat-kuitansi">Kuitansi</a></li><li><a href="#buat-penawaran">Surat Penawaran</a></li></ul></div>
+    <div><h2>Kategori</h2><ul><li><a href="#dokumen-bisnis">Dokumen Bisnis</a></li><li><a href="#dokumen-pekerjaan">Dokumen Pekerjaan</a></li><li><a href="#dokumen-pendidikan">Dokumen Pendidikan</a></li><li><a href="#dokumen-administrasi">Dokumen Administrasi</a></li></ul></div>
+    <div><h2>Informasi</h2><ul><li><a href="#tentang">Tentang Praktisin</a></li><li><a href="#cara-kerja">Cara Kerja</a></li><li><a href="#faq">FAQ</a></li><li id="kontak-li" hidden><a id="kontak-a">Hubungi Kami</a></li></ul></div>
+    <div><h2>Legal</h2><ul><li><a href="#privasi">Kebijakan Privasi</a></li><li><a href="#syarat">Syarat dan Ketentuan</a></li><li><a href="#cookie">Kebijakan Cookie</a></li></ul></div>
+  </div>
+  <p class="bot">© 2026 Praktisin. Hak cipta dilindungi.</p>
+</div></footer>
+
+<div id="hbar" hidden><button type="button" class="btn out" data-act="search"><svg class="i" aria-hidden="true"><use href="#search"/></svg> Cari</button><a class="btn pri" href="#dokumen">Buat Dokumen <svg class="i go" aria-hidden="true"><use href="#arrow-right"/></svg></a></div>
+
+<dialog id="dnav" aria-label="Menu"></dialog>
+<dialog id="dsearch" aria-label="Cari dokumen"><div class="sb" id="sb-dlg"></div></dialog>
+<dialog id="dprev" aria-labelledby="pv-t"></dialog>
+<dialog id="dfull" aria-label="Pratinjau layar penuh"></dialog>
+<dialog id="ddone" aria-labelledby="dn-t"></dialog>
+<dialog id="dask" aria-labelledby="ak-t"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/fonts-data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/site.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
