@@ -131,6 +131,14 @@ test('hero memakai data invoice yang sama dengan editor', async ({ page }) => {
   await page.goto('/');
   await page.locator('#hd-no').fill('INV-HERO-1');
   await page.locator('#hd-cu').fill('CV Sinar Jaya');
+  // kursor di tengah teks tetap di tempatnya saat mengetik (input terkontrol dari store)
+  await page.locator('#hd-cu').evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3));
+  await page.keyboard.type('XY');
+  await expect(page.locator('#hd-cu')).toHaveValue('CV XYSinar Jaya');
+  expect(await page.locator('#hd-cu').evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(5);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(page.locator('#hd-cu')).toHaveValue('CV Sinar Jaya');
   const total = page.locator('#hd-t');
   const before = await total.textContent();
   await page.getByRole('button', { name: /Tambah jumlah Desain Identitas Brand/ }).click();

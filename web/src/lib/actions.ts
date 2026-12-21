@@ -4,7 +4,7 @@ import { calc } from '@/lib/engine/calc';
 import { fresh, clone } from '@/lib/documents/state';
 import { getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
-import { getState, peekState, setState, bumpGen } from '@/lib/store';
+import { getState, peekState, setState } from '@/lib/store';
 
 const CARRY = ['logo', 'biz', 'bizPic', 'bizAddr', 'bizPhone', 'bizEmail', 'cust', 'custCo', 'custAddr', 'custPhone', 'custEmail', 'items', 'cur', 'signer', 'signImg', 'role', 'place', 'name', 'email', 'phone', 'addr', 'edu'];
 
@@ -60,9 +60,6 @@ export const emptyDocument = (id: string): DocState => {
 /** Pilih template untuk sebuah dokumen tanpa menghapus data. */
 export const chooseTemplate = (id: string, tid: string): string => {
   const S = getState(id);
-  S.tpl = tid;
-  S.accent = S.font = null;
-  if (S.touched) S.dirty = true;
-  bumpGen(id);
+  setState(id, { ...S, tpl: tid, accent: null, font: null, dirty: S.touched || S.dirty });
   return getDoc(id)?.tpls.find((q) => q.id === tid)?.name || tid;
 };

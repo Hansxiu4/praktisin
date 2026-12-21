@@ -1,5 +1,7 @@
 /* Keadaan dokumen per jenis selama tab terbuka (setara P.S di prototipe) dan draf di localStorage.
-   Modul ini tidak memakai React; komponen berlangganan lewat useSyncExternalStore. */
+   Modul ini tidak memakai React; komponen berlangganan lewat useSyncExternalStore.
+   Keadaan tidak pernah diubah di tempat: setiap perubahan membuat objek baru, sehingga
+   referensi dari getState(id) bisa dipakai langsung sebagai snapshot dan dependensi memo. */
 import { fresh } from '@/lib/documents/state';
 import { getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
@@ -81,19 +83,29 @@ export const bumpGen = (id: string) => {
   emit();
 };
 
-/** Ganti seluruh keadaan dokumen. */
+/** Simpan objek keadaan baru tanpa memasang ulang editor. */
+const put = (id: string, s: DocState) => {
+  S[id] = s;
+  emit();
+};
+
+/** Ganti seluruh keadaan dokumen dari luar editor (editor dipasang ulang). */
 export const setState = (id: string, s: DocState) => {
   S[id] = s;
   bumpGen(id);
 };
-export const allStates = () => S;
+export const allStates = (): Readonly<Record<string, DocState>> => S;
 
-/** Tandai ada perubahan. */
-export const touch = (id: string) => {
+/** Ubah sebagian keadaan (data, template, warna, ...) dan tandai ada perubahan. */
+export const edit = (id: string, p: Partial<DocState>) => put(id, { ...getState(id), ...p, dirty: true, touched: true });
+
+/** Tandai ada perubahan tanpa mengubah isi. */
+export const touch = (id: string) => edit(id, {});
+
+/** Pemberitahuan "draf dimuat" sudah ditangani. */
+export const ackLoaded = (id: string) => {
   const s = getState(id);
-  s.dirty = true;
-  s.touched = true;
-  emit();
+  if (s.loaded) put(id, { ...s, loaded: false });
 };
 
 export const anyDirty = () => Object.values(S).some((s) => s.dirty);
@@ -112,20 +124,13 @@ export const saveDraft = (id: string) => {
   } catch (e) {
     throw new SaveError((e as Error)?.name === 'QuotaExceededError' ? 'Penyimpanan browser penuh. Hapus draf lama atau perkecil gambar.' : 'Browser ini tidak mengizinkan penyimpanan draf.');
   }
-  s.dirty = false;
-  s.saved = true;
-  s.touched = true;
-  emit();
+  put(id, { ...s, dirty: false, saved: true, touched: true });
 };
 
 /** Hapus semua draf di browser ini. */
 export const wipeDrafts = () => {
   const ls = storage();
   draftKeys().forEach((k) => ls?.removeItem(k));
-  for (const k in S)
-    if (S[k].saved) {
-      S[k].saved = false;
-      S[k].dirty = true;
-    }
+  for (const k in S) if (S[k].saved) S[k] = { ...S[k], saved: false, dirty: true };
   emit();
 };

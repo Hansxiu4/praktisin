@@ -296,3 +296,27 @@ test('invoice 42 item: beberapa halaman, tidak terpotong, PDF sama jumlah halama
   const { buf } = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
   expect((buf.toString('latin1').match(/\/Type \/Page\b/g) || []).length).toBe(n);
 });
+
+test('pratinjau langsung dan posisi kursor saat mengetik angka di tengah', async ({ page }) => {
+  const ok = guard(page);
+  await openEditor(page, 'invoice');
+  await page.locator('#sh-items').click();
+  const price = page.locator('#f-items-0-price');
+  await price.fill('1500000');
+  await expect(price).toHaveValue('1.500.000');
+  // kursor setelah "1.5", ketik 2 -> 15.200.000 dan kursor tetap tepat setelah angka yang diketik
+  await price.evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3));
+  await page.keyboard.type('2');
+  await expect(price).toHaveValue('15.200.000');
+  expect(await price.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(4);
+  await page.keyboard.type('9');
+  await expect(price).toHaveValue('152.900.000');
+  expect(await price.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(5);
+  // pratinjau ikut berubah tanpa tombol apa pun
+  await expect(page.locator('#pgs')).toContainText('152.900.000');
+  await page.locator('#sh-cust').click();
+  await page.locator('#f-custCo').fill('PT Pratinjau Langsung');
+  await expect(page.locator('#pgs')).toContainText('PT Pratinjau Langsung');
+  await expect(page.locator('#stat')).toHaveText('Belum disimpan');
+  ok();
+});

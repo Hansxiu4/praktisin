@@ -19,8 +19,8 @@ export interface EditorCtx {
   clearErrs: (prefix: string) => void;
   exp: Set<string>;
   expand: (k: string) => void;
-  /** perubahan tampilan (template, warna, dst.) */
-  touch: (why?: 'paper') => void;
+  /** ubah tampilan (template, warna, dst.) secara immutable */
+  set: (p: Partial<DocState>, why?: 'paper') => void;
   curCode: string;
   accent: string;
 }

@@ -1,5 +1,6 @@
 'use client';
 /* Unggah logo, foto, atau tanda tangan. Gambar diproses di perangkat (kanvas), tidak dikirim ke mana pun. */
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { Doc } from '@/lib/engine/doc';
 import { renderSvg } from '@/lib/engine/svg';
@@ -38,6 +39,11 @@ export const imageProblem = (file: File): string | null => {
   return null;
 };
 
+/** Pratinjau gambar unggahan (data URL di perangkat, tanpa optimasi server); rasio asli dipertahankan oleh CSS. */
+function Pic({ v }: { v: NonNullable<Img> }) {
+  return <Image src={v.src!} alt="" width={v.w || 68} height={v.h || 68} unoptimized style={{ width: 'auto', height: 'auto' }} />;
+}
+
 function Mark({ v, accent }: { v: Img; accent: string }) {
   const svg = useMemo(() => {
     if (!v || v.src) return '';
@@ -46,7 +52,7 @@ function Mark({ v, accent }: { v: Img; accent: string }) {
     return renderSvg(d.finish());
   }, [v, accent]);
   if (!v) return <Icon name="image" />;
-  if (v.src) return <img src={v.src} alt="" />;
+  if (v.src) return <Pic v={v} />;
   return <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -77,7 +83,7 @@ export function UploadLogo({ f, k, value: v }: { f: Field; k: string; value: Img
         onDrop={(e) => { e.preventDefault(); setDrag(false); void take(e.dataTransfer.files[0]); }}
       >
         <div className="pv">
-          {f.sig || f.photo ? (v ? <img src={v.src || ''} alt="" /> : <Icon name={f.sig ? 'pen-line' : 'image'} />) : <Mark v={v} accent={accent} />}
+          {f.sig || f.photo ? (v?.src ? <Pic v={v} /> : <Icon name={f.sig ? 'pen-line' : 'image'} />) : <Mark v={v} accent={accent} />}
         </div>
         <div>
           <div className="ac">

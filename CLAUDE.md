@@ -1,0 +1,64 @@
+# Praktisin
+
+Generator dokumen (invoice, kuitansi, CV, surat, sertifikat, ...) berbahasa Indonesia. Semua diproses di
+browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesia.
+
+## Struktur
+
+- `index.html`, `css/`, `js/`, `fonts/`, `vendor/`: prototipe awal (HTML/CSS/JS). Hanya acuan; jangan diubah.
+  `web/tests/unit/prototype.ts` memuatnya untuk uji kesetaraan.
+- `web/`: aplikasi Next.js 16 (App Router, `output: 'export'`), React 19, TypeScript, React Hook Form, Tailwind 4, jsPDF.
+  Baca `web/AGENTS.md`: versi Next.js ini berbeda; dokumentasinya ada di `web/node_modules/next/dist/docs/`.
+
+## Arsitektur `web/src`
+
+- `lib/engine/`: mesin tata letak (`doc.ts`), SVG (`svg.ts`), PDF (`pdf.ts`), hitungan (`calc.ts`), format.
+  Keluarannya harus identik dengan prototipe. **Jangan ubah** mesin atau hasil dokumennya.
+- `lib/documents/`: satu file per dokumen (`DocDef`: formulir, data contoh, template, `layout`), `registry.ts`,
+  `state.ts` (`fresh`, `layout`, `thumb`), `validate.ts`, `shared.ts`/`kit.ts` (kolom dan blok bersama).
+- `lib/store.ts`: `DocState` per dokumen + draf `localStorage` (`praktisin.draf.<id>`). Tanpa React.
+- `lib/actions.ts`: salin data ke dokumen terkait, dokumen berikutnya, kosongkan, pilih template.
+- `components/DocumentEditor.tsx`: editor. `editor/*` berisi kolom, angka, item, ringkasan, unggah, kustomisasi.
+- `components/HeroSection.tsx`: mini editor invoice di beranda, memakai keadaan invoice yang sama dengan editor.
+- `components/DownloadProvider.tsx`: buat dan unduh PDF; `SuccessModal.tsx`: dialog setelah PDF dibuat.
+
+## Perintah (di `web/`)
+
+```bash
+npm run dev            # pengembangan, http://localhost:3000
+npm run lint           # harus 0 galat, 0 peringatan
+npm run typecheck
+npm test               # Vitest
+npm run build          # ekspor statis ke out/
+npm run test:e2e       # Playwright pada out/ (port 4173); selalu build dulu
+npm start              # sajikan out/ di http://localhost:3000
+```
+
+## Aturan utama
+
+- Keadaan dokumen immutable. Jangan pernah menulis `S.x = ...` pada objek dari store.
+  Pakai `edit(id, { ... })` (ubah sebagian, tandai belum disimpan), `setState(id, s)` (ganti total,
+  editor dipasang ulang), atau `ackLoaded`/`saveDraft`. Komponen membaca lewat
+  `useSyncExternalStore(subscribe, () => getState(id))`.
+- Di editor, React Hook Form adalah sumber nilai formulir; `form.subscribe` menyalin nilai ke store.
+  Ubah nilai formulir lewat `form.setValue`, bukan lewat store.
+- Jangan akses `ref.current` saat render; perbarui ref di efek atau handler.
+- Lint: perbaiki akar masalahnya. Jangan menambah `eslint-disable`, mematikan aturan, atau mengubah konfigurasi lint.
+- Jangan melewati, menghapus, atau melonggarkan uji. Uji E2E memakai `guard(page)`: galat konsol
+  atau permintaan ke domain luar membuat uji gagal.
+- Perilaku yang wajib tetap: pratinjau langsung, posisi kursor di kolom angka (`editor/inputs.tsx`),
+  Urungkan (hapus item, atur ulang), draf, hero berbagi data invoice, ganti template tanpa kehilangan data.
+- Tidak ada permintaan ke pihak ketiga (font dan pustaka di-bundle).
+
+## Menambah dokumen baru
+
+1. Buat `web/src/lib/documents/<nama>.ts` yang mengekspor `DocDef` (contoh: `kuitansi.ts`): `id`, `slug`,
+   `live`, `cat`, `icon` (nama di `IconName` dan `components/Icon.tsx`), `rel`, `paper`, `show`, `tpls`
+   (pakai `tpl()`), `form` (pakai `f()`, `fBiz()`, `fCust()`, `fItems()`), `sample`, `file`, `layout(d, st)`.
+2. Susun `layout` hanya dengan API `Doc` dan blok di `kit.ts`; jangan mengubah `lib/engine`.
+3. Daftarkan di `ALL_DOCS` (`registry.ts`). Bila lanskap, tambahkan ke `isLand`. Halaman `/buat/<slug>/`,
+   sitemap, direktori, dan galeri terbentuk otomatis.
+4. Uji: tambahkan slug ke `SLUGS` di `web/tests/e2e/helpers.ts` (uji unduh PDF) dan uji unit tata letaknya.
+   `tests/unit/parity.test.ts` membandingkan dengan 9 dokumen prototipe; dokumen baru tidak ada di
+   prototipe, jadi batasi perbandingan itu pada dokumen prototipe secara eksplisit, jangan dihapus.
+5. Jalankan lint, typecheck, `npm test`, build, lalu `npm run test:e2e`.

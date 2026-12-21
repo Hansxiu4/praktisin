@@ -8,10 +8,10 @@ import { chooseTemplate, emptyDocument } from '@/lib/actions';
 import { getDoc } from '@/lib/documents/registry';
 import { CATS } from '@/lib/documents/shared';
 import { clone, fresh, layout } from '@/lib/documents/state';
-import type { DocDef, Section } from '@/lib/documents/types';
+import type { DocDef, DocState, Section } from '@/lib/documents/types';
 import { errorInFields, validate, type Errors } from '@/lib/documents/validate';
 import type { DocData } from '@/lib/engine/doc';
-import { getGen, getState, getVersion, saveDraft, SaveError, subscribe, touch as touchStore } from '@/lib/store';
+import { ackLoaded, edit, getGen, getState, getVersion, saveDraft, SaveError, subscribe } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { LogoMark } from './BrandLogo';
 import { Crumb } from './Crumb';
@@ -50,7 +50,7 @@ function EditorSkeleton({ id }: { id: string }) {
 }
 
 function Editor({ id }: { id: string }) {
-  const S = getState(id);
+  const S = useSyncExternalStore(subscribe, () => getState(id), () => getState(id));
   const D = useMemo(() => getDocOrThrow(id), [id]);
   const router = useRouter();
   const params = useSearchParams();
@@ -58,7 +58,6 @@ function Editor({ id }: { id: string }) {
   const ask = useAsk();
   const { busy, download, replace } = useDownload();
   const form = useForm<DocData>({ defaultValues: clone(S.data), mode: 'onSubmit', shouldUnregister: false });
-  const [, setTick] = useState(0);
   const [errs, setErrs] = useState<Errors>({});
   const [exp, setExp] = useState<Set<string>>(() => new Set());
   const [open, setOpen] = useState<Set<string>>(() => (OPEN[id] ||= new Set([D.form[0].id])));
@@ -67,21 +66,24 @@ function Editor({ id }: { id: string }) {
   const [zoomKey, setZoomKey] = useState(0);
   const focusAfter = useRef<string | null>(null);
 
-  const rerender = useCallback(() => setTick((t) => t + 1), []);
-  const touch = useCallback((why?: 'paper') => {
-    touchStore(id);
+  const set = useCallback((p: Partial<DocState>, why?: 'paper') => {
+    edit(id, p);
     if (why === 'paper') setZoomKey((z) => z + 1);
-    rerender();
-  }, [id, rerender]);
+  }, [id]);
 
-  /* nilai formulir -> keadaan dokumen (sumber pratinjau dan PDF) */
+  /* nilai formulir -> keadaan dokumen (sumber pratinjau dan PDF); hanya bila isinya benar-benar berubah */
   useEffect(() => {
-    const sub = form.watch(() => {
-      S.data = clone(form.getValues());
-      touch();
+    let last = JSON.stringify(getState(id).data);
+    return form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        const j = JSON.stringify(values);
+        if (j === last) return;
+        last = j;
+        edit(id, { data: JSON.parse(j) });
+      },
     });
-    return () => sub.unsubscribe();
-  }, [form, S, touch]);
+  }, [form, id]);
 
   useEffect(() => {
     editorRef.id = id;
@@ -91,7 +93,7 @@ function Editor({ id }: { id: string }) {
   /* draf dimuat: beri tahu sekali per dokumen */
   useEffect(() => {
     if (S.loaded) {
-      S.loaded = false;
+      ackLoaded(id);
       if (!SEEN.has(id)) {
         SEEN.add(id);
         toast('Draf terakhirmu dimuat dari perangkat ini.', 'info');
@@ -148,11 +150,10 @@ function Editor({ id }: { id: string }) {
     focusAfter.current = k === 'disc' || k === 'fee' ? 'f-' + k : fid(k);
   }, [form]);
 
-  const ctx: EditorCtx = { id, D, S, form, errs, recheck, setErr, clearErrs, exp, expand, touch, curCode, accent };
+  const ctx: EditorCtx = { id, D, S, form, errs, recheck, setErr, clearErrs, exp, expand, set, curCode, accent };
 
   const secs: Section[] = useMemo(() => [...D.form, LOOK], [D]);
-  const doc = useMemo(() => layout(id, S), // eslint-disable-next-line react-hooks/exhaustive-deps -- S berubah di tempat; tick memicu render
-    [id, S, S.data, S.tpl, S.accent, S.font, S.paper, S.show, S.logoSize]);
+  const doc = useMemo(() => layout(id, S), [id, S]);
 
   const setOpenS = (f: (s: Set<string>) => Set<string>) => setOpen((s) => (OPEN[id] = f(new Set(s))));
   const headTop = () => (innerWidth > 1020 ? 84 : 126);
@@ -200,11 +201,10 @@ function Editor({ id }: { id: string }) {
     try {
       saveDraft(id);
       toast('Draf disimpan di browser ini.');
-      rerender();
     } catch (e) {
       toast(e instanceof SaveError ? e.message : 'Draf gagal disimpan.', 'err');
     }
-  }, [id, toast, rerender]);
+  }, [id, toast]);
 
   /* Ctrl/Cmd+S menyimpan draf */
   useEffect(() => {
@@ -226,11 +226,7 @@ function Editor({ id }: { id: string }) {
     else if (r === 'sample') replace(id, fresh(id), 'Data contoh dimuat.');
   };
 
-  const pickTpl = (tid: string) => {
-    S.tpl = tid;
-    S.accent = S.font = null;
-    touch();
-  };
+  const pickTpl = (tid: string) => set({ tpl: tid, accent: null, font: null });
 
   const switchTab = (t: 'isi' | 'lihat') => {
     setTab(t);

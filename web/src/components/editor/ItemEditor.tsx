@@ -31,8 +31,11 @@ export function ItemEditor({ f }: { f: Field }) {
       focusNext.current = null;
     }
   });
+  /* Urungkan dipanggil dari toast setelah render berikutnya: pakai fungsi terbaru, diperbarui di efek */
   const ops = useRef({ insert, replace });
-  ops.current = { insert, replace };
+  useEffect(() => {
+    ops.current = { insert, replace };
+  });
 
   const sub = f.sub || [];
   const L = (S.data[f.k] || []) as DocData[];
