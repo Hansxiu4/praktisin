@@ -1,5 +1,5 @@
 /* Keadaan dokumen dan penyusunan tata letak. TypeScript murni, tanpa React. */
-import { Doc, SIZES, type DocData } from '@/lib/engine/doc';
+import { Doc, SIZES, type DocConfig, type DocData } from '@/lib/engine/doc';
 import { today } from '@/lib/engine/format';
 import { renderSvg } from '@/lib/engine/svg';
 import { getDoc } from './registry';
@@ -56,7 +56,7 @@ export const layout = (id: string, s: Pick<DocState, 'tpl' | 'accent' | 'font' |
   if (p === 'A5') m = 32;
   if (D.margin) m = D.margin;
   const font = s.font || t.font;
-  const d = new Doc({ W, H, m, accent: s.accent || t.accent, font, hf: s.font ? null : t.hf, data: s.data, cfg: s as DocState });
+  const d = new Doc({ W, H, m, accent: s.accent || t.accent, font, hf: s.font ? null : t.hf, data: s.data, cfg: s as unknown as DocConfig });
   D.layout(d, t.st);
   return d.finish();
 };

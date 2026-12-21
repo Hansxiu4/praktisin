@@ -1,0 +1,28 @@
+import type { Metadata } from 'next';
+import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: 'Syarat dan Ketentuan',
+  description: 'Syarat dan ketentuan penggunaan Praktisin, generator dokumen online.',
+  alternates: { canonical: '/syarat/' },
+  openGraph: { title: 'Syarat dan Ketentuan di Praktisin', url: '/syarat/' },
+};
+
+export default function Page() {
+  return (
+    <InfoPage title="Syarat dan Ketentuan">
+      <p className="lead">Dengan memakai Praktisin, kamu setuju menggunakannya secara wajar dan sesuai hukum yang berlaku.</p>
+      <h2>Isi dokumen</h2>
+      <p>Kamu bertanggung jawab atas kebenaran data, angka, dan pernyataan di dalam dokumen yang kamu buat. Periksa kembali setiap dokumen sebelum dikirim atau ditandatangani.</p>
+      <h2>Penggunaan yang tidak diperbolehkan</h2>
+      <ul>
+        <li>Membuat dokumen palsu atau dokumen yang mengatasnamakan pihak lain tanpa izin.</li>
+        <li>Memakai logo atau tanda tangan milik orang lain tanpa hak.</li>
+      </ul>
+      <h2>Bukan nasihat profesional</h2>
+      <p>Template menyediakan format umum dan bukan nasihat hukum, pajak, atau akuntansi. Kebutuhan khusus, seperti faktur pajak resmi, harus mengikuti ketentuan instansi terkait.</p>
+      <h2>Ketersediaan</h2>
+      <p>Fitur dapat berubah seiring pengembangan produk.</p>
+    </InfoPage>
+  );
+}
