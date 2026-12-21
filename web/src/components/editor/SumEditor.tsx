@@ -9,6 +9,11 @@ import { CurrencyInput, NumberInput } from './inputs';
 
 export function SumEditor({ f }: { f: Field }) {
   const { S, form, errs, exp, curCode, recheck, setErr } = useEditor();
+  /* sama dengan kolom lain: periksa saat kolom ditinggalkan bila berisi atau sedang salah */
+  const blur = (k: string) => (e: React.FocusEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    setTimeout(() => { if (v || errs[k]) recheck(k); }, 0);
+  };
   const d = S.data;
   const sy = curInfo(curCode)[0];
   const on = (k: string) => !!(+d[k] || exp.has(k) || errs[k]);
@@ -27,9 +32,9 @@ export function SumEditor({ f }: { f: Field }) {
             <label htmlFor="f-disc">Diskon</label>
             <div className="jn">
               {nominal ? (
-                <CurrencyInput key="dn" name="disc" id="f-disc" zeroBlank placeholder="0" aria-describedby="f-disc-e" aria-invalid={errs.disc ? true : undefined} onValue={() => recheck('disc', true)} />
+                <CurrencyInput key="dn" name="disc" id="f-disc" zeroBlank placeholder="0" aria-describedby="f-disc-e" aria-invalid={errs.disc ? true : undefined} onValue={() => recheck('disc', true)} onBlur={blur('disc')} />
               ) : (
-                <NumberInput key="dp" name="disc" id="f-disc" zeroBlank placeholder="0" aria-describedby="f-disc-e" aria-invalid={errs.disc ? true : undefined} onValue={() => recheck('disc', true)} />
+                <NumberInput key="dp" name="disc" id="f-disc" zeroBlank placeholder="0" aria-describedby="f-disc-e" aria-invalid={errs.disc ? true : undefined} onValue={() => recheck('disc', true)} onBlur={blur('disc')} />
               )}
               <div className="segx" role="group" aria-label="Jenis diskon">
                 {(['percent', 'nominal'] as const).map((t) => (
@@ -71,7 +76,7 @@ export function SumEditor({ f }: { f: Field }) {
             </div>
             <div className="fd" data-f="tax">
               <label htmlFor="f-tax">Tarif pajak (%)</label>
-              <NumberInput name="tax" id="f-tax" placeholder="Isi tarif yang berlaku" aria-describedby="f-tax-e" aria-invalid={errs.tax ? true : undefined} onValue={() => recheck('tax', true)} />
+              <NumberInput name="tax" id="f-tax" placeholder="Isi tarif yang berlaku" aria-describedby="f-tax-e" aria-invalid={errs.tax ? true : undefined} onValue={() => recheck('tax', true)} onBlur={blur('tax')} />
               <div className="ers" id="f-tax-e"><ErrorText msg={errs.tax} /></div>
             </div>
           </>

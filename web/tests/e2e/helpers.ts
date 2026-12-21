@@ -1,0 +1,37 @@
+import { deflateSync } from 'node:zlib';
+import { expect, type Page } from '@playwright/test';
+
+export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/'];
+export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];
+
+/** Gagalkan uji bila ada galat JavaScript atau permintaan ke domain lain. */
+export const guard = (page: Page) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (!['localhost', '127.0.0.1'].includes(u.hostname) && !u.protocol.startsWith('data') && !u.protocol.startsWith('blob')) errors.push('Permintaan pihak ketiga: ' + r.url());
+  });
+  return () => expect(errors, errors.join('\n')).toEqual([]);
+};
+
+/** Buka editor dan tunggu sampai siap (setelah hidrasi). */
+export const openEditor = async (page: Page, slug: string) => {
+  await page.goto(`/buat/${slug}/`);
+  await expect(page.locator('#form')).toBeVisible();
+  await expect(page.locator('#pgs .sheet').first()).toBeAttached();
+};
+
+export const pagesCount = (page: Page) => page.locator('#pgs .sheet').count();
+
+/** PNG sah berukuran w x h, satu warna (untuk uji unggah). */
+export const png = (w = 40, h = 20, rgb = [79, 70, 229]) => {
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b: Buffer) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (t: string, d: Buffer) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(rgb, y * (w * 3 + 1) + 1 + x * 3);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+};

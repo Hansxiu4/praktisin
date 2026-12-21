@@ -1,0 +1,298 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { guard, openEditor, pagesCount, png, SLUGS } from './helpers';
+
+/* data tersalin yang belum disimpan memicu peringatan beforeunload; terima agar navigasi uji berlanjut */
+test.beforeEach(({ page }) => { page.on('dialog', (d) => void d.accept()); });
+
+const download = async (page: Page, trigger: () => Promise<void>) => {
+  const [dl] = await Promise.all([page.waitForEvent('download'), trigger()]);
+  const path = await dl.path();
+  const buf = readFileSync(path!);
+  return { name: dl.suggestedFilename(), buf };
+};
+
+test('alur editor: kosongkan, validasi inline, Lanjut, isi, ringkasan', async ({ page }) => {
+  const ok = guard(page);
+  await openEditor(page, 'invoice');
+  await expect(page.locator('#stat')).toHaveText('Data contoh');
+  await page.getByRole('button', { name: 'Kosongkan' }).click();
+  await expect(page.locator('#toasts')).toContainText('Formulir dikosongkan.');
+  await expect(page.locator('#f-no')).toHaveValue('INV-0001');
+  await expect(page.locator('#stat')).toHaveText('Belum disimpan');
+
+  // Lanjut dengan kolom wajib kosong menampilkan pesan dan tidak pindah bagian
+  await page.locator('#f-no').fill('');
+  await page.getByRole('button', { name: /Lanjut: Informasi bisnis/ }).click();
+  await expect(page.locator('#f-no-e')).toContainText('Nomor invoice belum diisi.');
+  await expect(page.locator('#f-no')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#f-no')).toBeFocused();
+  await expect(page.locator('#sh-info')).toContainText('Perlu diperbaiki');
+  await page.locator('#f-no').fill('INV-0100');
+  await expect(page.locator('#f-no-e')).toBeEmpty();
+
+  // Jatuh tempo sebelum tanggal invoice
+  await page.locator('#f-date').fill('2027-01-15');
+  await page.locator('#f-due').fill('2020-01-01');
+  await page.locator('#f-due').blur();
+  await expect(page.locator('#f-due-e')).toContainText('Jatuh tempo harus sama dengan atau setelah tanggal invoice.');
+  await page.locator('#f-due').fill('2099-01-01');
+  await page.locator('#f-due').blur();
+  await expect(page.locator('#f-due-e')).toBeEmpty();
+
+  await page.getByRole('button', { name: /Lanjut: Informasi bisnis/ }).click();
+  await expect(page.locator('#sh-biz')).toBeFocused();
+  await expect(page.locator('#sh-biz')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#sh-info')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#f-biz').fill('Toko Uji Coba');
+  // email tidak valid
+  // isian opsional tampil sebagai tombol tambah
+  await page.locator('#sb-biz').getByRole('button', { name: 'Alamat email' }).click();
+  await expect(page.locator('#f-bizEmail')).toBeFocused();
+  await page.locator('#f-bizEmail').fill('salah');
+  await page.locator('#f-bizEmail').blur();
+  await expect(page.locator('#f-bizEmail-e')).toContainText('Format email belum benar');
+  await page.locator('#f-bizEmail').fill('halo@toko.example');
+  await page.locator('#f-bizEmail').blur();
+  await expect(page.locator('#f-bizEmail-e')).toBeEmpty();
+  await expect(page.locator('#pgs')).toContainText('Toko Uji Coba');
+  await expect(page.locator('#etitle')).toContainText('INV-0100');
+  ok();
+});
+
+test('item dinamis: tambah, hapus dengan Urungkan, urutkan, diskon, pajak, biaya', async ({ page }) => {
+  const ok = guard(page);
+  await openEditor(page, 'invoice');
+  await page.locator('#sh-items').click();
+  const items = page.locator('#l-items .it');
+  await expect(items).toHaveCount(3);
+  await page.locator('#add-items').click();
+  await expect(items).toHaveCount(4);
+  await expect(page.locator('#f-items-3-name')).toBeFocused();
+  await page.locator('#f-items-3-name').fill('Konsultasi');
+  await page.locator('#f-items-3-price').fill('1000000');
+  await expect(page.locator('#f-items-3-price')).toHaveValue('1.000.000');
+  await expect(page.locator('#tots .big')).toContainText('Rp3.500.000');
+  await expect(page.locator('#pgs')).toContainText('Konsultasi');
+
+  // pindah ke atas
+  await page.getByRole('button', { name: 'Pindahkan Item 4 ke atas' }).click();
+  await expect(page.locator('#f-items-2-name')).toHaveValue('Konsultasi');
+
+  // hapus lalu urungkan
+  await page.getByRole('button', { name: 'Hapus Item 3' }).click();
+  await expect(items).toHaveCount(3);
+  await expect(page.locator('#tots .big')).toContainText('Rp2.500.000');
+  await page.locator('#toasts').getByRole('button', { name: 'Urungkan' }).click();
+  await expect(items).toHaveCount(4);
+  await expect(page.locator('#f-items-2-name')).toHaveValue('Konsultasi');
+  await page.getByRole('button', { name: 'Hapus Item 3' }).click();
+
+  // subtotal 2.500.000, diskon 12,5%, pajak 11%, biaya 20.000 -> Rp2.448.125
+  await page.locator('#sum').getByRole('button', { name: 'Diskon' }).click();
+  await expect(page.locator('#f-disc')).toBeFocused();
+  await page.locator('#f-disc').fill('12,5');
+  await page.locator('#sum').getByRole('button', { name: 'Pajak' }).click();
+  await expect(page.locator('#f-tax')).toBeFocused();
+  await page.locator('#f-tax').fill('11');
+  await page.locator('#sum').getByRole('button', { name: 'Biaya Tambahan' }).click();
+  await page.locator('#f-fee').fill('20000');
+  await page.locator('#f-feeName').fill('Ongkos kirim');
+  await expect(page.locator('#tots .big')).toHaveText('TotalRp2.448.125');
+  await expect(page.locator('#pgs')).toContainText('Rp2.448.125');
+  await expect(page.locator('#pgs')).toContainText('Ongkos kirim');
+
+  // diskon persen > 100 ditolak, nominal > subtotal ditolak
+  await page.locator('#f-disc').fill('150');
+  await page.locator('#f-disc').blur();
+  await expect(page.locator('#f-disc-e')).toContainText('Diskon persen maksimal 100.');
+  await page.getByRole('button', { name: 'Nominal' }).click();
+  await expect(page.locator('#f-disc')).toHaveValue('');
+  await page.locator('#f-disc').fill('9000000');
+  await page.locator('#f-disc').blur();
+  await expect(page.locator('#f-disc-e')).toContainText('Diskon tidak boleh melebihi subtotal.');
+  await page.locator('#f-disc').fill('100000');
+  await page.locator('#f-disc').blur();
+  await expect(page.locator('#f-disc-e')).toBeEmpty();
+  ok();
+});
+
+test('kustomisasi: template, warna, font, kertas, bagian; zoom dan layar penuh', async ({ page }) => {
+  const ok = guard(page);
+  await openEditor(page, 'invoice');
+  await page.locator('#sh-look').click();
+  const look = page.locator('#sb-look');
+  await look.getByRole('button', { name: 'Corporate' }).click();
+  await expect(page.locator('#tname')).toHaveText('Corporate');
+  await expect(page.locator('#sh-look')).toContainText('Template Corporate');
+  await look.getByRole('button', { name: 'Marun' }).click();
+  await expect(look.getByRole('button', { name: 'Marun' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await page.locator('#pgs').innerHTML()).toUpperCase()).toContain('#9F1239');
+  await look.getByRole('button', { name: 'Lora' }).click();
+  await expect(look.getByRole('button', { name: 'Lora' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('#pgs').innerHTML()).toContain('doc-lora');
+  await page.locator('#f-paper').selectOption('F4');
+  await page.locator('#f-lsize').fill('60');
+  const show = look.locator('input[type=checkbox]').first();
+  await show.uncheck();
+  await expect(page.locator('#stat')).toHaveText('Belum disimpan');
+
+  // popover template
+  await page.locator('#tpop-b').click();
+  await expect(page.locator('#tpop')).toBeVisible();
+  await page.locator('#tpop').getByRole('button', { name: 'Minimal' }).click();
+  await expect(page.locator('#tname')).toHaveText('Minimal');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#tpop')).toBeHidden();
+
+  // zoom
+  const z = page.locator('#zv');
+  const z0 = await z.textContent();
+  await page.getByRole('button', { name: 'Perbesar' }).click();
+  await expect(z).not.toHaveText(z0!);
+  await page.getByRole('button', { name: 'Perkecil' }).click();
+  await page.getByRole('button', { name: 'Paskan ke layar' }).click();
+  await page.getByRole('button', { name: 'Pratinjau layar penuh' }).click();
+  await expect(page.locator('#dfull')).toBeVisible();
+  await expect(page.locator('#dfull .sheet').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Tutup layar penuh' }).click();
+  await expect(page.locator('#dfull')).toBeHidden();
+  ok();
+});
+
+test('unggah logo: tipe dan ukuran diperiksa, diproses lokal', async ({ page }) => {
+  await openEditor(page, 'invoice');
+  await page.locator('#sh-biz').click();
+  const input = page.locator('#f-logo');
+  await input.setInputFiles({ name: 'a.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
+  await expect(page.locator('[data-f=logo] .ers')).toContainText('Format belum didukung');
+  await input.setInputFiles({ name: 'besar.png', mimeType: 'image/png', buffer: Buffer.alloc(5_000_001) });
+  await expect(page.locator('[data-f=logo] .ers')).toContainText('melebihi 5 MB');
+  await input.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png() });
+  await expect(page.locator('[data-f=logo] .ers')).toBeEmpty();
+  await expect(page.locator('[data-f=logo] .pv img')).toHaveAttribute('src', /^data:image\/png/);
+  await expect(page.locator('#pgs image').first()).toHaveAttribute('href', /^data:image\/png/);
+  await page.locator('[data-f=logo]').getByRole('button', { name: 'Hapus' }).click();
+  await expect(page.locator('[data-f=logo] .pv img')).toHaveCount(0);
+});
+
+test('draf: simpan, muat ulang, peringatan keluar, hapus semua draf', async ({ page }) => {
+  await openEditor(page, 'kuitansi');
+  await page.locator('#f-no').fill('KW-DRAF-01');
+  await expect(page.locator('#stat')).toHaveText('Belum disimpan');
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(page.locator('#stat')).toHaveText('Draf tersimpan');
+  const raw = await page.evaluate(() => localStorage.getItem('praktisin.draf.kuitansi'));
+  expect(JSON.parse(raw!).data.no).toBe('KW-DRAF-01');
+  await page.reload();
+  await expect(page.locator('#f-no')).toHaveValue('KW-DRAF-01');
+  await expect(page.locator('#toasts')).toContainText('Draf terakhirmu dimuat dari perangkat ini.');
+  await expect(page.locator('#stat')).toHaveText('Draf tersimpan');
+
+  // perubahan belum disimpan -> dialog saat meninggalkan editor
+  await page.locator('#f-no').fill('KW-DRAF-02');
+  await page.getByRole('link', { name: 'Kembali ke semua dokumen' }).click();
+  await expect(page.locator('#dask')).toContainText('Simpan draf sebelum keluar?');
+  await page.getByRole('button', { name: 'Lanjut Mengedit' }).click();
+  await expect(page).toHaveURL(/\/buat\/kuitansi\/$/);
+  await page.getByRole('link', { name: 'Kembali ke semua dokumen' }).click();
+  await page.getByRole('button', { name: 'Simpan dan Keluar' }).click();
+  await expect(page).toHaveURL(/\/dokumen\/$/);
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('praktisin.draf.kuitansi')))!).data.no).toBe('KW-DRAF-02');
+
+  await page.goto('/privasi/');
+  await expect(page.locator('#dcount')).toContainText('1 draf');
+  await page.getByRole('button', { name: 'Hapus Semua Draf' }).click();
+  await page.locator('#dask').getByRole('button', { name: 'Hapus Semua Draf' }).click();
+  await expect(page.locator('#dcount')).toContainText('Tidak ada draf');
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('praktisin.draf.')).length)).toBe(0);
+});
+
+test('atur ulang: isi data contoh dan Urungkan', async ({ page }) => {
+  await openEditor(page, 'invoice');
+  await page.locator('#f-no').fill('INV-UBAH');
+  await page.getByRole('button', { name: 'Atur Ulang Formulir' }).click();
+  await page.getByRole('button', { name: 'Kosongkan Formulir' }).click();
+  await expect(page.locator('#f-no')).toHaveValue('INV-0001');
+  await page.locator('#toasts').getByRole('button', { name: 'Urungkan' }).click();
+  await expect(page.locator('#f-no')).toHaveValue('INV-UBAH');
+  await page.getByRole('button', { name: 'Atur Ulang Formulir' }).click();
+  await page.getByRole('button', { name: 'Isi Data Contoh' }).click();
+  await expect(page.locator('#f-no')).toHaveValue('INV-0012');
+});
+
+test('unduh PDF dengan formulir tidak lengkap menampilkan kesalahan, bukan dialog sukses', async ({ page }) => {
+  await openEditor(page, 'invoice');
+  await page.getByRole('button', { name: 'Kosongkan' }).click();
+  await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click();
+  await expect(page.locator('#toasts')).toContainText('perlu diperbaiki');
+  await expect(page.locator('#ddone')).toHaveCount(0);
+  await expect(page.locator('#form [aria-invalid=true]').first()).toBeFocused();
+});
+
+for (const slug of SLUGS)
+  test(`unduh PDF: ${slug}`, async ({ page }) => {
+    const ok = guard(page);
+    await openEditor(page, slug);
+    const { name, buf } = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+    expect(name).toMatch(/\.pdf$/);
+    expect(buf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(buf.length).toBeGreaterThan(5000);
+    const pages = (buf.toString('latin1').match(/\/Type \/Page\b/g) || []).length;
+    expect(pages).toBe(await pagesCount(page));
+    const dlg = page.locator('#ddone');
+    await expect(dlg).toContainText('Dokumen berhasil dibuat!');
+    await expect(dlg).toContainText(name);
+    const kb = Math.max(1, Math.round(buf.length / 1024));
+    await expect(dlg).toContainText(buf.length < 1e6 ? `${kb} KB` : 'MB');
+    const again = await download(page, () => dlg.getByRole('button', { name: 'Unduh Ulang' }).click());
+    expect(again.buf.equals(buf)).toBe(true);
+    ok();
+  });
+
+test('dialog sukses: dokumen terkait membawa data yang cocok, Buat Dokumen Baru menaikkan nomor', async ({ page }) => {
+  await openEditor(page, 'invoice');
+  await page.locator('#f-no').fill('INV-0041');
+  await page.locator('#sh-cust').click();
+  await page.locator('#f-custCo').fill('PT Pelanggan Uji');
+  await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+  await page.locator('#ddone').getByRole('button', { name: 'Buat Kuitansi' }).click();
+  await expect(page).toHaveURL(/\/buat\/kuitansi\/$/);
+  await expect(page.locator('#toasts')).toContainText('Data yang cocok sudah disalin');
+  await expect(page.locator('#f-custCo')).toHaveValue('PT Pelanggan Uji');
+  await expect(page.locator('#f-for')).toHaveValue('Pembayaran invoice INV-0041');
+
+  // dari formulir kosong (bukan data contoh): identitas bisnis tetap, nomor naik
+  await openEditor(page, 'invoice');
+  await page.getByRole('button', { name: 'Kosongkan' }).click();
+  await page.locator('#f-no').fill('INV-0041');
+  await page.locator('#sh-biz').click();
+  await page.locator('#f-biz').fill('Toko Tetap');
+  await page.locator('#sh-cust').click();
+  await page.locator('#f-custCo').fill('PT Uji');
+  await page.locator('#sh-items').click();
+  await page.locator('#f-items-0-name').fill('Jasa');
+  await page.locator('#f-items-0-price').fill('50000');
+  await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+  await page.locator('#ddone').getByRole('button', { name: 'Buat Dokumen Baru' }).click();
+  await expect(page.locator('#f-biz')).toHaveValue('Toko Tetap');
+  await expect(page.locator('#f-items-0-name')).toHaveValue('');
+  await expect(page.locator('#f-no')).toHaveValue('INV-0042');
+  await expect(page.locator('#toasts')).toContainText('Dokumen baru siap diisi.');
+});
+
+test('invoice 42 item: beberapa halaman, tidak terpotong, PDF sama jumlah halamannya', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const items = Array.from({ length: 42 }, (_, i) => ({ name: `Barang nomor ${i + 1}`, desc: i % 3 ? '' : 'Keterangan panjang untuk barang ini agar baris membungkus ke baris berikutnya dengan rapi', qty: (i % 4) + 1, unit: 'pcs', price: 15000 * (i + 1) }));
+    localStorage.setItem('praktisin.draf.invoice', JSON.stringify({ v: 1, tpl: 'minimal', accent: null, font: null, logoSize: 44, paper: 'A4', show: {}, sample: false, data: { no: 'INV-0042', date: '2027-01-15', due: '2027-01-29', biz: 'Toko Uji', custCo: 'PT Uji', items, cur: 'IDR' } }));
+  });
+  await openEditor(page, 'invoice');
+  const n = await pagesCount(page);
+  expect(n).toBeGreaterThan(1);
+  const text = await page.locator('#pgs').innerText();
+  for (let i = 1; i <= 42; i++) expect(text, `item ${i}`).toMatch(new RegExp(`Barang nomor ${i}(?!\\d)`));
+  await expect(page.locator('#pcount')).toHaveText(`${n} halaman`);
+  const { buf } = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+  expect((buf.toString('latin1').match(/\/Type \/Page\b/g) || []).length).toBe(n);
+});

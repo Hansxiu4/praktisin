@@ -1,0 +1,144 @@
+import { expect, test } from '@playwright/test';
+import { guard, PAGES, SLUGS } from './helpers';
+
+test('semua tautan internal bisa dibuka', async ({ page, request }) => {
+  const ok = guard(page);
+  const seen = new Set<string>();
+  const todo = [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
+  for (const p of todo) {
+    await page.goto(p);
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    hrefs.forEach((h) => seen.add(h.split('#')[0]));
+  }
+  for (const h of seen) {
+    const r = await request.get(h);
+    expect(r.status(), h).toBe(200);
+  }
+  for (const f of ['/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/opengraph-image']) expect((await request.get(f)).status(), f).toBe(200);
+  expect(seen.size).toBeGreaterThan(15);
+  ok();
+});
+
+test('halaman 404 dan metadata unik per halaman', async ({ page }) => {
+  const r = await page.goto('/tidak-ada/');
+  expect(r?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible();
+  const titles = new Set<string>(), descs = new Set<string>();
+  for (const p of [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)]) {
+    await page.goto(p);
+    titles.add(await page.title());
+    descs.add((await page.locator('meta[name=description]').getAttribute('content')) || '');
+    await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+    await expect(page.locator('link[rel=canonical]')).toHaveCount(1);
+  }
+  expect(titles.size).toBe(PAGES.length + SLUGS.length);
+  expect(descs.size).toBe(PAGES.length + SLUGS.length);
+});
+
+test('data terstruktur FAQ sama dengan isi halaman', async ({ page }) => {
+  await page.goto('/');
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const faq = ld.find((x: { '@type': string }) => x['@type'] === 'FAQPage');
+  const qs = await page.locator('#acc h3 button').allTextContents();
+  expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(qs.map((s) => s.trim()));
+  const as = await page.locator('#acc .an p').allTextContents();
+  expect(faq.mainEntity.map((q: { acceptedAnswer: { text: string } }) => q.acceptedAnswer.text)).toEqual(as);
+});
+
+test('pencarian: saran, sinonim, dan navigasi keyboard', async ({ page }) => {
+  const ok = guard(page);
+  await page.goto('/');
+  const q = page.locator('#q-home');
+  await q.fill('kwitansi');
+  const opts = page.locator('#q-home-l [role=option]');
+  await expect(opts.first()).toContainText('Kuitansi');
+  await q.fill('loker');
+  await expect(opts.first()).toContainText('Surat Lamaran');
+  await q.fill('struk');
+  await expect(opts.first()).toContainText('Nota');
+  await q.press('ArrowDown');
+  await q.press('ArrowUp');
+  await expect(q).toHaveAttribute('aria-activedescendant', 'q-home-o0');
+  await q.press('Enter');
+  await expect(page).toHaveURL(/\/buat\/nota-penjualan\/$/);
+  await expect(page.locator('h1')).toHaveText('Buat Nota Penjualan');
+  await page.goto('/');
+  await q.fill('zzzz tidak ada');
+  await expect(page.getByText('belum tersedia', { exact: false }).first()).toBeVisible();
+  await q.press('Escape');
+  await page.locator('#quick').getByRole('button', { name: 'Kuitansi', exact: true }).click();
+  await expect(q).toHaveValue('Kuitansi');
+  ok();
+});
+
+test('direktori: filter kategori dan pencarian', async ({ page }) => {
+  await page.goto('/dokumen/');
+  const cards = page.locator('#dgrid .dc');
+  await expect(cards).toHaveCount(9);
+  await page.getByRole('button', { name: 'Pekerjaan', exact: true }).click();
+  await expect(page).toHaveURL(/\/dokumen\/pekerjaan\/$/);
+  const n = await cards.count();
+  expect(n).toBeGreaterThan(0);
+  expect(n).toBeLessThan(9);
+  await expect(page.locator('#dres')).toContainText(`${n} dokumen`);
+  await page.locator('#q-dir').fill('xyz123');
+  await expect(page.locator('.empty')).toBeVisible();
+  await page.getByRole('button', { name: 'Atur Ulang Filter' }).click();
+  await expect(cards).toHaveCount(9);
+  await page.goto('/dokumen/bisnis/');
+  await expect(page.getByRole('button', { name: 'Bisnis', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('galeri: filter dokumen, gaya, dan warna', async ({ page }) => {
+  await page.goto('/template/');
+  const cards = page.locator('#ggrid .tc');
+  await expect(cards).toHaveCount(28);
+  await page.locator('#g-doc').selectOption('invoice');
+  const inv = await cards.count();
+  expect(inv).toBeGreaterThan(1);
+  await page.locator('#g-st').selectOption('minimal');
+  await expect(cards).toHaveCount(1);
+  await page.locator('#g-st').selectOption('');
+  await page.locator('#g-doc').selectOption('');
+  await page.getByRole('group', { name: 'Filter warna' }).getByRole('button', { name: 'Toska' }).click();
+  const teal = await cards.count();
+  expect(teal).toBeGreaterThan(0);
+  expect(teal).toBeLessThan(28);
+  await page.getByRole('button', { name: 'Atur Ulang Filter' }).click();
+  await expect(cards).toHaveCount(28);
+});
+
+test('galeri: Gunakan Template membuka editor dengan template terpilih tanpa menghapus data', async ({ page }) => {
+  await page.goto('/buat/invoice/');
+  await page.locator('#f-no').fill('INV-7777');
+  await page.getByRole('link', { name: 'Kembali ke semua dokumen' }).click();
+  await page.getByRole('button', { name: 'Keluar Tanpa Menyimpan' }).click();
+  await expect(page).toHaveURL(/\/dokumen\/$/);
+  await page.getByRole('link', { name: 'Template', exact: true }).first().click();
+  await page.locator('#g-doc').selectOption('invoice');
+  const card = page.locator('#ggrid .tc').filter({ hasText: 'Corporate' });
+  await card.getByRole('button', { name: 'Pratinjau' }).last().click();
+  await expect(page.locator('#dprev')).toBeVisible();
+  await page.locator('#dprev').getByRole('button', { name: 'Gunakan Template' }).click();
+  await expect(page).toHaveURL(/\/buat\/invoice\/$/);
+  await expect(page.locator('#f-no')).toHaveValue('INV-7777');
+  await expect(page.locator('#tname')).toHaveText('Corporate');
+  await expect(page.locator('#toasts')).toContainText('Template Corporate dipilih.');
+});
+
+test('hero memakai data invoice yang sama dengan editor', async ({ page }) => {
+  const ok = guard(page);
+  await page.goto('/');
+  await page.locator('#hd-no').fill('INV-HERO-1');
+  await page.locator('#hd-cu').fill('CV Sinar Jaya');
+  const total = page.locator('#hd-t');
+  const before = await total.textContent();
+  await page.getByRole('button', { name: /Tambah jumlah Desain Identitas Brand/ }).click();
+  await expect(total).not.toHaveText(before!);
+  await expect(page.locator('#hd-p')).toContainText('INV-HERO-1');
+  await page.getByRole('link', { name: 'Buka di editor lengkap' }).click();
+  await expect(page.locator('#f-no')).toHaveValue('INV-HERO-1');
+  await expect(page.locator('#f-custCo')).toHaveValue('CV Sinar Jaya');
+  await expect(page.locator('#stat')).toHaveText('Belum disimpan');
+  ok();
+});

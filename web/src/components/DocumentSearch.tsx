@@ -29,7 +29,7 @@ export const DocumentSearch = forwardRef<SearchHandle, Props>(function DocumentS
     setAt(v.trim() && searchDocs(v).length ? 0 : -1);
     setOpen(true);
   };
-  useImperativeHandle(ref, () => ({ setQuery: (v: string) => { draw(v); inp.current?.focus(); }, focus: () => inp.current?.focus() }));
+  useImperativeHandle(ref, () => ({ setQuery: (v: string) => { inp.current?.focus(); draw(v); }, focus: () => inp.current?.focus() }));
 
   const go = (D: DocDef) => {
     setOpen(false);
