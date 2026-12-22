@@ -8,7 +8,7 @@
 import { getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
 import type { DocData } from '@/lib/engine/doc';
-import { checkState, portableState } from '@/lib/export/draft';
+import { portableState, repairState } from '@/lib/export/draft';
 import { idbBackend, type DraftBackend, type DraftRecord } from './db';
 
 export type { DraftRecord } from './db';
@@ -94,13 +94,18 @@ export const autoName = (doc: string, data: unknown): string => {
   return n || D.short;
 };
 
-/** Draf yang sudah diperiksa: state null berarti rusak (raw berisi data mentahnya). */
+/** Draf yang sudah diperiksa: state null berarti rusak (raw berisi data mentahnya). notice: sebagian tampilan
+    (tpl, paper, font) tidak tersedia lagi dan diganti bawaan di memori; data tersimpan baru berubah saat disimpan. */
 export interface DraftInfo extends Omit<DraftRecord, 'state'> {
   state: DocState | null;
   raw: unknown;
+  notice: boolean;
 }
 
-const info = (r: DraftRecord): DraftInfo => ({ ...r, state: getDoc(r.doc) ? checkState(r.doc, r.state) : null, raw: r.state });
+const info = (r: DraftRecord): DraftInfo => {
+  const x = repairState(r.doc, r.state);
+  return { ...r, state: x?.state ?? null, notice: !!x?.notice, raw: r.state };
+};
 
 /** Data mentah draf (untuk "Unduh Data Mentah"): teks aslinya bila draf lama tidak berupa JSON sah. */
 export const rawText = (d: Pick<DraftInfo, 'raw'>) => (typeof d.raw === 'string' ? d.raw : JSON.stringify(d.raw, null, 2));
@@ -145,19 +150,23 @@ export const legacyState = (doc: string): DraftInfo | null => {
 
 /* ---------- baca ---------- */
 
+/** Migrasi yang gagal (mis. penyimpanan penuh) tidak menghalangi membaca draf yang sudah ada; pesannya ditampilkan
+    oleh components/DraftNotices.tsx dan migrasi dicoba lagi pada kunjungan berikutnya. */
+const tryMigrate = () => migrate().catch(() => undefined);
+
 /** Semua draf, terbaru di atas. */
 export const listDrafts = () => wrap(async () => {
-  await migrate();
+  await tryMigrate();
   return (await backend.all()).map(info).sort((a, b) => b.updatedAt - a.updatedAt);
 });
 
 export const countDrafts = () => wrap(async () => {
-  await migrate();
+  await tryMigrate();
   return (await backend.all()).length;
 });
 
 export const getDraft = (id: string) => wrap(async () => {
-  await migrate();
+  await tryMigrate();
   const r = await backend.get(id);
   return r ? info(r) : undefined;
 });

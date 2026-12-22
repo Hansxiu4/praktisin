@@ -144,11 +144,11 @@ describe('f. draf rusak', () => {
   const base = { v: 1, accent: null, font: null, logoSize: 44, paper: 'A4', show: {}, sample: false };
   const RUSAK: [string, string][] = [
     ['JSON tidak sah', '{"v":1,"tpl":'],
-    ['tpl tidak dikenal', JSON.stringify({ ...base, tpl: 'tidak-ada', data: { no: 'X' } })],
     ['data bukan objek', JSON.stringify({ ...base, tpl: 'minimal', data: 'abc' })],
     ['items bukan daftar', JSON.stringify({ ...base, tpl: 'minimal', data: { no: 'X', items: 'abc' } })],
     ['baris item bukan objek', JSON.stringify({ ...base, tpl: 'minimal', data: { no: 'X', items: ['abc'] } })],
     ['logo bukan objek', JSON.stringify({ ...base, tpl: 'minimal', data: { no: 'X', logo: 5 } })],
+    ['gambar tidak aman', JSON.stringify({ ...base, tpl: 'minimal', data: { no: 'X', logo: { src: 'javascript:alert(1)' } } })],
   ];
   for (const [name, raw] of RUSAK) {
     it(`${name}: tersalin apa adanya, ditandai rusak, data mentah bisa diunduh, kunci lama tetap`, async () => {
@@ -161,6 +161,31 @@ describe('f. draf rusak', () => {
       expect(ls.getItem(MIGRATED_KEY)).toBe('1');
     });
   }
+
+  it('pilihan tampilan tak dikenal (tpl, paper, font, accent, logoSize, show) diganti bawaan di memori; isian utuh', async () => {
+    const items = [{ name: 'Jasa desain', desc: '', qty: 1, unit: 'paket', price: 500000 }];
+    const raw = { ...base, tpl: 'tidak-ada', paper: 'B9', font: 'comic', accent: 'merah', logoSize: 'besar', show: { zzz: true, qr: 'ya' }, data: { no: 'INV-X', custCo: 'PT Utuh', items } };
+    ls.setItem(LEGACY_PREFIX + 'invoice', JSON.stringify(raw));
+    await migrate();
+    const d = (await getDraft(legacyId('invoice')))!;
+    const F = fresh('invoice');
+    expect(d.state).not.toBeNull();
+    expect(d.notice).toBe(true);
+    expect(d.state).toMatchObject({ tpl: F.tpl, paper: F.paper, font: null, accent: null, logoSize: 44, show: F.show });
+    expect(d.state!.data).toMatchObject({ no: 'INV-X', custCo: 'PT Utuh', items });
+    // data tersimpan tidak berubah sampai pengguna menyimpan
+    expect(db.rows.get(legacyId('invoice'))!.state).toEqual(raw);
+    // hanya warna atau ukuran logo yang tidak sah: diganti tanpa pemberitahuan
+    ls.setItem(LEGACY_PREFIX + 'kuitansi', JSON.stringify({ ...base, tpl: 'classic', paper: 'A5L', accent: 'x', logoSize: -1, data: { no: 'KW' } }));
+    setBackend(db);
+    await migrate();
+    const k = (await getDraft(legacyId('kuitansi')))!;
+    expect(k.state).toMatchObject({ accent: null, logoSize: 44 });
+    expect(k.notice).toBe(false);
+    // aturan impor file tidak berubah: tpl tidak dikenal tetap ditolak saat impor
+    const env = JSON.stringify({ format: 'praktisin-draf', version: 1, doc: 'invoice', state: raw });
+    expect(() => importDraft('invoice', env)).toThrow(DraftError);
+  });
 
   it('aturan sama dengan impor file: items bukan daftar ditolak juga saat impor', () => {
     const env = (state: unknown) => JSON.stringify({ format: 'praktisin-draf', version: 1, doc: 'invoice', state });
@@ -257,6 +282,9 @@ describe('i. pemuatan asinkron di store', () => {
     expect(store.getState('kuitansi').data.no).toBe('KW-DRAF');
     expect(store.getState('kuitansi').draft).toBe('legacy-kuitansi');
     expect(store.getState('kuitansi').saved).toBe(true);
+    // draf invoice tidak dibuka karena pengguna sudah mengetik: pemberitahuan sekali
+    expect(store.takeNotices()).toEqual([['skipped', 'invoice']]);
+    expect(store.takeNotices()).toEqual([]);
   });
 
   it('draf terakhir rusak: dokumen biasa dipakai dan pemberitahuan disiapkan sekali', async () => {
@@ -268,8 +296,8 @@ describe('i. pemuatan asinkron di store', () => {
     store.getState('invoice');
     await store.whenReady('invoice');
     expect(store.getState('invoice').data.no).toBe(fresh('invoice').data.no);
-    expect(store.takeBroken('invoice')).toBe(true);
-    expect(store.takeBroken('invoice')).toBe(false);
+    expect(store.takeNotices()).toEqual([['broken', 'invoice']]);
+    expect(store.takeNotices()).toEqual([]);
   });
 
   it('IndexedDB tidak tersedia: draf lama tetap ditampilkan dari localStorage, tanpa id draf', async () => {
@@ -298,5 +326,20 @@ describe('i. pemuatan asinkron di store', () => {
     await store.whenReady('invoice');
     expect(store.getState('invoice').tpl).toBe('elegant');
     expect(store.getState('invoice').data.no).toBe('LAMA-invoice');
+  });
+
+  it('draf dengan tampilan diganti bawaan: terbuka normal dengan pemberitahuan sekali', async () => {
+    vi.resetModules();
+    const drafts = await import('@/lib/drafts');
+    const store = await import('@/lib/store');
+    drafts.setBackend(db);
+    ls.setItem(LEGACY_PREFIX + 'invoice', JSON.stringify({ ...old('invoice'), tpl: 'tidak-ada' }));
+    store.getState('invoice');
+    await store.whenReady('invoice');
+    expect(store.getState('invoice').data.no).toBe('LAMA-invoice');
+    expect(store.getState('invoice').tpl).toBe(fresh('invoice').tpl);
+    expect(store.getState('invoice').saved).toBe(true);
+    expect(store.takeNotices()).toEqual([['repaired', 'invoice']]);
+    expect(store.takeNotices()).toEqual([]);
   });
 });

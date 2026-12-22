@@ -32,9 +32,12 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
 - `lib/drafts/`: banyak draf per jenis di IndexedDB (`db.ts`: basis data `praktisin` v1, store `drafts` keyPath `id`, store
   `meta` untuk nisan; tanpa dependensi). `index.ts`: `DraftRecord` {id, doc, name, createdAt, updatedAt, state v1},
   `listDrafts`, `createDraft`, `updateDraft` (nama buatan pengguna dipertahankan), `deleteDraft`/`undoDelete`,
-  `wipeDrafts`, `activeDraft` (`praktisin.aktif.<doc>`). State divalidasi saat dibaca dengan `checkState`
-  (`lib/export/draft.ts`, aturan yang sama dengan impor, termasuk bentuk kolom daftar/gambar dan uji tata letak); yang
-  gagal tampil sebagai rusak (Unduh Data Mentah, Hapus), tidak pernah dihapus otomatis. Galat penyimpanan menjadi
+  `wipeDrafts`, `activeDraft` (`praktisin.aktif.<doc>`). State dibaca dengan `repairState` (`lib/export/draft.ts`):
+  tpl/paper/font/accent/logoSize/kunci show yang tidak dikenal diganti bawaan di memori (`notice` bila tpl, paper, atau
+  font); rusak hanya bila bukan objek, data bukan objek, kolom daftar/baris bukan objek, gambar tidak aman, atau tata
+  letak gagal. Draf rusak tampil di Draf Saya (Unduh Data Mentah, Hapus), tidak pernah dihapus otomatis. Impor file
+  tetap memakai `checkState` yang ketat. Pemberitahuan (rusak, tampilan diganti, draf tidak dibuka karena pengguna sudah
+  mengetik, migrasi gagal sekali per sesi tab lewat `praktisin.migrasi.diberitahu`) ada di `components/DraftNotices.tsx`. Galat penyimpanan menjadi
   `StorageError` berbahasa Indonesia; "tersimpan" hanya setelah transaksi selesai. Uji unit memakai backend memori
   (`setBackend`).
 - Migrasi: setiap `praktisin.draf.<doc>` (format lama) disalin ke id tetap `legacy-<doc>` lewat `adopt` atomik (hanya bila

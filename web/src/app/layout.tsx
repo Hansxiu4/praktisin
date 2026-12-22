@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { AskProvider } from '@/components/AskDialog';
 import { DownloadProvider } from '@/components/DownloadProvider';
+import { DraftNotices } from '@/components/DraftNotices';
 import { LeaveGuard } from '@/components/LeaveGuard';
 import { SiteUi } from '@/components/SiteUi';
 import { Toaster } from '@/components/Toaster';
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <SiteUi>
               <DownloadProvider>
                 <LeaveGuard />
+                <DraftNotices />
                 {children}
               </DownloadProvider>
             </SiteUi>

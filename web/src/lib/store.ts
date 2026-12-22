@@ -28,8 +28,13 @@ export const getVersion = () => version;
 
 const READY = new Set<string>();
 const BOOT: Record<string, Promise<void>> = {};
-/** jenis dokumen yang draf terakhirnya rusak dan belum diberitahukan */
-const BROKEN = new Set<string>();
+/** Pemberitahuan draf yang belum ditampilkan (sekali per pemuatan halaman):
+    broken = draf terakhir rusak; repaired = sebagian tampilan diganti bawaan; skipped = draf tidak dibuka karena
+    pengguna sudah mengetik. */
+export type Notice = 'broken' | 'repaired' | 'skipped';
+let NOTES: [Notice, string][] = [];
+/** jenis dokumen yang drafnya dibuka dari Draf Saya selama pemuatan awal masih berjalan */
+const OPENED = new Set<string>();
 /** template yang dipilih (galeri, ?template=) sebelum draf selesai dimuat */
 const PICK: Record<string, string> = {};
 
@@ -58,11 +63,14 @@ const boot = async (id: string) => {
     local = false;
   }
   const cur = S[id];
-  if (d && !d.state) BROKEN.add(id);
-  else if (d && !(cur && cur.touched)) {
+  if (OPENED.has(id)) { /* draf lain sudah dibuka dari Draf Saya */ }
+  else if (d && !d.state) NOTES.push(['broken', id]);
+  else if (d && cur && cur.touched) NOTES.push(['skipped', id]);
+  else if (d) {
     let n = draftState(id, d, local);
     if (PICK[id] && PICK[id] !== n.tpl) n = { ...n, tpl: PICK[id], accent: null, font: null, dirty: true };
     S[id] = n;
+    if (d.notice) NOTES.push(['repaired', id]);
     bumpGen(id);
   }
   delete PICK[id];
@@ -77,8 +85,12 @@ export const whenReady = (id: string): Promise<void> => {
   if (!browser()) return Promise.resolve();
   return (BOOT[id] ||= boot(id));
 };
-/** Ambil (sekali) pemberitahuan draf rusak untuk jenis id. */
-export const takeBroken = (id: string) => BROKEN.delete(id);
+/** Ambil (sekali) pemberitahuan draf yang belum ditampilkan. */
+export const takeNotices = (): [Notice, string][] => {
+  const n = NOTES;
+  NOTES = [];
+  return n;
+};
 /** Catat template yang dipilih sebelum draf selesai dimuat, agar tidak tertimpa oleh draf itu. */
 export const pickEarly = (id: string, tid: string) => {
   if (!isReady(id)) PICK[id] = tid;
@@ -137,6 +149,8 @@ export const markSaved = (id: string, r: Pick<DraftRecord, 'id' | 'updatedAt'>, 
 
 /** Buka draf dari Draf Saya sebagai dokumen aktif jenisnya (editor dipasang ulang). */
 export const openDraft = (d: DraftInfo) => {
+  OPENED.add(d.doc);
+  if (d.notice) NOTES.push(['repaired', d.doc]);
   READY.add(d.doc);
   BOOT[d.doc] ||= Promise.resolve();
   setState(d.doc, { ...draftState(d.doc, d), loaded: false });

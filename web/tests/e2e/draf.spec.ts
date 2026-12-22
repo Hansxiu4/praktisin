@@ -161,7 +161,6 @@ test('e. hapus draf hasil migrasi lalu muat ulang: tidak muncul lagi; Urungkan m
 
 const RUSAK: [string, string][] = [
   ['JSON tidak sah', '{"v":1,"tpl":'],
-  ['tpl tidak dikenal', JSON.stringify({ ...base, tpl: 'tidak-ada', data: { no: 'INV-X', items } })],
   ['data bukan objek', JSON.stringify({ ...base, tpl: 'minimal', data: 'abc' })],
   ['items bukan daftar', JSON.stringify({ ...base, tpl: 'minimal', data: { no: 'INV-X', items: 'abc' } })],
 ];
@@ -190,6 +189,32 @@ for (const [name, raw] of RUSAK) {
     ok();
   });
 }
+
+test('f. tampilan tak dikenal (tpl, paper, font, show): terbuka dengan bawaan, isian utuh, pemberitahuan sekali', async ({ page }) => {
+  const ok = guard(page);
+  const raw = { ...old('invoice'), tpl: 'tidak-ada', paper: 'B9', font: 'comic', accent: 'merah', show: { zzz: true }, data: { ...old('invoice').data, no: 'INV-X' } };
+  await legacy(page, { invoice: JSON.stringify(raw) });
+  await openEditor(page, 'invoice');
+  await expect(page.locator('#f-no')).toHaveValue('INV-X');
+  await expect(page.locator('#toasts')).toContainText('Sebagian tampilan draf ini sudah tidak tersedia dan diganti ke bawaan.');
+  await expect(page.locator('#toasts')).not.toContainText('rusak');
+  await expect(page.locator('#stat')).toHaveText('Draf tersimpan');
+  await expect(page.locator('#pgs')).toContainText('PT Lama');
+  await expect(page.locator('#pgs image').first()).toHaveAttribute('href', PNG);
+  // penggantian hanya di memori sampai pengguna menyimpan
+  expect((await drafts(page))[0].state).toEqual(raw);
+  await page.reload();
+  await expect(page.locator('#f-no')).toHaveValue('INV-X');
+  await expect(page.locator('#toasts')).toContainText('diganti ke bawaan');
+  await expect(page.locator('#toasts .toast', { hasText: 'diganti ke bawaan' })).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(page.locator('#toasts')).toContainText('Draf diperbarui');
+  expect((await drafts(page))[0].state).toMatchObject({ tpl: 'minimal', paper: 'A4', font: null, accent: null, show: {} });
+  expect((await drafts(page))[0].state.data).toMatchObject({ no: 'INV-X', custCo: 'PT Lama', items });
+  await page.goto(at('/draf/'));
+  await expect(page.locator('.dlr.bad')).toHaveCount(0);
+  ok();
+});
 
 test('f. halaman galat bahasa Indonesia ada sebagai pengaman terakhir', async ({ page }) => {
   // komponen galat ikut dibangun: cari teksnya di aset statis halaman editor
@@ -289,14 +314,31 @@ test('i. pembacaan lambat: isian yang diketik di editor dan hero tidak tertimpa'
   await expect(page.locator('#form')).toBeVisible();
   await expect(page.locator('#f-no')).not.toHaveValue('INV-LAMBAT');
   await page.locator('#f-no').fill('DIKETIK');
-  await page.waitForTimeout(4000);
-  await expect(page.locator('#f-no')).toHaveValue('DIKETIK');
+  const MSG = 'Draf terakhirmu tidak dibuka agar ketikanmu aman. Draf itu ada di Draf Saya.';
+  await expect(page.locator('#toasts')).toContainText(MSG, { timeout: 10_000 });
+  // fokus tetap di kolom yang sedang diketik
+  await expect(page.locator('#f-no')).toBeFocused();
+  await page.keyboard.type('-2');
+  await page.waitForTimeout(2000);
+  await expect(page.locator('#f-no')).toHaveValue('DIKETIK-2');
   await expect(page.locator('#stat')).toHaveText('Belum disimpan');
+  await expect(page.locator('#toasts .toast', { hasText: MSG })).toHaveCount(1);
+  // tombol ke Draf Saya tetap melewati pertanyaan simpan
+  await page.locator('#toasts .toast', { hasText: MSG }).getByRole('button', { name: 'Draf Saya' }).click();
+  await expect(ask(page)).toContainText('Simpan draf sebelum keluar?');
+  await ask(page).getByRole('button', { name: 'Lanjut Mengedit' }).click();
+  await expect(page).toHaveURL(at('/buat/invoice/'));
+  await expect(page.locator('#f-no')).toHaveValue('DIKETIK-2');
   // hero beranda
   await page.goto(at('/'));
   await page.locator('#hd-no').fill('HERO-KETIK');
-  await page.waitForTimeout(4000);
+  await expect(page.locator('#toasts')).toContainText(MSG, { timeout: 10_000 });
+  await expect(page.locator('#hd-no')).toBeFocused();
+  await page.waitForTimeout(2000);
   await expect(page.locator('#hd-no')).toHaveValue('HERO-KETIK');
+  await page.locator('#toasts .toast', { hasText: MSG }).getByRole('button', { name: 'Draf Saya' }).click();
+  await expect(page).toHaveURL(at('/draf/'));
+  await expect(page.locator('.dlr h2')).toHaveText(['Invoice INV-LAMBAT']);
   ok();
 });
 
@@ -389,6 +431,76 @@ test('Kosongkan, Isi Data Contoh, dan Impor melepas id draf; Urungkan mengembali
   expect(Object.keys(R).sort()).toEqual(['INV-CONTOH-BARU', 'INV-LEPAS']);
   expect(R['INV-LEPAS'].id).toBe(first.id);
   expect(R['INV-LEPAS'].state.data.custCo).toBe('PT Urung');
+});
+
+/** Uji: tambahan IndexedDB gagal (penuh) selama localStorage test.penuh ada; setelah test.henti tambahan berhasil, sisanya gagal. */
+const failAdds = (page: Page) => page.addInitScript(() => {
+  const add = IDBObjectStore.prototype.add;
+  let n = 0;
+  IDBObjectStore.prototype.add = function (this: IDBObjectStore, ...a: [unknown, IDBValidKey?]) {
+    const stop = localStorage.getItem('test.henti');
+    if (localStorage.getItem('test.penuh') || (stop && ++n > +stop)) throw new DOMException('Kuota habis', 'QuotaExceededError');
+    return add.apply(this, a);
+  };
+});
+const MIGRASI_GAGAL = 'Draf lamamu belum bisa dipindahkan, tetapi masih aman di browser ini.';
+
+test('3. migrasi gagal: pesan sekali per sesi tab, draf lama tetap terbuka, dicoba lagi pada kunjungan berikutnya', async ({ page, context }) => {
+  await legacy(page, { invoice: JSON.stringify(old('invoice')), kuitansi: JSON.stringify(old('kuitansi')) });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('penuh-diset')) { sessionStorage.setItem('penuh-diset', '1'); localStorage.setItem('test.penuh', '1'); } });
+  await failAdds(page);
+  await openEditor(page, 'invoice');
+  await expect(page.locator('#toasts')).toContainText(MIGRASI_GAGAL);
+  await expect(page.locator('#f-no')).toHaveValue('LAMA-invoice');
+  expect(await page.evaluate(() => localStorage.getItem('praktisin.migrasi'))).toBeNull();
+  expect(await drafts(page)).toEqual([]);
+  // muat ulang di tab yang sama: tidak diulang
+  await page.reload();
+  await expect(page.locator('#f-no')).toHaveValue('LAMA-invoice');
+  await page.waitForTimeout(1000);
+  await expect(page.locator('#toasts')).not.toContainText(MIGRASI_GAGAL);
+  // kunjungan berikutnya setelah ruang tersedia: migrasi berhasil
+  await page.evaluate(() => localStorage.removeItem('test.penuh'));
+  const p2 = await context.newPage();
+  await p2.goto(at('/draf/'));
+  await expect(p2.locator('.dlr')).toHaveCount(2);
+  expect(await p2.evaluate(() => localStorage.getItem('praktisin.migrasi'))).toBe('1');
+  await expect(p2.locator('#toasts')).not.toContainText(MIGRASI_GAGAL);
+});
+
+test('4. dua tab dibuka bersamaan dengan draf lama: tepat satu draf per jenis, isinya benar (IndexedDB asli)', async ({ context }) => {
+  const L = Object.fromEntries(Object.keys(DOCS).map((d) => [d, JSON.stringify(old(d))]));
+  await context.addInitScript((L) => {
+    if (localStorage.getItem('praktisin.draf.invoice') || localStorage.getItem('praktisin.migrasi')) return;
+    for (const [k, v] of Object.entries(L)) localStorage.setItem('praktisin.draf.' + k, v);
+  }, L);
+  const a = await context.newPage(), b = await context.newPage();
+  await a.goto(at('/'));
+  await Promise.all([a.goto(at('/draf/')), b.goto(at('/draf/'))]);
+  await Promise.all([expect(a.locator('.dlr')).toHaveCount(9), expect(b.locator('.dlr')).toHaveCount(9)]);
+  await Promise.all([a.reload(), b.goto(at('/buat/invoice/'))]);
+  await expect(a.locator('.dlr')).toHaveCount(9);
+  const R = await drafts(a);
+  expect(R.map((r) => r.id).sort()).toEqual(Object.keys(DOCS).map((d) => 'legacy-' + d).sort());
+  for (const r of R) expect(r.state, r.doc).toEqual(old(r.doc));
+});
+
+test('4. migrasi dihentikan setelah sebagian draf tersalin, lalu dimuat ulang: semua ada, tanpa ganda (IndexedDB asli)', async ({ page }) => {
+  const L = Object.fromEntries(Object.keys(DOCS).map((d) => [d, JSON.stringify(old(d))]));
+  await legacy(page, L);
+  await page.addInitScript(() => { if (!sessionStorage.getItem('henti-diset')) { sessionStorage.setItem('henti-diset', '1'); localStorage.setItem('test.henti', '4'); } });
+  await failAdds(page);
+  await page.goto(at('/draf/'));
+  await expect(page.locator('#toasts')).toContainText(MIGRASI_GAGAL);
+  expect((await drafts(page)).length).toBe(4);
+  expect(await page.evaluate(() => localStorage.getItem('praktisin.migrasi'))).toBeNull();
+  await page.evaluate(() => localStorage.removeItem('test.henti'));
+  await page.reload();
+  await expect(page.locator('.dlr')).toHaveCount(9);
+  const R = await drafts(page);
+  expect(R.map((r) => r.id).sort()).toEqual(Object.keys(DOCS).map((d) => 'legacy-' + d).sort());
+  for (const r of R) expect(r.state, r.doc).toEqual(old(r.doc));
+  expect(await page.evaluate(() => localStorage.getItem('praktisin.migrasi'))).toBe('1');
 });
 
 for (const w of [1440, 390, 360])

@@ -78,6 +78,44 @@ export const checkState = (id: string, raw: unknown): DocState | null => {
   return out;
 };
 
+/** Baca draf tersimpan (IndexedDB atau draf lama), lebih longgar daripada impor file: pilihan tampilan yang tidak
+    dikenal atau tidak sah (tpl, paper, font, accent, logoSize, kunci show) diganti bawaan dokumen di memori.
+    Tetap rusak (null): bukan objek, v bukan 1, data bukan objek, kolom daftar bukan daftar objek, gambar tidak aman,
+    atau tata letak gagal. notice: tpl, paper, atau font diganti (pengguna perlu diberi tahu). */
+export const repairState = (id: string, raw: unknown): { state: DocState; notice: boolean } | null => {
+  const D = getDoc(id);
+  const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (!D || !obj(raw) || raw.v !== 1 || !obj(raw.data)) return null;
+  const data = raw.data;
+  if (!imagesOk(data) || !shapeOk(D, data)) return null;
+  const f = fresh(id);
+  const tplOk = D.tpls.some((t) => t.id === raw.tpl);
+  const paperOk = D.paper.some(([k]) => k === raw.paper);
+  const fontOk = raw.font == null || (typeof raw.font === 'string' && (FONT_KEYS as readonly string[]).includes(raw.font));
+  const accentOk = typeof raw.accent === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(raw.accent);
+  const ls = raw.logoSize;
+  const lsOk = typeof ls === 'number' && Number.isFinite(ls) && ls >= 8 && ls <= 200;
+  const show = { ...f.show };
+  if (obj(raw.show)) for (const [k, v] of Object.entries(raw.show)) if (k in D.show && typeof v === 'boolean') show[k] = v;
+  const state: DocState = portableState({
+    v: 1,
+    tpl: tplOk ? (raw.tpl as string) : f.tpl,
+    accent: accentOk ? (raw.accent as string) : null,
+    font: fontOk ? ((raw.font as string | null | undefined) ?? null) : null,
+    logoSize: lsOk ? ls : f.logoSize,
+    paper: paperOk ? (raw.paper as string) : f.paper,
+    show,
+    data,
+    sample: typeof raw.sample === 'boolean' ? raw.sample : false,
+  });
+  try {
+    layout(id, withDefaults(id, state));
+  } catch {
+    return null;
+  }
+  return { state, notice: !tplOk || !paperOk || !fontOk };
+};
+
 /** Lengkapi keadaan tersimpan dengan kolom dan opsi tampilan bawaan yang belum ada (draf dari versi lama). */
 export const withDefaults = (id: string, s: DocState): DocState => {
   const f = fresh(id);

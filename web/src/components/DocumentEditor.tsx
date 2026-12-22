@@ -14,7 +14,7 @@ import type { DocDef, DocState, Section } from '@/lib/documents/types';
 import { errorInFields, validate, type Errors } from '@/lib/documents/validate';
 import type { DocData } from '@/lib/engine/doc';
 import type { Choice } from '@/lib/export/formats';
-import { ackLoaded, edit, getGen, getState, getVersion, isReady, subscribe, takeBroken, whenReady } from '@/lib/store';
+import { ackLoaded, edit, getGen, getState, getVersion, isReady, subscribe, whenReady } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { LogoMark } from './BrandLogo';
 import { Crumb } from './Crumb';
@@ -43,17 +43,12 @@ export function DocumentEditor({ id }: { id: string }) {
   useSyncExternalStore(subscribe, getVersion, () => 0);
   const ready = useSyncExternalStore(subscribe, () => isReady(id), () => false);
   const [late, setLate] = useState(false);
-  const toast = useToast();
-  const router = useRouter();
   useEffect(() => {
     void whenReady(id);
     const t = setTimeout(() => setLate(true), WAIT_MS);
     return () => clearTimeout(t);
   }, [id]);
-  /* draf terakhir rusak: editor tetap terbuka dengan dokumen biasa; draf itu tidak dihapus */
-  useEffect(() => {
-    if (ready && takeBroken(id)) toast('Draf terakhir rusak sehingga tidak bisa dimuat. Formulir biasa dibuka; draf itu tetap ada di Draf Saya.', 'err', ['Draf Saya', () => router.push('/draf/')]);
-  }, [ready, id, toast, router]);
+  /* pemberitahuan draf rusak, tampilan diganti, atau draf tidak dibuka: components/DraftNotices.tsx */
   const gen = mounted ? getGen(id) : -1;
   if (!mounted || (!ready && !late)) return <EditorSkeleton id={id} />;
   return <Editor key={gen} id={id} />;
