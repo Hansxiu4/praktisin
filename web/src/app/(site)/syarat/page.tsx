@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+import { og } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Syarat dan Ketentuan',
   description: 'Syarat dan ketentuan penggunaan Praktisin, generator dokumen online.',
   alternates: { canonical: '/syarat/' },
-  openGraph: { title: 'Syarat dan Ketentuan di Praktisin', url: '/syarat/' },
+  openGraph: og({ title: 'Syarat dan Ketentuan di Praktisin', url: '/syarat/' }),
 };
 
 export default function Page() {

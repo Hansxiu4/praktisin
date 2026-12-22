@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { InfoPage } from '@/components/InfoPage';
+import { og } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: 'Tentang Praktisin' },
   description: 'Praktisin membantu kamu membuat dokumen yang rapi tanpa keahlian desain dan tanpa memasang aplikasi.',
   alternates: { canonical: '/tentang/' },
-  openGraph: { title: 'Tentang Praktisin', url: '/tentang/' },
+  openGraph: og({ title: 'Tentang Praktisin', url: '/tentang/' }),
 };
 
 export default function Page() {

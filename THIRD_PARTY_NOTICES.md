@@ -4,17 +4,26 @@ Praktisin menyertakan komponen pihak ketiga berikut. Masing-masing tetap di bawa
 
 ## Font (SIL Open Font License 1.1)
 
-Berkas font di `web/public/fonts/doc/`, `web/src/app/fonts/`, dan `fonts/` (prototipe) adalah subset dari:
+Berkas font di `web/public/fonts/doc/`, `web/src/app/fonts/`, `fonts/`, dan `js/fonts-data.js` (prototipe) adalah
+subset Latin dari font berikut.
 
-| Font | Hak cipta | Lisensi |
-| --- | --- | --- |
-| Plus Jakarta Sans | Copyright 2020 The Plus Jakarta Sans Project Authors | [OFL-plus-jakarta-sans.txt](web/public/licenses/OFL-plus-jakarta-sans.txt) |
-| Inter | Copyright 2016 The Inter Project Authors | [OFL-inter.txt](web/public/licenses/OFL-inter.txt) |
-| Lora | Copyright 2011 The Lora Project Authors, Reserved Font Name "Lora" | [OFL-lora.txt](web/public/licenses/OFL-lora.txt) |
-| Playfair Display | Copyright 2017 The Playfair Display Project Authors, Reserved Font Name "Playfair Display" | [OFL-playfair-display.txt](web/public/licenses/OFL-playfair-display.txt) |
+| Nama di Praktisin | Font asal | Hak cipta | Lisensi |
+| --- | --- | --- | --- |
+| Plus Jakarta Sans | Plus Jakarta Sans 2.071 | Copyright 2020 The Plus Jakarta Sans Project Authors | [OFL-plus-jakarta-sans.txt](web/public/licenses/OFL-plus-jakarta-sans.txt) |
+| Inter | Inter 4.001 | Copyright 2016 The Inter Project Authors | [OFL-inter.txt](web/public/licenses/OFL-inter.txt) |
+| **Praktisin Serif** | Lora 3.008 (https://github.com/cyrealtype/Lora-Cyrillic) | Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora" | [OFL-lora.txt](web/public/licenses/OFL-lora.txt) |
+| **Praktisin Display** | Playfair Display 1.203 (https://github.com/clauseggers/Playfair-Display) | Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display" | [OFL-playfair-display.txt](web/public/licenses/OFL-playfair-display.txt) |
 
 OFL mengizinkan font dipakai, disematkan, dan disebarkan bersama perangkat lunak, asalkan pemberitahuan hak
 cipta dan teks lisensinya disertakan. Teks lisensi juga ikut terbit di situs pada `/licenses/`.
+
+**Versi turunan.** Lora dan Playfair Display memiliki Reserved Font Name. Karena berkas di sini adalah subset
+(versi modifikasi menurut OFL), keduanya tidak memakai nama aslinya: namanya diganti menjadi **Praktisin Serif**
+dan **Praktisin Display** di metadata font (tabel `name`: nameID 1, 3, 4, 6), di PDF (`/BaseFont`), dan di label
+antarmuka. Pemberitahuan hak cipta (nameID 0) dan URL lisensi (nameID 14) tidak diubah, dan nameID 13 berisi
+pernyataan lisensi OFL 1.1. Glyph, metrik, dan tabel lain identik dengan subset asalnya (dijaga oleh
+`web/tests/unit/fonts.test.ts`). Praktisin Serif dan Praktisin Display tetap berlisensi SIL OFL 1.1 dan tidak
+dijual tersendiri. Kunci internal `lora` dan `playfair` di kode dan draf hanyalah ID data, bukan nama font.
 
 ## Pustaka JavaScript
 

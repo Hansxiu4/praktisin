@@ -63,6 +63,11 @@ npm start              # sajikan out/ di http://localhost:3000
   `BASE_PATH` dari `lib/site.ts`, font dokumen lewat `fontUrl`. Di uji E2E, buka halaman dengan `at('/jalur/')`
   dari `helpers.ts`, lalu uji juga build subpath: `NEXT_PUBLIC_BASE_PATH=/praktisin npm run build` dan
   `NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e`.
+- Font `lora` dan `playfair` adalah subset turunan bernama **Praktisin Serif** dan **Praktisin Display** (Reserved
+  Font Name OFL). Kuncinya tetap ID data (draf lama); nama asli tidak boleh muncul di tabel `name` (selain hak cipta),
+  di PDF (`pdfFontName`), atau di label. Lihat `THIRD_PARTY_NOTICES.md` dan `tests/unit/fonts.test.ts`.
+- Gambar pratinjau tautan: `app/og.png/route.tsx` (berkas `/og.png`); metadata halaman memakai `og()` dari `lib/site.ts`
+  agar gambar tetap ada saat halaman mengganti `openGraph`.
 - Deploy: `.github/workflows/deploy.yml` (lint, typecheck, Vitest, build, GitHub Pages) setiap push ke `main`.
   Setelah mengubah dependensi, perbarui `web/public/licenses/THIRD_PARTY_LICENSES.txt` dengan `node scripts/licenses.mjs`.
 

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { DocumentDirectory } from '@/components/DocumentDirectory';
 import { CATS } from '@/lib/documents/shared';
 import { DOCS } from '@/lib/documents/registry';
+import { og } from '@/lib/site';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => CATS.map(([k]) => ({ kategori: k }));
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ kategori:
     title: c[1],
     description: `Generator ${c[1].toLowerCase()} di Praktisin: ${names.join(', ')}. Isi formulir, lihat pratinjau, lalu unduh PDF.`,
     alternates: { canonical: `/dokumen/${c[0]}/` },
-    openGraph: { title: `${c[1]} di Praktisin`, url: `/dokumen/${c[0]}/` },
+    openGraph: og({ title: `${c[1]} di Praktisin`, url: `/dokumen/${c[0]}/` }),
   };
 }
 

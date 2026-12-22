@@ -1,11 +1,11 @@
+/* Gambar pratinjau tautan (Open Graph/Twitter), diekspor sebagai berkas statis /og.png.
+   Berupa Route Handler, bukan konvensi opengraph-image, agar berkasnya berekstensi .png di hosting statis. */
 import { ImageResponse } from 'next/og';
+import { OG_IMAGE } from '@/lib/site';
 
 export const dynamic = 'force-static';
-export const alt = 'Praktisin, generator dokumen online';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
 
-export default function OG() {
+export function GET() {
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 80, background: '#4F46E5', color: '#fff' }}>
@@ -17,6 +17,6 @@ export default function OG() {
         <div style={{ fontSize: 32, marginTop: 28, color: '#E0E7FF' }}>Invoice, kuitansi, surat, CV. Isi formulir, unduh PDF.</div>
       </div>
     ),
-    size,
+    { width: OG_IMAGE.width, height: OG_IMAGE.height },
   );
 }

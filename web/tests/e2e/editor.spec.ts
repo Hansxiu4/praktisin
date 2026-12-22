@@ -128,8 +128,8 @@ test('kustomisasi: template, warna, font, kertas, bagian; zoom dan layar penuh',
   await look.getByRole('button', { name: 'Marun' }).click();
   await expect(look.getByRole('button', { name: 'Marun' })).toHaveAttribute('aria-pressed', 'true');
   expect((await page.locator('#pgs').innerHTML()).toUpperCase()).toContain('#9F1239');
-  await look.getByRole('button', { name: 'Lora' }).click();
-  await expect(look.getByRole('button', { name: 'Lora' })).toHaveAttribute('aria-pressed', 'true');
+  await look.getByRole('button', { name: 'Praktisin Serif' }).click();
+  await expect(look.getByRole('button', { name: 'Praktisin Serif' })).toHaveAttribute('aria-pressed', 'true');
   expect(await page.locator('#pgs').innerHTML()).toContain('doc-lora');
   await page.locator('#f-paper').selectOption('F4');
   await page.locator('#f-lsize').fill('60');

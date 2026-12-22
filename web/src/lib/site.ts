@@ -1,10 +1,19 @@
 /* Konfigurasi situs dari variabel lingkungan (dibaca saat build). */
+import type { Metadata } from 'next';
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 /** Subpath situs (mis. /praktisin di GitHub Pages), kosong bila di root. Sama dengan basePath next.config. */
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
 export const CONTACT_EMAIL = (process.env.NEXT_PUBLIC_CONTACT_EMAIL || '').trim();
 export const SITE_NAME = 'Praktisin';
 export const SITE_DESC = 'Buat invoice, kuitansi, surat penawaran, CV, dan dokumen lain langsung dari browser, lalu unduh sebagai PDF.';
+
+/** Gambar pratinjau tautan (app/og.png/route.tsx). url relatif terhadap metadataBase, jadi ikut subpath. */
+export const OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Praktisin, generator dokumen online', type: 'image/png' };
+/** Open Graph per halaman. Objek openGraph di halaman menggantikan milik layout seluruhnya, jadi gambar, jenis,
+    bahasa, dan nama situs selalu disertakan di sini. */
+export const og = (o: { title: string; url: string; description?: string }): Metadata['openGraph'] =>
+  ({ type: 'website', locale: 'id_ID', siteName: SITE_NAME, images: [OG_IMAGE], ...o });
 
 /** Pertanyaan umum. Jawaban dengan tautan memakai penanda [[teks|/tautan/]]. Dipakai juga untuk data terstruktur. */
 export const FAQ: [string, string][] = [

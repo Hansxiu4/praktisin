@@ -6,7 +6,7 @@ import { LeaveGuard } from '@/components/LeaveGuard';
 import { SiteUi } from '@/components/SiteUi';
 import { Toaster } from '@/components/Toaster';
 import { FONT_KEYS, fontUrl } from '@/lib/engine/fonts';
-import { SITE_DESC, SITE_NAME, SITE_URL } from '@/lib/site';
+import { OG_IMAGE, og, SITE_DESC, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 const jakarta = localFont({ src: './fonts/jakarta.woff2', weight: '200 800', display: 'swap', variable: '--font-jakarta', preload: true });
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   title: { default: 'Praktisin generator dokumen', template: '%s di Praktisin' },
   description: SITE_DESC,
   applicationName: SITE_NAME,
-  openGraph: { type: 'website', locale: 'id_ID', siteName: SITE_NAME, title: 'Praktisin generator dokumen', description: SITE_DESC, url: '/' },
-  twitter: { card: 'summary_large_image', title: 'Praktisin generator dokumen', description: SITE_DESC },
+  openGraph: og({ title: 'Praktisin generator dokumen', description: SITE_DESC, url: '/' }),
+  twitter: { card: 'summary_large_image', title: 'Praktisin generator dokumen', description: SITE_DESC, images: [OG_IMAGE.url] },
   alternates: { canonical: '/' },
   formatDetection: { telephone: false },
 };

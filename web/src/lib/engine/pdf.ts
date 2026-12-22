@@ -1,7 +1,7 @@
 /* Renderer PDF: membaca daftar operasi yang sama dengan pratinjau SVG.
    jsPDF dan berkas font dimuat lazy saat pengguna mengunduh. */
 import type { Doc } from './doc';
-import { fontUrl } from './fonts';
+import { fontUrl, pdfFontName } from './fonts';
 
 export type FontLoader = (font: string, weight: number) => Promise<string>;
 
@@ -54,14 +54,14 @@ export const renderPdfBuffer = async (d: Pick<Doc, 'pages' | 'W' | 'H'>, title: 
   const files = await Promise.all(Object.entries(used).map(async ([k, [f, b]]) => [k, f, b, await loadFont(f, b)] as const));
   for (const [k, f, b, data] of files) {
     pdf.addFileToVFS(k + '.ttf', data);
-    pdf.addFont(k + '.ttf', f, b === 700 ? 'bold' : 'normal');
+    pdf.addFont(k + '.ttf', pdfFontName(f), b === 700 ? 'bold' : 'normal');
   }
   d.pages.forEach((ops, i) => {
     if (i) pdf.addPage([d.W, d.H], or);
     for (const p of ops)
       switch (p.t) {
         case 't':
-          pdf.setFont(p.f, p.b === 700 ? 'bold' : 'normal');
+          pdf.setFont(pdfFontName(p.f), p.b === 700 ? 'bold' : 'normal');
           pdf.setFontSize(p.z);
           pdf.setTextColor(p.c);
           pdf.text(p.s, p.x, p.y, { charSpace: p.ls || 0 });

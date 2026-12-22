@@ -15,12 +15,12 @@ test('semua tautan internal bisa dibuka', async ({ page, request }) => {
     const r = await request.get(h);
     expect(r.status(), h).toBe(200);
   }
-  for (const f of ['/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/opengraph-image']) expect((await request.get(at(f))).status(), f).toBe(200);
+  for (const f of ['/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/og.png']) expect((await request.get(at(f))).status(), f).toBe(200);
   expect(seen.size).toBeGreaterThan(15);
   ok();
 });
 
-test('halaman 404 dan metadata unik per halaman', async ({ page }) => {
+test('halaman 404 dan metadata unik per halaman', async ({ page, request }) => {
   const r = await page.goto(at('/tidak-ada/'));
   expect(r?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible();
@@ -31,7 +31,21 @@ test('halaman 404 dan metadata unik per halaman', async ({ page }) => {
     descs.add((await page.locator('meta[name=description]').getAttribute('content')) || '');
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
     await expect(page.locator('link[rel=canonical]')).toHaveCount(1);
+    // Gambar pratinjau tautan di setiap halaman: berkas .png di bawah subpath, berukuran 1200 x 630.
+    for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      const u = new URL((await page.locator(sel).getAttribute('content'))!);
+      expect(u.pathname, `${p} ${sel}`).toBe(at('/og.png'));
+    }
+    await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute('content', 'image/png');
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'Praktisin');
   }
+  const img = await request.get(at('/og.png'));
+  expect(img.status()).toBe(200);
+  expect(img.headers()['content-type']).toBe('image/png');
+  const b = await img.body();
+  expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1200, 630]);
   expect(titles.size).toBe(PAGES.length + SLUGS.length);
   expect(descs.size).toBe(PAGES.length + SLUGS.length);
 });

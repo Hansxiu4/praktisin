@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { DraftPanel } from '@/components/DraftPanel';
 import { InfoPage } from '@/components/InfoPage';
+import { og } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Kebijakan Privasi',
   description: 'Dokumen disusun di dalam browsermu. Isi formulir, logo, dan tanda tangan tidak dikirim ke server Praktisin.',
   alternates: { canonical: '/privasi/' },
-  openGraph: { title: 'Kebijakan Privasi di Praktisin', url: '/privasi/' },
+  openGraph: og({ title: 'Kebijakan Privasi di Praktisin', url: '/privasi/' }),
 };
 
 export default function Page() {

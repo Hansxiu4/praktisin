@@ -158,6 +158,27 @@ test('invoice 42 item: ZIP berisi gambar sebanyak halaman PDF', async ({ page })
   }
 });
 
+test('draf lama dengan font lora terbuka sebagai Praktisin Serif, dan PDF memakai nama font baru', async ({ page }) => {
+  const ok = guard(page);
+  await page.goto(at('/'));
+  await page.evaluate(() => {
+    const items = [{ name: 'Jasa desain', desc: '', qty: 1, unit: 'paket', price: 500000 }];
+    localStorage.setItem('praktisin.draf.invoice', JSON.stringify({ v: 1, tpl: 'minimal', accent: null, font: 'lora', logoSize: 44, paper: 'A4', show: {}, sample: false, data: { no: 'INV-LAMA', date: '2027-01-15', due: '2027-01-29', biz: 'Toko Uji', custCo: 'PT Uji', items, cur: 'IDR' } }));
+  });
+  await openEditor(page, 'invoice');
+  await expect(page.locator('#f-no')).toHaveValue('INV-LAMA');
+  await page.locator('#sh-look').click();
+  const look = page.locator('#sb-look');
+  await expect(look.getByRole('button', { name: 'Praktisin Serif' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(look.getByRole('button', { name: /Lora|Playfair/ })).toHaveCount(0);
+  expect(await page.locator('#pgs').innerHTML()).toContain('doc-lora');
+  const { buf } = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+  const pdf = buf.toString('latin1');
+  expect(pdf).toContain('/BaseFont /PraktisinSerif');
+  expect(pdf).not.toMatch(/\/(lora|playfair|Lora|Playfair)\b/);
+  ok();
+});
+
 test('JPG tidak punya area transparan: latar putih penuh', async ({ page }) => {
   await openEditor(page, 'kuitansi');
   const f = await download(page, () => pick(page, JPG));
@@ -293,7 +314,7 @@ test('ekspor lalu impor draf: keadaan identik, Urungkan, dan file salah ditolak'
   await page.locator('#sh-look').click();
   await page.locator('#sb-look').getByRole('button', { name: 'Corporate' }).click();
   await page.locator('#sb-look').getByRole('button', { name: 'Marun' }).click();
-  await page.locator('#sb-look').getByRole('button', { name: 'Lora' }).click();
+  await page.locator('#sb-look').getByRole('button', { name: 'Praktisin Serif' }).click();
   await page.locator('#f-paper').selectOption('F4');
   await page.locator('#f-no').fill('INV-CADANGAN');
   await page.locator('#sh-biz').click();

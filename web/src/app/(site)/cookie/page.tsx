@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { InfoPage } from '@/components/InfoPage';
+import { og } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Kebijakan Cookie',
   description: 'Praktisin tidak memasang cookie iklan atau pelacak. Penyimpanan lokal hanya dipakai untuk draf yang kamu simpan sendiri.',
   alternates: { canonical: '/cookie/' },
-  openGraph: { title: 'Kebijakan Cookie di Praktisin', url: '/cookie/' },
+  openGraph: og({ title: 'Kebijakan Cookie di Praktisin', url: '/cookie/' }),
 };
 
 export default function Page() {

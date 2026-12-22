@@ -127,10 +127,12 @@ P.loadPdf=()=>lib=lib||new Promise((ok,no)=>{if(window.jspdf)return ok(window.js
 P.pdf=async(d,title)=>{const {jsPDF}=await P.loadPdf(),or=d.W>d.H?'l':'p',pdf=new jsPDF({unit:'pt',format:[d.W,d.H],orientation:or,compress:true}),used={};
   pdf.setProperties({title,creator:'Praktisin'});
   for(const p of d.pages.flat())if(p.t==='t')used[p.f+'-'+p.b]=[p.f,p.b];
-  for(const k in used){const [f,b]=used[k];pdf.addFileToVFS(k+'.ttf',P.fonts[f][b].b);pdf.addFont(k+'.ttf',f,b===700?'bold':'normal')}
+  /* Nama PDF subset Lora/Playfair: Praktisin Serif/Display (Reserved Font Name OFL). */
+  const PN=f=>({lora:'PraktisinSerif',playfair:'PraktisinDisplay'})[f]||f;
+  for(const k in used){const [f,b]=used[k];pdf.addFileToVFS(k+'.ttf',P.fonts[f][b].b);pdf.addFont(k+'.ttf',PN(f),b===700?'bold':'normal')}
   d.pages.forEach((ops,i)=>{if(i)pdf.addPage([d.W,d.H],or);
     for(const p of ops)switch(p.t){
-      case 't':pdf.setFont(p.f,p.b===700?'bold':'normal');pdf.setFontSize(p.z);pdf.setTextColor(p.c);pdf.text(p.s,p.x,p.y,{charSpace:p.ls||0});break;
+      case 't':pdf.setFont(PN(p.f),p.b===700?'bold':'normal');pdf.setFontSize(p.z);pdf.setTextColor(p.c);pdf.text(p.s,p.x,p.y,{charSpace:p.ls||0});break;
       case 'r':{const m=p.fill&&p.st?'FD':p.fill?'F':'S';if(p.fill)pdf.setFillColor(p.fill);if(p.st){pdf.setDrawColor(p.st);pdf.setLineWidth(p.sw)}p.r?pdf.roundedRect(p.x,p.y,p.w,p.h,p.r,p.r,m):pdf.rect(p.x,p.y,p.w,p.h,m);break}
       case 'l':pdf.setDrawColor(p.c);pdf.setLineWidth(p.sw);pdf.setLineDashPattern(p.dash?p.dash.split(' ').map(Number):[],0);pdf.line(p.x1,p.y1,p.x2,p.y2);pdf.setLineDashPattern([],0);break;
       case 'p':pdf.setFillColor(p.fill);pdf.triangle(...p.p,'F');break;
