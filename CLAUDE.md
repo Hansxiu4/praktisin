@@ -45,15 +45,19 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
   TIDAK dihapus, kecuali oleh Hapus Semua Draf atau saat draf `legacy-<doc>` dihapus (beri nisan). Bila IndexedDB tidak
   tersedia, editor tetap membaca kunci lama dan simpan menampilkan pesan.
 - Simpan (`components/useSaveDraft.ts`, dipakai tombol, Ctrl/Cmd+S, menu draf, dialog keluar): tanpa id membuat draf baru;
-  dengan id memperbarui, tetapi bertanya bila draf diubah dari tab lain (`updatedAt` beda) atau nomor `no` beda dari versi
-  tersimpan. Buat Dokumen Baru, Kosongkan, Isi Data Contoh, Impor, dan `carry` melepas id (keadaan baru dari `fresh`);
+  dengan id memperbarui, tetapi bertanya bila draf diubah dari tab lain (`updatedAt` beda) atau kolom pembeda beda dari
+  versi tersimpan (`distinctFields` di `registry.ts`: lamaran co+pos, cv name+pos, sertifikat no+name, lainnya no; dokumen
+  baru otomatis memakai no bila ada). Buat Dokumen Baru, Kosongkan, Isi Data Contoh, Impor, dan `carry` melepas id (keadaan baru dari `fresh`);
   Urungkan mengembalikannya. Halaman `/draf/` (`DraftList.tsx`, noindex, tidak di sitemap). `app/error.tsx` pengaman.
 - `lib/export/`: unduhan selain PDF. `raster.ts` membuat PNG/JPG dari `renderSvg` per halaman (font disisipkan
   sebagai `@font-face` data URI, digambar ke canvas; banyak halaman jadi ZIP lewat `fflate` yang dimuat lazy).
   `bytes.ts`: ukuran piksel (pt ÷ 72 × dpi, batas 16 juta piksel), pHYs PNG, dpi JFIF. `draft.ts`: file cadangan
   `.praktisin.json` (validasi Zod, batas 15 MB). `formats.ts`: pilihan format dan format terakhir
   (`praktisin.format.<id>`). Jangan memakai html2canvas atau tangkapan layar DOM.
-- `lib/actions.ts`: salin data ke dokumen terkait, dokumen berikutnya, kosongkan, pilih template.
+- `lib/actions.ts`: salin data ke dokumen terkait (`carryState`, murni), dokumen berikutnya, kosongkan, pilih template.
+  Dokumen terkait (`SuccessModal.tsx`): tujuan kosong diisi; tujuan yang sudah berisi tidak ditimpa, tetapi diganti
+  dokumen BARU dari `nextDocument` tujuan tanpa id draf (Urungkan mengembalikan keadaan dan id draf); tujuan belum
+  disimpan ditanya dulu; asal tanpa data asli membuka tujuan apa adanya. Asal tidak pernah diubah.
 - `components/DocumentEditor.tsx`: editor. `editor/*` berisi kolom, angka, item, ringkasan, unggah, kustomisasi.
 - `components/HeroSection.tsx`: mini editor invoice di beranda, memakai keadaan invoice yang sama dengan editor.
 - `components/DownloadProvider.tsx`: validasi lalu buat PDF/PNG/JPG, unduh atau bagikan (`navigator.share`);

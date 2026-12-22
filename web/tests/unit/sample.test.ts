@@ -220,9 +220,13 @@ describe('salin ke dokumen terkait (carry)', () => {
     expect(it0[0].name).toBe('');
   });
 
-  it('tujuan yang sudah pernah diisi tidak ditimpa', () => {
+  it('tujuan yang sudah pernah diisi tidak ditimpa: dokumen baru dari nextDocument, id draf dilepas', () => {
     setState('invoice', partial({ biz: 'Toko Asli' }));
-    setState('kuitansi', { ...fresh('kuitansi'), touched: true });
-    expect(carry('invoice', 'kuitansi')).toBe(false);
+    setState('kuitansi', { ...fresh('kuitansi', true), data: { ...fresh('kuitansi', true).data, no: 'KWT-0005', custCo: 'PT Lama', amount: 7000, for: 'Lama' }, sample: false, touched: true, saved: true, draft: 'k1', draftAt: 3 });
+    const before = getState('kuitansi');
+    expect(carry('invoice', 'kuitansi')).toBe(true);
+    const k = getState('kuitansi');
+    expect(k).not.toBe(before);
+    expect([k.draft, k.data.no, k.data.custCo, k.data.amount, k.data.for, k.data.biz]).toEqual([undefined, 'KWT-0006', '', '', '', 'Toko Asli']);
   });
 });

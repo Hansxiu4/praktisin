@@ -2,15 +2,29 @@
 /* Simpan draf dari editor (tombol Simpan Draf, Ctrl/Cmd+S, menu draf, dialog keluar).
    - Tanpa id draf, atau "Simpan sebagai Draf Baru": membuat draf baru.
    - Dengan id draf: memperbarui draf itu, tetapi bertanya dulu bila draf itu sudah diubah dari tab lain
-     sejak dibuka, atau bila nomor dokumen berbeda dari versi tersimpan (agar INV-B tidak menimpa INV-A).
+     sejak dibuka, atau bila kolom pembeda (distinctFields: no, atau perusahaan/posisi/nama) berbeda dari versi
+     tersimpan, agar INV-B tidak menimpa INV-A dan lamaran PT Beta tidak menimpa lamaran PT Alfa.
    "Tersimpan" baru ditandai setelah transaksi IndexedDB selesai. */
 import { useCallback, useRef } from 'react';
 import { createDraft, rawDraft, setActiveDraft, StorageError, updateDraft, type DraftRecord } from '@/lib/drafts';
+import { distinctChanges } from '@/lib/documents/registry';
 import { getState, markSaved } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { useToast } from './Toaster';
 
-const noOf = (v: unknown) => String((v as { data?: { no?: unknown } } | null)?.data?.no ?? '');
+type Change = ReturnType<typeof distinctChanges>[number];
+const q = (v: string) => (v ? `“${v}”` : '(kosong)');
+
+/** Judul dan isi pertanyaan untuk kolom pembeda yang berubah. Perubahan nomor saja memakai teks lama. */
+const changeText = (C: Change[]): [string, string] => {
+  if (C.length === 1 && C[0].k === 'no') {
+    const a = C[0].a || '(kosong)', b = C[0].b || '(kosong)';
+    return ['Nomor dokumen berubah', `Draf ini tersimpan dengan nomor ${a}, sekarang ${b}. Simpan sebagai draf baru agar draf ${a} tetap utuh?`];
+  }
+  const title = C.map((c) => c.l).join(' dan ') + ' berubah';
+  const what = C.map((c) => `${c.l} ${q(c.a)}, sekarang ${q(c.b)}`).join('; ');
+  return [title.charAt(0).toUpperCase() + title.slice(1), `Draf ini tersimpan dengan ${what}. Simpan sebagai draf baru agar draf yang lama tetap utuh?`];
+};
 
 export function useSaveDraft() {
   const ask = useAsk();
@@ -30,13 +44,15 @@ export function useSaveDraft() {
           ]);
           if (r === 'new') target = undefined;
           else if (r !== 'over') return false;
-        } else if (target && 'no' in s.data && noOf(target.state) !== noOf(s)) {
-          const a = noOf(target.state) || '(kosong)', b = noOf(s) || '(kosong)';
-          const r = await ask('Nomor dokumen berubah', `Draf ini tersimpan dengan nomor ${a}, sekarang ${b}. Simpan sebagai draf baru agar draf ${a} tetap utuh?`, [
-            ['no', 'Batal', 'out'], ['upd', 'Perbarui Draf Ini', 'out'], ['new', 'Simpan sebagai Draf Baru', 'pri'],
-          ]);
-          if (r === 'new') target = undefined;
-          else if (r !== 'upd') return false;
+        } else if (target) {
+          const C = distinctChanges(id, (target.state as { data?: Record<string, unknown> } | null)?.data || {}, s.data);
+          if (C.length) {
+            const r = await ask(...changeText(C), [
+              ['no', 'Batal', 'out'], ['upd', 'Perbarui Draf Ini', 'out'], ['new', 'Simpan sebagai Draf Baru', 'pri'],
+            ]);
+            if (r === 'new') target = undefined;
+            else if (r !== 'upd') return false;
+          }
         }
       }
       const cur = getState(id);

@@ -12,23 +12,24 @@ const CARRY = ['logo', 'biz', 'bizPic', 'bizAddr', 'bizPhone', 'bizEmail', 'cust
 /** Sama dengan nilai kosong tujuan: tidak dihitung sebagai data yang disalin (mis. cur IDR bawaan). */
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/** Bawa data asli yang cocok ke dokumen berikutnya, hanya bila tujuan belum pernah diisi.
-    Nilai yang masih contoh tidak ikut; baris daftar contoh dibuang. Mengembalikan true bila ada data asli yang disalin. */
-export const carry = (from: string, to: string): boolean => {
+/** Keadaan baru dokumen tujuan berisi data asli yang cocok dari dokumen asal. Murni: store tidak diubah.
+    - Tujuan belum pernah diisi: mulai dari formulir kosong.
+    - Tujuan sudah berisi (draf tersimpan atau perubahan): mulai dari nextDocument tujuan (identitas dan tampilan
+      tetap, nomor naik), sehingga pelanggan, item, jumlah, dan keterangan draf lama tidak ikut dan id draf dilepas.
+    Nilai yang masih contoh tidak ikut; baris daftar contoh dibuang. null bila asal tidak punya data asli untuk disalin. */
+export const carryState = (from: string, to: string): DocState | null => {
   const a = peekState(from);
   const b = getState(to);
   const F = getDoc(from);
-  if (!a || !F || b.touched || !a.touched) return false;
+  if (!a || !F || !a.touched) return null;
   const left = sampleKeys(F, a);
-  const n = fresh(to, true), A = a.data, B = n.data, c = clone(A);
-  let k = 0;
+  const E = fresh(to, true).data, A = a.data, c = clone(A);
+  const vals: [string, unknown][] = [];
   const put = (q: string, v: unknown) => {
-    if (same(v, B[q])) return;
-    B[q] = v;
-    k++;
+    if (!same(v, E[q])) vals.push([q, v]);
   };
   for (const q of CARRY) {
-    if (!(q in B) || !c[q]) continue;
+    if (!(q in E) || !c[q]) continue;
     if (Array.isArray(c[q])) {
       const flag = sampleRows(F, a, q);
       const rows = c[q].filter((_: unknown, i: number) => !flag[i]);
@@ -43,12 +44,17 @@ export const carry = (from: string, to: string): boolean => {
     const payer = [A.custCo && !left.has('custCo') ? A.custCo : '', A.cust && !left.has('cust') ? A.cust : ''].find(Boolean);
     if (payer) put('custCo', payer);
   }
-  if (k) {
-    n.touched = n.dirty = true;
-    setState(to, n);
-    return true;
-  }
-  return false;
+  if (!vals.length) return null;
+  const n = b.touched ? nextDocument(to) : fresh(to, true);
+  for (const [q, v] of vals) n.data[q] = v;
+  return { ...n, touched: true, dirty: true };
+};
+
+/** Terapkan carryState ke store (editor dipasang ulang). true bila ada data asli yang disalin. */
+export const carry = (from: string, to: string): boolean => {
+  const n = carryState(from, to);
+  if (n) setState(to, n);
+  return !!n;
 };
 
 const KEEP = ['logo', 'biz', 'bizPic', 'bizAddr', 'bizPhone', 'bizEmail', 'bank', 'rek', 'an', 'payNote', 'terms', 'signer', 'role', 'signImg', 'receiver', 'place', 'cashier', 'cur', 'taxName'];

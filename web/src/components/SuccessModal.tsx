@@ -2,14 +2,16 @@
 /* Dialog sukses setelah berkas (PDF, PNG, JPG) dibuat: format, ukuran, unduh ulang format yang sama,
    edit, dokumen baru, dan dokumen terkait. */
 import { useRouter } from 'next/navigation';
-import { carry, nextDocument } from '@/lib/actions';
+import { carryState, nextDocument } from '@/lib/actions';
 import { docHref, getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
-import { whenReady } from '@/lib/store';
+import { getState, setState, whenReady } from '@/lib/store';
 import { IMAGE, type Fmt } from '@/lib/export/formats';
+import { useAsk } from './AskDialog';
 import { Icon } from './Icon';
 import { useToast } from './Toaster';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './ui/dialog';
+import { useSaveDraft } from './useSaveDraft';
 
 /** Berkas terakhir yang berhasil dibuat. */
 export interface LastFile {
@@ -56,9 +58,42 @@ export const describe = (l: Pick<LastFile, 'fmt' | 'dpi' | 'count' | 'pages' | '
 export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplace }: Props) {
   const router = useRouter();
   const toast = useToast();
+  const ask = useAsk();
+  const save = useSaveDraft();
   const X = last ? getDoc(last.id) : null;
   const go = (id: string) => router.push(docHref(id));
   const close = () => onOpenChange(false);
+
+  /** Dokumen terkait dari dokumen asal (asal dan drafnya tidak pernah diubah):
+      - asal tanpa data asli untuk disalin: buka tujuan apa adanya;
+      - tujuan belum pernah diisi: isi formulir kosong dengan data yang cocok;
+      - tujuan sudah berisi (draf tersimpan): dokumen BARU dari nextDocument tujuan tanpa id draf, draf lama tetap;
+      - tujuan punya perubahan belum disimpan: tanya dulu (simpan lalu buat baru, buat tanpa menyimpan, batal). */
+  const related = async (from: string, to: string, short: string) => {
+    close();
+    await whenReady(to);
+    const t = getState(to);
+    if (!carryState(from, to)) return go(to);
+    if (!t.touched) {
+      setState(to, carryState(from, to)!);
+      setTimeout(() => toast('Data yang cocok sudah disalin dari dokumen sebelumnya.'), 300);
+      return go(to);
+    }
+    if (t.dirty) {
+      const r = await ask(`${short} belum disimpan`, `Ada perubahan pada ${short.toLowerCase()} yang belum disimpan. Simpan dulu agar tidak hilang, lalu buat ${short.toLowerCase()} baru dari dokumen ini?`, [
+        ['no', 'Batal', 'out'], ['skip', 'Buat Tanpa Menyimpan', 'out'], ['save', 'Simpan lalu Buat Baru', 'pri'],
+      ]);
+      if (r === 'save') {
+        if (!(await save(to))) return;
+      } else if (r !== 'skip') return;
+    }
+    const before = getState(to);
+    const n = carryState(from, to);
+    if (!n) return go(to);
+    setState(to, n);
+    setTimeout(() => toast('Dokumen baru dibuat dari data sebelumnya. Draf lama tidak berubah.', 'info', ['Urungkan', () => setState(to, before)]), 300);
+    go(to);
+  };
 
   return (
     <Dialog open={open && !!last} onOpenChange={onOpenChange}>
@@ -89,13 +124,7 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
               <h3>Lanjut buat dokumen terkait</h3>
               <div className="chips">
                 {X.rel.map((r) => getDoc(r)).filter((r) => !!r).map((r) => (
-                  <button key={r.id} type="button" className="chip" onClick={async () => {
-                    close();
-                    /* draf terakhir dokumen tujuan dibaca dulu: carry hanya mengisi dokumen yang belum pernah diisi */
-                    await whenReady(r.id);
-                    if (carry(last.id, r.id)) setTimeout(() => toast('Data yang cocok sudah disalin dari dokumen sebelumnya.'), 300);
-                    go(r.id);
-                  }}>
+                  <button key={r.id} type="button" className="chip" onClick={() => void related(last.id, r.id, r.short)}>
                     <Icon name={r.icon} className="s" /> Buat {r.short}
                   </button>
                 ))}
