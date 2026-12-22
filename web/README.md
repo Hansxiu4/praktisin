@@ -55,6 +55,8 @@ Mencoba build subpath secara lokal:
 NEXT_PUBLIC_BASE_PATH=/praktisin npm run build
 npm run serve -- 8080 /praktisin             # http://localhost:8080/praktisin/
 NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e   # E2E di bawah subpath (port 4174)
+# Suite yang sama terhadap situs yang sudah terbit:
+E2E_URL=https://hansxiu4.github.io NEXT_PUBLIC_BASE_PATH=/praktisin npx playwright test -c playwright.live.config.ts
 ```
 
 Jalur absolut di kode harus melewati basePath: `<Link>` dan `router.push` menambahkannya sendiri; untuk
