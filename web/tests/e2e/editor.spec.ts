@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { guard, openEditor, pagesCount, png, SLUGS } from './helpers';
+import { at, guard, openEditor, pagesCount, png, SLUGS } from './helpers';
 
 /* data tersalin yang belum disimpan memicu peringatan beforeunload; terima agar navigasi uji berlanjut */
 test.beforeEach(({ page }) => { page.on('dialog', (d) => void d.accept()); });
@@ -194,13 +194,13 @@ test('draf: simpan, muat ulang, peringatan keluar, hapus semua draf', async ({ p
   await page.getByRole('link', { name: 'Kembali ke semua dokumen' }).click();
   await expect(page.locator('#dask')).toContainText('Simpan draf sebelum keluar?');
   await page.getByRole('button', { name: 'Lanjut Mengedit' }).click();
-  await expect(page).toHaveURL(/\/buat\/kuitansi\/$/);
+  await expect(page).toHaveURL(at('/buat/kuitansi/'));
   await page.getByRole('link', { name: 'Kembali ke semua dokumen' }).click();
   await page.getByRole('button', { name: 'Simpan dan Keluar' }).click();
-  await expect(page).toHaveURL(/\/dokumen\/$/);
+  await expect(page).toHaveURL(at('/dokumen/'));
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('praktisin.draf.kuitansi')))!).data.no).toBe('KW-DRAF-02');
 
-  await page.goto('/privasi/');
+  await page.goto(at('/privasi/'));
   await expect(page.locator('#dcount')).toContainText('1 draf');
   await page.getByRole('button', { name: 'Hapus Semua Draf' }).click();
   await page.locator('#dask').getByRole('button', { name: 'Hapus Semua Draf' }).click();
@@ -257,7 +257,7 @@ test('dialog sukses: dokumen terkait membawa data yang cocok, Buat Dokumen Baru 
   await page.locator('#f-custCo').fill('PT Pelanggan Uji');
   await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
   await page.locator('#ddone').getByRole('button', { name: 'Buat Kuitansi' }).click();
-  await expect(page).toHaveURL(/\/buat\/kuitansi\/$/);
+  await expect(page).toHaveURL(at('/buat/kuitansi/'));
   await expect(page.locator('#toasts')).toContainText('Data yang cocok sudah disalin');
   await expect(page.locator('#f-custCo')).toHaveValue('PT Pelanggan Uji');
   await expect(page.locator('#f-for')).toHaveValue('Pembayaran invoice INV-0041');
@@ -282,7 +282,7 @@ test('dialog sukses: dokumen terkait membawa data yang cocok, Buat Dokumen Baru 
 });
 
 test('invoice 42 item: beberapa halaman, tidak terpotong, PDF sama jumlah halamannya', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(at('/'));
   await page.evaluate(() => {
     const items = Array.from({ length: 42 }, (_, i) => ({ name: `Barang nomor ${i + 1}`, desc: i % 3 ? '' : 'Keterangan panjang untuk barang ini agar baris membungkus ke baris berikutnya dengan rapi', qty: (i % 4) + 1, unit: 'pcs', price: 15000 * (i + 1) }));
     localStorage.setItem('praktisin.draf.invoice', JSON.stringify({ v: 1, tpl: 'minimal', accent: null, font: null, logoSize: 44, paper: 'A4', show: {}, sample: false, data: { no: 'INV-0042', date: '2027-01-15', due: '2027-01-29', biz: 'Toko Uji', custCo: 'PT Uji', items, cur: 'IDR' } }));

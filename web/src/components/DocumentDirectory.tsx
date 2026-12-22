@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { CATS } from '@/lib/documents/shared';
 import { searchDocs } from '@/lib/search';
+import { BASE_PATH } from '@/lib/site';
 import { Crumb } from './Crumb';
 import { DocumentCard } from './DocumentCard';
 import { Icon } from './Icon';
@@ -15,7 +16,8 @@ export function DocumentDirectory({ initialCat = '' }: { initialCat?: string }) 
   const on = q || cat;
   const pick = (c: string) => {
     setCat(c);
-    window.history.replaceState(null, '', c ? `/dokumen/${c}/` : '/dokumen/');
+    // history API tidak menambahkan basePath sendiri (berbeda dengan Link/router).
+    window.history.replaceState(null, '', BASE_PATH + (c ? `/dokumen/${c}/` : '/dokumen/'));
   };
   const reset = () => { setQ(''); pick(''); inp.current?.focus(); };
   return (

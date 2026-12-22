@@ -2,6 +2,7 @@
 /* Peringatan perubahan belum disimpan: saat menutup tab, dan saat meninggalkan editor lewat tautan. */
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { BASE_PATH } from '@/lib/site';
 import { anyDirty, getState, saveDraft, SaveError } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { useToast } from './Toaster';
@@ -44,7 +45,9 @@ export function LeaveGuard() {
           return;
         }
       }
-      if (r === 'go' || r === 'save') router.push(url.pathname + url.search + url.hash);
+      // a.href sudah memuat basePath, sedangkan router.push menambahkannya sendiri.
+      const path = BASE_PATH && url.pathname.startsWith(BASE_PATH + '/') ? url.pathname.slice(BASE_PATH.length) : url.pathname;
+      if (r === 'go' || r === 'save') router.push(path + url.search + url.hash);
     };
     window.addEventListener('beforeunload', before);
     document.addEventListener('click', click, true);

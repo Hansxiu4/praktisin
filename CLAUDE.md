@@ -58,6 +58,13 @@ npm start              # sajikan out/ di http://localhost:3000
 - Perilaku yang wajib tetap: pratinjau langsung, posisi kursor di kolom angka (`editor/inputs.tsx`),
   Urungkan (hapus item, atur ulang), draf, hero berbagi data invoice, ganti template tanpa kehilangan data.
 - Tidak ada permintaan ke pihak ketiga (font dan pustaka di-bundle).
+- Situs bisa berjalan di subpath (`NEXT_PUBLIC_BASE_PATH`, mis. `/praktisin` di GitHub Pages). `<Link>` dan
+  `router.push` menambahkan basePath sendiri; jalur lain (`history.*`, `fetch`, `@font-face`, manifest) memakai
+  `BASE_PATH` dari `lib/site.ts`, font dokumen lewat `fontUrl`. Di uji E2E, buka halaman dengan `at('/jalur/')`
+  dari `helpers.ts`, lalu uji juga build subpath: `NEXT_PUBLIC_BASE_PATH=/praktisin npm run build` dan
+  `NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e`.
+- Deploy: `.github/workflows/deploy.yml` (lint, typecheck, Vitest, build, GitHub Pages) setiap push ke `main`.
+  Setelah mengubah dependensi, perbarui `web/public/licenses/THIRD_PARTY_LICENSES.txt` dengan `node scripts/licenses.mjs`.
 
 ## Menambah dokumen baru
 

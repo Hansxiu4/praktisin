@@ -30,15 +30,7 @@
   --font-text: var(--text);
 }
 
-/* Font dokumen untuk pratinjau SVG. Berkas yang sama dipakai renderer PDF; dimuat hanya saat dibutuhkan. */
-@font-face{font-family:doc-jakarta;src:url(/fonts/doc/jakarta-400.ttf) format("truetype");font-weight:400;font-display:block}
-@font-face{font-family:doc-jakarta;src:url(/fonts/doc/jakarta-700.ttf) format("truetype");font-weight:700;font-display:block}
-@font-face{font-family:doc-inter;src:url(/fonts/doc/inter-400.ttf) format("truetype");font-weight:400;font-display:block}
-@font-face{font-family:doc-inter;src:url(/fonts/doc/inter-700.ttf) format("truetype");font-weight:700;font-display:block}
-@font-face{font-family:doc-lora;src:url(/fonts/doc/lora-400.ttf) format("truetype");font-weight:400;font-display:block}
-@font-face{font-family:doc-lora;src:url(/fonts/doc/lora-700.ttf) format("truetype");font-weight:700;font-display:block}
-@font-face{font-family:doc-playfair;src:url(/fonts/doc/playfair-400.ttf) format("truetype");font-weight:400;font-display:block}
-@font-face{font-family:doc-playfair;src:url(/fonts/doc/playfair-700.ttf) format("truetype");font-weight:700;font-display:block}
+/* Font dokumen untuk pratinjau SVG: @font-face dibuat di app/layout.tsx dari fontUrl() agar mengikuti basePath. */
 
 :root{color-scheme:light;
 --indigo:#4F46E5;--indigo-h:#4338CA;--indigo-a:#3730A3;--soft:#EEF2FF;--soft2:#E0E7FF;--violet:#7C3AED;

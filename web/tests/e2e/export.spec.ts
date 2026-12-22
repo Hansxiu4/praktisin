@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { jpegInfo, pngDpi, pngSize } from '../../src/lib/export/bytes';
-import { guard, openEditor, pagesCount, SLUGS } from './helpers';
+import { at, guard, openEditor, pagesCount, SLUGS } from './helpers';
 
 test.beforeEach(({ page }) => { page.on('dialog', (d) => void d.accept()); });
 
@@ -74,7 +74,7 @@ test('PNG 300 dpi: A4 dan struk 80 mm dengan tinggi aktual', async ({ page }) =>
   const a4 = await download(page, () => pick(page, PNG300));
   expect(pngSize(a4.buf)).toEqual({ w: 2480, h: 3508 });
   expect(pngDpi(a4.buf)).toBe(300);
-  await page.goto('/buat/nota-penjualan/');
+  await page.goto(at('/buat/nota-penjualan/'));
   await page.locator('#sh-look').click();
   await page.locator('#f-paper').selectOption('80');
   const { W, H } = await viewBox(page);
@@ -93,7 +93,7 @@ test('PNG 300 dpi: A4 dan struk 80 mm dengan tinggi aktual', async ({ page }) =>
     lalu bandingkan keduanya dengan gambar unduhan. Berjalan di tab terpisah agar tab editor tetap bersih. */
 const compare = async (page: Page, pdf: Buffer, png: Buffer, svg: string) => {
   const p2 = await page.context().newPage();
-  await p2.goto('/robots.txt');
+  await p2.goto(at('/robots.txt'));
   const r = await p2.evaluate(async ({ pdf, png, svg, lib, worker }) => {
     const blobUrl = (s: string) => URL.createObjectURL(new Blob([s], { type: 'text/javascript' }));
     const pdfjs = await import(/* @vite-ignore */ blobUrl(lib));
@@ -136,7 +136,7 @@ for (const slug of ['invoice', 'sertifikat', 'cv'])
   });
 
 test('invoice 42 item: ZIP berisi gambar sebanyak halaman PDF', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(at('/'));
   await page.evaluate(() => {
     const items = Array.from({ length: 42 }, (_, i) => ({ name: `Barang nomor ${i + 1}`, desc: i % 3 ? '' : 'Keterangan panjang untuk barang ini agar baris membungkus ke baris berikutnya dengan rapi', qty: (i % 4) + 1, unit: 'pcs', price: 15000 * (i + 1) }));
     localStorage.setItem('praktisin.draf.invoice', JSON.stringify({ v: 1, tpl: 'minimal', accent: null, font: null, logoSize: 44, paper: 'A4', show: {}, sample: false, data: { no: 'INV-0042', date: '2027-01-15', due: '2027-01-29', biz: 'Toko Uji', custCo: 'PT Uji', items, cur: 'IDR' } }));

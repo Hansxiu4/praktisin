@@ -1,6 +1,11 @@
 import { deflateSync } from 'node:zlib';
 import { expect, type Page } from '@playwright/test';
 
+/** Subpath situs saat diuji (sama dengan NEXT_PUBLIC_BASE_PATH saat build), mis. /praktisin. */
+export const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+/** Jalur situs (diawali /) menjadi URL di bawah subpath. */
+export const at = (p: string) => BASE + p;
+
 export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/'];
 export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];
 
@@ -18,7 +23,7 @@ export const guard = (page: Page) => {
 
 /** Buka editor dan tunggu sampai siap (setelah hidrasi). */
 export const openEditor = async (page: Page, slug: string) => {
-  await page.goto(`/buat/${slug}/`);
+  await page.goto(at(`/buat/${slug}/`));
   await expect(page.locator('#form')).toBeVisible();
   await expect(page.locator('#pgs .sheet').first()).toBeAttached();
 };

@@ -1,5 +1,7 @@
 /* Konfigurasi situs dari variabel lingkungan (dibaca saat build). */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+/** Subpath situs (mis. /praktisin di GitHub Pages), kosong bila di root. Sama dengan basePath next.config. */
+export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
 export const CONTACT_EMAIL = (process.env.NEXT_PUBLIC_CONTACT_EMAIL || '').trim();
 export const SITE_NAME = 'Praktisin';
 export const SITE_DESC = 'Buat invoice, kuitansi, surat penawaran, CV, dan dokumen lain langsung dari browser, lalu unduh sebagai PDF.';

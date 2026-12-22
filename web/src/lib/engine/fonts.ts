@@ -21,5 +21,6 @@ export const widths = (f: string, w: number): Table => {
 
 export const fontLabel = (f: FontKey): string => FONTS[f].label;
 
-/** Lokasi berkas TTF untuk renderer PDF dan @font-face pratinjau. */
-export const fontUrl = (f: string, w: number): string => `/fonts/doc/${f}-${w}.ttf`;
+/** Lokasi berkas TTF untuk renderer PDF dan @font-face pratinjau (mengikuti subpath NEXT_PUBLIC_BASE_PATH). */
+const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+export const fontUrl = (f: string, w: number): string => `${BASE}/fonts/doc/${f}-${w}.ttf`;

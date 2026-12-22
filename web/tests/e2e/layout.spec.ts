@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { openEditor, PAGES, SLUGS } from './helpers';
+import { at, openEditor, PAGES, SLUGS } from './helpers';
 
 const ALL = [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
 const noScrollX = async (page: Page, what: string) => {
@@ -12,7 +12,7 @@ for (const w of [360, 390, 768, 1280, 1440])
   test(`tanpa gulir horizontal pada ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });
     for (const p of ALL) {
-      await page.goto(p);
+      await page.goto(at(p));
       await page.waitForLoadState('networkidle');
       await noScrollX(page, p);
       if (p.startsWith('/buat/') && w <= 1020) {
@@ -42,14 +42,14 @@ test('seluler: tab Isi Data/Pratinjau, bilah bawah, menu lembar bawah, ketuk unt
   await expect(page.getByRole('tab', { name: 'Isi Data' })).toBeFocused();
   await expect(page.getByRole('tab', { name: 'Isi Data' })).toHaveAttribute('aria-selected', 'true');
 
-  await page.goto('/');
+  await page.goto(at('/'));
   await page.getByRole('button', { name: 'Buka menu' }).click();
   const nav = page.locator('#dnav');
   await expect(nav).toBeVisible();
   const box = await nav.boundingBox();
   expect(box!.y + box!.height).toBeGreaterThan(830); // menempel di bawah layar
   await nav.getByRole('link', { name: 'Semua Dokumen' }).first().click();
-  await expect(page).toHaveURL(/\/dokumen\/$/);
+  await expect(page).toHaveURL(at('/dokumen/'));
   await expect(nav).toBeHidden();
 });
 
@@ -60,7 +60,7 @@ for (const w of [1440, 390])
   test(`axe WCAG 2.2 AA tanpa pelanggaran (${w}px)`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });
     for (const p of ALL) {
-      await page.goto(p);
+      await page.goto(at(p));
       await page.waitForLoadState('networkidle');
       const r = await axe(page).analyze();
       expect(r.violations, `${p}\n${report(r.violations)}`).toEqual([]);
@@ -90,11 +90,11 @@ test('axe: dialog, editor dengan kesalahan, dan menu terbuka', async ({ page }) 
   void dl;
   await expect(page.locator('#ddone')).toBeVisible();
   await check('dialog sukses');
-  await page.goto('/template/');
+  await page.goto(at('/template/'));
   await page.locator('#ggrid .tc').first().getByRole('button', { name: 'Pratinjau' }).last().click();
   await check('pratinjau template');
   await page.keyboard.press('Escape');
-  await page.goto('/');
+  await page.goto(at('/'));
   await page.locator('#q-home').fill('surat');
   await check('saran pencarian');
   await page.keyboard.press('Escape');

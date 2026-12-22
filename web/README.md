@@ -38,6 +38,34 @@ npm run serve -- 8080  # sajikan out/ di port lain
 
 `out/` berisi HTML, CSS, JS, dan font saja, sehingga bisa diunggah ke hosting statis mana pun.
 
+### Variabel lingkungan (saat build)
+
+| Variabel | Contoh | Keterangan |
+| --- | --- | --- |
+| `NEXT_PUBLIC_BASE_PATH` | `/praktisin` | Subpath situs (basePath dan assetPrefix). Kosong = root domain. |
+| `NEXT_PUBLIC_SITE_URL` | `https://hansxiu4.github.io/praktisin` | URL lengkap situs untuk canonical, Open Graph, sitemap, robots. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | | Email kontak di footer; kosong = disembunyikan. |
+
+Lihat `.env.example`. Di GitHub Pages, workflow `.github/workflows/deploy.yml` mengisi dua variabel pertama dari
+`actions/configure-pages`, sehingga bila nanti memakai domain sendiri, situs otomatis kembali ke root.
+
+Mencoba build subpath secara lokal:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/praktisin npm run build
+npm run serve -- 8080 /praktisin             # http://localhost:8080/praktisin/
+NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e   # E2E di bawah subpath (port 4174)
+```
+
+Jalur absolut di kode harus melewati basePath: `<Link>` dan `router.push` menambahkannya sendiri; untuk
+`history.replaceState`, `fetch`, `@font-face`, dan manifest pakai `BASE_PATH` dari `lib/site.ts` (font: `fontUrl`).
+
+### Lisensi pihak ketiga
+
+`public/licenses/` (ikut terbit di situs) berisi lisensi OFL untuk font dokumen dan
+`THIRD_PARTY_LICENSES.txt` untuk pustaka npm produksi. Setelah mengubah dependensi, jalankan
+`node scripts/licenses.mjs`.
+
 ## Pemeriksaan
 
 ```bash
