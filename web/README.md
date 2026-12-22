@@ -2,11 +2,29 @@
 
 Generator dokumen bisnis dan pekerjaan berbahasa Indonesia: invoice, kuitansi, surat penawaran,
 surat jalan, nota penjualan, CV, surat lamaran kerja, sertifikat, dan surat resmi. Pengguna mengisi
-formulir, melihat pratinjau langsung, lalu mengunduh PDF. Semua diproses di browser; isi formulir
-tidak dikirim ke server.
+formulir, melihat pratinjau langsung, lalu mengunduh PDF (atau PNG/JPG, atau membagikannya). Semua
+diproses di browser; isi formulir tidak dikirim ke server.
 
 Dibangun dengan Next.js 16 (App Router, ekspor statis), React 19, TypeScript, React Hook Form,
-Tailwind CSS 4, Radix Dialog, dan jsPDF.
+Tailwind CSS 4, Radix Dialog, jsPDF, fflate (ZIP), dan Zod.
+
+## Format unduhan
+
+| Pilihan | Keterangan |
+| --- | --- |
+| PDF | Format dan tombol utama ("Unduh PDF"). |
+| PNG Standar / Tinggi | 150 atau 300 dpi, latar putih, dpi tersimpan di chunk pHYs. |
+| JPG | 150 dpi, kualitas 0,9, latar putih. |
+| Bagikan PDF / JPG | Hanya tampil bila `navigator.canShare` mendukung berkas (umumnya di HP). |
+
+- Gambar dibuat dari daftar operasi yang sama dengan pratinjau dan PDF: tiap halaman dirender ke SVG dengan font
+  dokumen tersisip (data URI), lalu digambar ke canvas. Ukuran piksel = lebar pt ÷ 72 × dpi (struk 80 mm memakai
+  tinggi aktualnya). Bila lebih dari 16 juta piksel per halaman, dpi diturunkan otomatis dan pengguna diberi tahu.
+- Dokumen lebih dari satu halaman diunduh sebagai ZIP berisi `<nama> - Halaman 01.png`, dan seterusnya.
+- Format terakhir yang dipakai diingat per jenis dokumen (`praktisin.format.<id>`) dan ditandai di menu.
+- Menu draf di samping "Simpan Draf": **Ekspor Draf** mengunduh `<nama>.praktisin.json` (template, warna, font,
+  kertas, data, gambar); **Impor Draf** memuatnya kembali dengan validasi Zod (jenis dokumen, versi, isi, maks.
+  15 MB) dan tombol Urungkan.
 
 ## Menjalankan
 
@@ -29,7 +47,8 @@ npm test             # Vitest: perhitungan, multi-halaman, kesetaraan mesin deng
 npm run build && npm run test:e2e   # Playwright pada hasil build terbaru (port 4173)
 ```
 
-Uji E2E memakai `out/`, jadi selalu jalankan `npm run build` lebih dulu. Pemasangan pertama
+Uji E2E memakai `out/`, jadi selalu jalankan `npm run build` lebih dulu. `tests/e2e/export.spec.ts`
+membandingkan gambar halaman 1 dengan hasil rasterisasi PDF oleh pdf.js (`pdfjs-dist`, hanya dipakai uji). Pemasangan pertama
 Playwright membutuhkan `npx playwright install chromium`.
 
 ## Struktur
@@ -42,6 +61,7 @@ Playwright membutuhkan `npx playwright install chromium`.
 | `src/lib/engine` | Mesin tata letak, SVG, dan PDF. Hasilnya dijaga sama persis dengan prototipe oleh uji kesetaraan. |
 | `src/lib/documents` | Definisi tiap dokumen (formulir, data contoh, template, tata letak) dan registri. |
 | `src/lib/store.ts` | Keadaan dokumen per jenis dan draf di `localStorage`. |
+| `src/lib/export` | PNG/JPG (rasterisasi SVG), metadata dpi, ZIP, file cadangan draf. |
 | `tests/unit`, `tests/e2e` | Vitest dan Playwright. |
 
 ## Keadaan dan data

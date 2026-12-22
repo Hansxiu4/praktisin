@@ -17,10 +17,18 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
 - `lib/documents/`: satu file per dokumen (`DocDef`: formulir, data contoh, template, `layout`), `registry.ts`,
   `state.ts` (`fresh`, `layout`, `thumb`), `validate.ts`, `shared.ts`/`kit.ts` (kolom dan blok bersama).
 - `lib/store.ts`: `DocState` per dokumen + draf `localStorage` (`praktisin.draf.<id>`). Tanpa React.
+- `lib/export/`: unduhan selain PDF. `raster.ts` membuat PNG/JPG dari `renderSvg` per halaman (font disisipkan
+  sebagai `@font-face` data URI, digambar ke canvas; banyak halaman jadi ZIP lewat `fflate` yang dimuat lazy).
+  `bytes.ts`: ukuran piksel (pt ÷ 72 × dpi, batas 16 juta piksel), pHYs PNG, dpi JFIF. `draft.ts`: file cadangan
+  `.praktisin.json` (validasi Zod, batas 15 MB). `formats.ts`: pilihan format dan format terakhir
+  (`praktisin.format.<id>`). Jangan memakai html2canvas atau tangkapan layar DOM.
 - `lib/actions.ts`: salin data ke dokumen terkait, dokumen berikutnya, kosongkan, pilih template.
 - `components/DocumentEditor.tsx`: editor. `editor/*` berisi kolom, angka, item, ringkasan, unggah, kustomisasi.
 - `components/HeroSection.tsx`: mini editor invoice di beranda, memakai keadaan invoice yang sama dengan editor.
-- `components/DownloadProvider.tsx`: buat dan unduh PDF; `SuccessModal.tsx`: dialog setelah PDF dibuat.
+- `components/DownloadProvider.tsx`: validasi lalu buat PDF/PNG/JPG, unduh atau bagikan (`navigator.share`);
+  `SuccessModal.tsx`: dialog setelah berkas dibuat (format, ukuran, halaman, Unduh Ulang format yang sama).
+- `components/DownloadMenu.tsx`: tombol utama "Unduh PDF" + tombol panah "Pilihan format unduhan";
+  `DraftMenu.tsx`: Ekspor/Impor Draf di samping Simpan Draf; `MenuButton.tsx`: menu WAI-ARIA (lembar bawah di HP).
 
 ## Perintah (di `web/`)
 
@@ -46,6 +54,7 @@ npm start              # sajikan out/ di http://localhost:3000
 - Lint: perbaiki akar masalahnya. Jangan menambah `eslint-disable`, mematikan aturan, atau mengubah konfigurasi lint.
 - Jangan melewati, menghapus, atau melonggarkan uji. Uji E2E memakai `guard(page)`: galat konsol
   atau permintaan ke domain luar membuat uji gagal.
+- Unduhan PDF tetap format dan tombol utama; validasi berjalan sebelum format apa pun diunduh atau dibagikan.
 - Perilaku yang wajib tetap: pratinjau langsung, posisi kursor di kolom angka (`editor/inputs.tsx`),
   Urungkan (hapus item, atur ulang), draf, hero berbagi data invoice, ganti template tanpa kehilangan data.
 - Tidak ada permintaan ke pihak ketiga (font dan pustaka di-bundle).
@@ -58,7 +67,7 @@ npm start              # sajikan out/ di http://localhost:3000
 2. Susun `layout` hanya dengan API `Doc` dan blok di `kit.ts`; jangan mengubah `lib/engine`.
 3. Daftarkan di `ALL_DOCS` (`registry.ts`). Bila lanskap, tambahkan ke `isLand`. Halaman `/buat/<slug>/`,
    sitemap, direktori, dan galeri terbentuk otomatis.
-4. Uji: tambahkan slug ke `SLUGS` di `web/tests/e2e/helpers.ts` (uji unduh PDF) dan uji unit tata letaknya.
+4. Uji: tambahkan slug ke `SLUGS` di `web/tests/e2e/helpers.ts` (uji unduh PDF, PNG, dan JPG) dan uji unit tata letaknya.
    `tests/unit/parity.test.ts` membandingkan dengan 9 dokumen prototipe; dokumen baru tidak ada di
    prototipe, jadi batasi perbandingan itu pada dokumen prototipe secara eksplisit, jangan dihapus.
 5. Jalankan lint, typecheck, `npm test`, build, lalu `npm run test:e2e`.

@@ -1,39 +1,64 @@
 'use client';
-/* Pembuatan PDF dan unduhan Blob. Dialog sukses (SuccessModal) hanya muncul setelah PDF benar-benar dibuat. */
+/* Pembuatan PDF, PNG, dan JPG serta unduhan atau berbagi berkas. Dialog sukses (SuccessModal)
+   hanya muncul setelah berkas benar-benar dibuat. Validasi wajib berjalan sebelum format apa pun. */
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { getDoc } from '@/lib/documents/registry';
 import { fileName, layout } from '@/lib/documents/state';
 import { validate, type Errors } from '@/lib/documents/validate';
 import { renderPdf } from '@/lib/engine/pdf';
 import { renderSvg } from '@/lib/engine/svg';
+import type { Fmt } from '@/lib/export/formats';
+import { saveBlob } from '@/lib/export/save';
 import { getState, setState } from '@/lib/store';
-import { SuccessModal, type LastPdf as Last } from './SuccessModal';
+import { SuccessModal, type LastFile as Last } from './SuccessModal';
 import { useToast } from './Toaster';
+
+export interface DownloadOpts {
+  fmt?: Fmt;
+  /** bagikan lewat menu berbagi perangkat, bukan diunduh */
+  share?: boolean;
+}
 
 interface Ctx {
   busy: boolean;
-  /** Unduh PDF. Mengembalikan kesalahan validasi bila ada (PDF tidak dibuat). */
-  download: (id: string) => Promise<Errors | null>;
+  /** Unduh (atau bagikan) dokumen. Mengembalikan kesalahan validasi bila ada (berkas tidak dibuat). */
+  download: (id: string, o?: DownloadOpts) => Promise<Errors | null>;
   /** Ganti keadaan dokumen dengan opsi Urungkan. */
   replace: (id: string, n: ReturnType<typeof getState>, msg: string) => void;
 }
 const C = createContext<Ctx>({ busy: false, download: async () => null, replace: () => {} });
 export const useDownload = () => useContext(C);
 
-const give = (f: { name: string; blob: Blob }) => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(f.blob);
-  a.download = f.name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
-};
-const why = (e: unknown) => {
+const errName = (e: unknown) => ((e as { code?: string })?.code || '') + ((e as Error)?.name || '') + ((e as Error)?.message || '');
+const why = (e: unknown, fmt: Fmt) => {
   const m = (e as Error)?.message || '';
   if (/pustaka|font dokumen/i.test(m)) return m;
-  if (/declin|cancel|denied|reject|abort/i.test(((e as { code?: string })?.code || '') + ((e as Error)?.name || '') + m)) return 'Unduhan dibatalkan. Dokumenmu tetap ada di editor.';
-  return 'PDF gagal diunduh. Coba sekali lagi.';
+  if (/declin|cancel|denied|reject|abort/i.test(errName(e))) return 'Unduhan dibatalkan. Dokumenmu tetap ada di editor.';
+  return fmt === 'pdf' ? 'PDF gagal diunduh. Coba sekali lagi.' : 'Gambar gagal dibuat. Coba sekali lagi.';
+};
+
+/** Perangkat bisa membagikan berkas ini lewat menu berbagi (mis. ke WhatsApp). */
+export const canShareFiles = (files: File[]) => {
+  try {
+    return typeof navigator !== 'undefined' && !!navigator.canShare && !!navigator.share && navigator.canShare({ files });
+  } catch {
+    return false;
+  }
+};
+
+type ShareResult = 'ok' | 'cancel' | 'gesture' | 'fail';
+const shareFiles = async (files: File[], title: string): Promise<ShareResult> => {
+  if (!canShareFiles(files)) return 'fail';
+  try {
+    await navigator.share({ files, title });
+    return 'ok';
+  } catch (e) {
+    const n = (e as Error)?.name;
+    if (n === 'AbortError') return 'cancel';
+    /* pembuatan berkas terlalu lama sehingga izin gestur habis: minta ketuk sekali lagi */
+    if (n === 'NotAllowedError') return 'gesture';
+    return 'fail';
+  }
 };
 
 export function DownloadProvider({ children }: { children: React.ReactNode }) {
@@ -49,7 +74,14 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     toast(msg, 'info', ['Urungkan', () => setState(id, old)]);
   }, [toast]);
 
-  const download = useCallback(async (id: string) => {
+  const afterShare = useCallback((r: ShareResult) => {
+    if (r === 'ok') toast('Dokumen dibagikan.');
+    else if (r === 'fail') toast('Perangkat ini tidak bisa membagikan berkas ini. Unduh saja, lalu kirim secara manual.', 'err');
+    /* 'cancel': pengguna menutup menu berbagi, tidak perlu pesan */
+  }, [toast]);
+
+  const download = useCallback(async (id: string, o: DownloadOpts = {}) => {
+    const fmt = o.fmt || 'pdf';
     const D = getDoc(id);
     if (!D || busyRef.current) return null;
     const S = getState(id);
@@ -59,30 +91,54 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     setBusy(true);
     try {
       const d = layout(id, S);
-      const name = fileName(id, S.data);
-      const blob = await renderPdf(d, name.replace(/\.pdf$/, ''));
-      const L: Last = { id, name, blob, pages: d.pages.length, svg: renderSvg(d), land: d.W > d.H };
-      give(L);
-      setLast(L);
-      setOpen(true);
+      const base = fileName(id, S.data).replace(/\.pdf$/, '');
+      const meta = { id, pages: d.pages.length, svg: renderSvg(d), land: d.W > d.H, fmt };
+      let L: Last;
+      if (fmt === 'pdf') {
+        const blob = await renderPdf(d, base);
+        const name = base + '.pdf';
+        L = { ...meta, name, blob, files: [new File([blob], name, { type: 'application/pdf' })], dpi: 0, count: 0 };
+      } else {
+        const { renderImages } = await import('@/lib/export/raster');
+        const r = await renderImages(d, fmt, base);
+        if (r.reduced) toast(`Resolusi diturunkan otomatis ke ${r.dpi} dpi agar aman dibuka di perangkat ini.`, 'info');
+        L = { ...meta, name: r.name, blob: r.blob, files: r.files, dpi: r.dpi, count: r.zip ? r.files.length : 0 };
+      }
+      if (o.share) {
+        const res = await shareFiles(L.files, base);
+        if (res === 'gesture') {
+          setLast({ ...L, share: true });
+          setOpen(true);
+        } else afterShare(res);
+      } else {
+        saveBlob(L.name, L.blob);
+        setLast(L);
+        setOpen(true);
+      }
     } catch (e) {
       console.error(e);
-      toast(why(e), 'err');
+      toast(why(e, fmt), 'err');
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
     return null;
-  }, [toast]);
+  }, [toast, afterShare]);
 
   const again = async () => {
     if (!last) return;
+    if (last.share) {
+      const r = await shareFiles(last.files, last.name);
+      if (r === 'ok') setOpen(false);
+      afterShare(r === 'gesture' ? 'fail' : r);
+      return;
+    }
     setBusy(true);
     try {
-      give(last);
+      saveBlob(last.name, last.blob);
       toast('Dokumen diunduh ulang.');
     } catch (e) {
-      toast(why(e), 'err');
+      toast(why(e, last.fmt), 'err');
     }
     setBusy(false);
   };
@@ -94,3 +150,4 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     </C.Provider>
   );
 }
+

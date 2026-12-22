@@ -1,20 +1,38 @@
 'use client';
-/* Dialog sukses setelah PDF dibuat: unduh ulang, edit, dokumen baru, dan dokumen terkait. */
+/* Dialog sukses setelah berkas (PDF, PNG, JPG) dibuat: format, ukuran, unduh ulang format yang sama,
+   edit, dokumen baru, dan dokumen terkait. */
 import { useRouter } from 'next/navigation';
 import { carry, nextDocument } from '@/lib/actions';
 import { docHref, getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
+import { IMAGE, type Fmt } from '@/lib/export/formats';
 import { Icon } from './Icon';
 import { useToast } from './Toaster';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './ui/dialog';
 
-/** PDF terakhir yang berhasil dibuat. */
-export interface LastPdf { id: string; name: string; blob: Blob; pages: number; svg: string; land: boolean }
+/** Berkas terakhir yang berhasil dibuat. */
+export interface LastFile {
+  id: string;
+  name: string;
+  /** berkas yang diunduh (PDF, gambar, atau ZIP) */
+  blob: Blob;
+  /** satu berkas per halaman, untuk dibagikan */
+  files: File[];
+  pages: number;
+  svg: string;
+  land: boolean;
+  fmt: Fmt;
+  dpi: number;
+  /** jumlah gambar di dalam ZIP (0 bila bukan ZIP) */
+  count: number;
+  /** berkas siap dibagikan tetapi perlu ketukan ulang */
+  share?: boolean;
+}
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  last: LastPdf | null;
+  last: LastFile | null;
   busy: boolean;
   onAgain: () => void;
   /** Ganti keadaan dokumen dengan opsi Urungkan. */
@@ -22,6 +40,15 @@ interface Props {
 }
 
 const kb = (n: number) => (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB');
+
+/** Ringkasan berkas, mis. "PDF, 12 KB, 1 halaman" atau "ZIP berisi 3 gambar JPG 150 dpi, 1,2 MB, 3 halaman". */
+export const describe = (l: Pick<LastFile, 'fmt' | 'dpi' | 'count' | 'pages' | 'blob' | 'files'>, shared = false) => {
+  const f = l.fmt === 'pdf' ? 'PDF' : `${IMAGE[l.fmt].label} ${l.dpi} dpi`;
+  const what = l.count ? (shared ? `${l.count} gambar ${f}` : `ZIP berisi ${l.count} gambar ${f}`) : f;
+  const size = shared ? l.files.reduce((s, x) => s + x.size, 0) : l.blob.size;
+  return `${what}, ${kb(size)}, ${l.pages} halaman`;
+};
+
 
 export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplace }: Props) {
   const router = useRouter();
@@ -41,15 +68,15 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
             </div>
             <div className="tx">
               <span className="ring"><Icon name="check" /></span>
-              <DialogTitle id="dn-t" style={{ fontSize: 26 }}>Dokumen berhasil dibuat!</DialogTitle>
-              <p>Dokumenmu sudah siap digunakan.</p>
+              <DialogTitle id="dn-t" style={{ fontSize: 26 }}>{last.share ? 'Dokumen siap dibagikan' : 'Dokumen berhasil dibuat!'}</DialogTitle>
+              <p>{last.share ? 'Ketuk Bagikan Sekarang untuk mengirimnya, misalnya ke WhatsApp.' : 'Dokumenmu sudah siap digunakan.'}</p>
               <div className="fi">
-                <Icon name="file-check" />
-                <div><b>{last.name}</b><small>PDF, {kb(last.blob.size)}, {last.pages} halaman</small></div>
+                <Icon name={last.fmt === 'pdf' ? 'file-check' : 'file-image'} />
+                <div><b>{last.share && last.files.length > 1 ? `${last.files.length} gambar` : last.share ? last.files[0].name : last.name}</b><small id="dn-meta">{describe(last, last.share)}</small></div>
               </div>
               <div className="ac">
                 <button type="button" className="btn pri" data-act="again" disabled={busy} aria-busy={busy || undefined} onClick={onAgain}>
-                  {busy ? <><Icon name="loader-circle" className="spin" /> Menyiapkan…</> : <><Icon name="download" /> Unduh Ulang</>}
+                  {busy ? <><Icon name="loader-circle" className="spin" /> Menyiapkan…</> : last.share ? <><Icon name="share-2" /> Bagikan Sekarang</> : <><Icon name="download" /> Unduh Ulang</>}
                 </button>
                 <button type="button" className="btn out" onClick={() => { close(); go(last.id); }}>Edit Dokumen</button>
                 <button type="button" className="btn out" onClick={() => { close(); onReplace(last.id, nextDocument(last.id), 'Dokumen baru siap diisi.'); go(last.id); }}>Buat Dokumen Baru</button>

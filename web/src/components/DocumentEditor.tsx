@@ -1,5 +1,6 @@
 'use client';
-/* Ruang kerja generator: formulir dari skema, validasi, pratinjau langsung, draf, dan unduh PDF. */
+/* Ruang kerja generator: formulir dari skema, validasi, pratinjau langsung, draf (termasuk ekspor/impor
+   file cadangan), dan unduh PDF/PNG/JPG atau bagikan. */
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -11,13 +12,15 @@ import { clone, fresh, layout } from '@/lib/documents/state';
 import type { DocDef, DocState, Section } from '@/lib/documents/types';
 import { errorInFields, validate, type Errors } from '@/lib/documents/validate';
 import type { DocData } from '@/lib/engine/doc';
+import type { Choice } from '@/lib/export/formats';
 import { ackLoaded, edit, getGen, getState, getVersion, saveDraft, SaveError, subscribe } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { LogoMark } from './BrandLogo';
 import { Crumb } from './Crumb';
 import { DocumentPreview } from './DocumentPreview';
 import { useDownload } from './DownloadProvider';
-import { DownloadButton } from './DownloadButton';
+import { DownloadMenu } from './DownloadMenu';
+import { DraftMenu } from './DraftMenu';
 import { FormSection, LOOK } from './FormSection';
 import { Icon } from './Icon';
 import { editorRef } from './LeaveGuard';
@@ -179,8 +182,8 @@ function Editor({ id }: { id: string }) {
     });
   };
 
-  const pdf = async () => {
-    const E = await download(id);
+  const get = async (c: Choice = 'pdf') => {
+    const E = await download(id, c === 'share-pdf' ? { fmt: 'pdf', share: true } : c === 'share-jpg' ? { fmt: 'jpg', share: true } : { fmt: c });
     if (!E) return;
     setErrs(E);
     setTab('isi');
@@ -196,6 +199,7 @@ function Editor({ id }: { id: string }) {
     });
     toast(n > 1 ? `Ada ${n} kolom yang perlu diperbaiki.` : Object.values(E)[0], 'err');
   };
+  const pdf = () => get('pdf');
 
   const save = useCallback(() => {
     try {
@@ -257,8 +261,11 @@ function Editor({ id }: { id: string }) {
           <Link className="ib" href="/dokumen/" aria-label="Kembali ke semua dokumen"><Icon name="arrow-left" /></Link>
           <div className="ttl"><b id="etitle">{title}</b><span className={`stat ${S.dirty ? 'dirty' : S.saved ? 'saved' : ''}`} id="stat">{stat}</span></div>
           <button type="button" className="btn gho sm" aria-label="Atur Ulang Formulir" onClick={reset}><Icon name="rotate-ccw" /><span>Atur Ulang</span></button>
-          <button type="button" className="btn out sm" aria-label="Simpan Draf di perangkat ini" onClick={save}><Icon name="save" /><span>Simpan Draf</span></button>
-          <DownloadButton className="btn pri sm dlb" busy={busy} onClick={pdf} />
+          <div className="drgrp">
+            <button type="button" className="btn out sm" aria-label="Simpan Draf di perangkat ini" onClick={save}><Icon name="save" /><span>Simpan Draf</span></button>
+            <DraftMenu id={id} />
+          </div>
+          <DownloadMenu className="dlb" id={id} busy={busy} onPick={get} />
         </div>
         <div className="mtabs" role="tablist" aria-label="Tampilan editor">
           {(['isi', 'lihat'] as const).map((t) => (
@@ -305,7 +312,7 @@ function Editor({ id }: { id: string }) {
           <button type="button" className="btn out" onClick={() => switchTab(tab === 'isi' ? 'lihat' : 'isi')}>
             <Icon name="eye" /> <span>{tab === 'isi' ? 'Lihat Pratinjau' : 'Isi Data'}</span>
           </button>
-          <DownloadButton busy={busy} onClick={pdf} />
+          <DownloadMenu id={id} busy={busy} onPick={get} btnClass="btn pri" up />
         </div>
       </div>
     </Ctx.Provider>

@@ -313,3 +313,34 @@ input[type=range]{width:100%;accent-color:var(--indigo);height:32px}
 
 /* Tambahan port: logo, ikon, dan isi dialog Radix */
 .brand svg{width:32px;height:32px}.sheet>svg{display:block}
+
+/* Menu pilihan (format unduhan, opsi draf). HP: lembar bawah dengan target sentuh >= 44 px */
+.mwrap{position:relative;display:inline-flex}
+.mnu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:max-content;min-width:300px;max-width:min(440px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh3);padding:6px;text-align:left}
+.mnu.mnu-up{top:auto;bottom:calc(100% + 8px)}
+.mnu-ov{display:none}
+.mnu-t{font:600 12px/1.3 var(--text);color:var(--mute2);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px 6px;margin:0}
+.mnu [role=menu]{display:grid}
+.mnu [role=menuitem]{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;text-align:left;font:400 14px/1.35 var(--text);color:var(--body);white-space:normal}
+.mnu [role=menuitem] .i{flex:none;width:18px;height:18px;color:var(--indigo)}
+.mnu [role=menuitem] b{font-weight:600;color:var(--ink)}
+.mnu [role=menuitem]:hover{background:var(--soft)}
+.mnu [role=menuitem]:focus-visible{background:var(--soft);outline:2px solid var(--indigo);outline-offset:-2px}
+.mnu [role=menuitem] small{margin-left:auto;flex:none;font:600 11px/1.6 var(--text);color:var(--indigo-a);background:var(--soft2);border-radius:99px;padding:0 8px}
+.mnu .sep{height:1px;background:var(--line);margin:6px 8px}
+.dlsplit{display:inline-flex;align-items:stretch}
+.dlsplit>.btn{border-top-right-radius:0;border-bottom-right-radius:0}
+.dlsplit .dlarr{border-top-left-radius:0;border-bottom-left-radius:0;padding:0;width:44px;margin-left:1px}
+.dlsplit .dlarr[aria-expanded=true] .i{transform:rotate(180deg)}
+.drgrp{display:inline-flex;gap:4px}.drgrp .drarr{padding:0;width:44px}
+@media(max-width:1020px){
+ .mbar .dlsplit{flex:1;display:flex;min-width:0}.mbar .dlsplit>.btn{flex:1;min-width:0}.mbar .mwrap .btn{flex:none;width:48px}
+}
+@media(max-width:640px){
+ .mnu-ov{display:block;position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.5)}
+ .mnu,.mnu.mnu-up{position:fixed;inset:auto 0 0;top:auto;z-index:71;width:100%;min-width:0;max-width:none;max-height:88dvh;overflow:auto;border:0;border-radius:22px 22px 0 0;padding:10px 12px max(16px,env(safe-area-inset-bottom));animation:sheet 220ms var(--ease)}
+ .mnu [role=menuitem]{min-height:52px;font-size:15px}
+}
+@media(max-width:400px){.mbar{gap:8px;padding-inline:12px}.mbar .btn{padding:0 12px;gap:6px}.mbar>.btn{flex:0 0 auto}.mbar>.btn .i{display:none}.mbar .mwrap .btn{width:44px}}
+/* menu terbuka: angkat bilah induknya agar lapisan gelap menutupi seluruh layar */
+.mbar:has(.mnu),.etop:has(.mnu){z-index:80}
