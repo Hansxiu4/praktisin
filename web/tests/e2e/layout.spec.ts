@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { at, openEditor, PAGES, SLUGS } from './helpers';
+import { at, keepSample, openEditor, PAGES, SLUGS } from './helpers';
 
 const ALL = [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
 const noScrollX = async (page: Page, what: string) => {
@@ -86,7 +86,7 @@ test('axe: dialog, editor dengan kesalahan, dan menu terbuka', async ({ page }) 
   await page.getByRole('button', { name: 'Atur Ulang Formulir' }).click();
   await check('dialog tanya');
   await page.getByRole('button', { name: 'Isi Data Contoh' }).click();
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click(); await keepSample(page); })()]);
   void dl;
   await expect(page.locator('#ddone')).toBeVisible();
   await check('dialog sukses');

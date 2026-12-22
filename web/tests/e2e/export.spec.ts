@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { jpegInfo, pngDpi, pngSize } from '../../src/lib/export/bytes';
-import { at, guard, openEditor, pagesCount, SLUGS } from './helpers';
+import { at, guard, keepSample, openEditor, pagesCount, SLUGS } from './helpers';
 
 test.beforeEach(({ page }) => { page.on('dialog', (d) => void d.accept()); });
 
@@ -41,7 +41,7 @@ for (const slug of SLUGS)
     const { W, H } = await viewBox(page);
     const n = await pagesCount(page);
     for (const [item, ext, dpi] of [[PNG150, 'png', 150], [JPG, 'jpg', 150]] as const) {
-      const f = await download(page, () => pick(page, item));
+      const f = await download(page, async () => { await pick(page, item); await keepSample(page); });
       const list = images(f);
       expect(list).toHaveLength(n);
       if (n > 1) {
@@ -71,7 +71,7 @@ for (const slug of SLUGS)
 test('PNG 300 dpi: A4 dan struk 80 mm dengan tinggi aktual', async ({ page }) => {
   const ok = guard(page);
   await openEditor(page, 'invoice');
-  const a4 = await download(page, () => pick(page, PNG300));
+  const a4 = await download(page, async () => { await pick(page, PNG300); await keepSample(page); });
   expect(pngSize(a4.buf)).toEqual({ w: 2480, h: 3508 });
   expect(pngDpi(a4.buf)).toBe(300);
   await page.goto(at('/buat/nota-penjualan/'));
@@ -80,7 +80,7 @@ test('PNG 300 dpi: A4 dan struk 80 mm dengan tinggi aktual', async ({ page }) =>
   const { W, H } = await viewBox(page);
   expect(W).toBeCloseTo(226.77, 1);
   expect(H).toBeLessThan(4000);
-  const st = await download(page, () => pick(page, PNG300));
+  const st = await download(page, async () => { await pick(page, PNG300); await keepSample(page); });
   const sz = pngSize(st.buf);
   expect(sz.w).toBe(px(W, 300));
   // viewBox pratinjau dibulatkan 2 desimal, jadi tinggi boleh selisih 1 piksel
@@ -123,9 +123,9 @@ const compare = async (page: Page, pdf: Buffer, png: Buffer, svg: string) => {
 for (const slug of ['invoice', 'sertifikat', 'cv'])
   test(`gambar halaman 1 sama dengan PDF dan memakai font dokumen: ${slug}`, async ({ page }) => {
     await openEditor(page, slug);
-    const pdf = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+    const pdf = await download(page, async () => { await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click(); await keepSample(page); });
     await page.locator('#ddone').getByRole('button', { name: 'Tutup' }).click();
-    const img = await download(page, () => pick(page, PNG150));
+    const img = await download(page, async () => { await pick(page, PNG150); await keepSample(page); });
     const first = images(img)[0].buf;
     const svg = await page.locator('#pgs .sheet').first().innerHTML();
     const r = await compare(page, pdf.buf, first, svg);
@@ -181,7 +181,7 @@ test('draf lama dengan font lora terbuka sebagai Praktisin Serif, dan PDF memaka
 
 test('JPG tidak punya area transparan: latar putih penuh', async ({ page }) => {
   await openEditor(page, 'kuitansi');
-  const f = await download(page, () => pick(page, JPG));
+  const f = await download(page, async () => { await pick(page, JPG); await keepSample(page); });
   expect(jpegInfo(f.buf)!.comps).toBe(3);
   const r = await page.evaluate(async (b64) => {
     const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }));
@@ -232,8 +232,10 @@ test('bagikan: tersedia hanya bila didukung, pembatalan tanpa pesan galat', asyn
   });
   await openEditor(page, 'kuitansi');
   await pick(page, /^Bagikan PDF/);
+  await keepSample(page, 'Tetap Bagikan');
   await expect(page.locator('#toasts')).toContainText('Dokumen dibagikan.');
   await pick(page, /^Bagikan JPG/);
+  await keepSample(page, 'Tetap Bagikan');
   await expect.poll(() => page.evaluate(() => (window as unknown as { shareLog: string[] }).shareLog.length)).toBe(2);
   await expect(page.locator('#toasts .toast').last()).toContainText('Dokumen dibagikan.');
   const log = await page.evaluate(() => (window as unknown as { shareLog: string[] }).shareLog);
@@ -241,6 +243,7 @@ test('bagikan: tersedia hanya bila didukung, pembatalan tanpa pesan galat', asyn
   expect(log[1]).toMatch(/\.jpg\|image\/jpeg$/);
   await page.evaluate(() => { (window as unknown as { shareMode: string }).shareMode = 'cancel'; });
   await pick(page, /^Bagikan JPG/);
+  await keepSample(page, 'Tetap Bagikan');
   await expect.poll(() => page.evaluate(() => (window as unknown as { shareLog: string[] }).shareLog.length)).toBe(3);
   await page.waitForTimeout(300);
   await expect(page.locator('#toasts .toast.err')).toHaveCount(0);
@@ -286,7 +289,7 @@ test('menu format: keyboard, format terakhir diingat, tombol utama tetap PDF', a
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: JPG })).toBeFocused();
-  const f = await download(page, () => page.keyboard.press('Enter'));
+  const f = await download(page, async () => { await page.keyboard.press('Enter'); await keepSample(page); });
   expect(f.name).toMatch(/\.jpg$/);
   expect(await page.evaluate(() => localStorage.getItem('praktisin.format.invoice'))).toBe('jpg');
   await page.locator('#ddone').getByRole('button', { name: 'Tutup' }).click();
@@ -300,7 +303,7 @@ test('menu format: keyboard, format terakhir diingat, tombol utama tetap PDF', a
   // Tab menutup menu
   await page.keyboard.press('Tab');
   await expect(page.getByRole('menu')).toHaveCount(0);
-  const pdf = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+  const pdf = await download(page, async () => { await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click(); await keepSample(page); });
   expect(pdf.name).toMatch(/\.pdf$/);
   // jenis dokumen lain punya ingatannya sendiri
   expect(await page.evaluate(() => localStorage.getItem('praktisin.format.kuitansi'))).toBeNull();
@@ -382,7 +385,7 @@ for (const w of [360, 390])
     await expect.poll(async () => { const b = (await sheet.boundingBox())!; return [Math.round(b.x), Math.round(b.width), Math.round(b.y + b.height)]; }).toEqual([0, w, 800]);
     for (const it of await page.getByRole('menuitem').all()) expect((await it.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await noX();
-    const f = await download(page, () => page.getByRole('menuitem', { name: JPG }).click());
+    const f = await download(page, async () => { await page.getByRole('menuitem', { name: JPG }).click(); await keepSample(page); });
     expect(f.name).toMatch(/\.jpg$/);
     await page.locator('#ddone').getByRole('button', { name: 'Tutup' }).click();
     // menu draf juga lembar bawah, dan ketukan di luar menutupnya
@@ -405,6 +408,7 @@ test('bagikan: izin gestur habis menampilkan Bagikan Sekarang', async ({ page })
   });
   await openEditor(page, 'kuitansi');
   await pick(page, /^Bagikan PDF/);
+  await keepSample(page, 'Tetap Bagikan');
   const dlg = page.locator('#ddone');
   await expect(dlg).toContainText('Dokumen siap dibagikan');
   await expect(dlg.locator('#dn-meta')).toContainText('PDF, ');
@@ -433,7 +437,7 @@ for (const w of [1440, 390])
     await page.getByRole('button', { name: 'Opsi draf lainnya' }).click();
     await check('menu draf');
     await page.keyboard.press('Escape');
-    await download(page, () => pick(page, JPG, where));
+    await download(page, async () => { await pick(page, JPG, where); await keepSample(page); });
     await expect(page.locator('#ddone')).toBeVisible();
     await check('dialog sukses JPG');
   });

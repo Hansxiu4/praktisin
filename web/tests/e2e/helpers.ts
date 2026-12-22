@@ -43,3 +43,12 @@ export const png = (w = 40, h = 20, rgb = [79, 70, 229]) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(rgb, y * (w * 3 + 1) + 1 + x * 3);
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 };
+
+/** Pastikan peringatan data contoh MUNCUL (uji gagal bila tidak), lalu tekan Tetap Unduh atau Tetap Bagikan. */
+export const keepSample = async (page: Page, label: 'Tetap Unduh' | 'Tetap Bagikan' = 'Tetap Unduh') => {
+  const d = page.locator('#dask');
+  await expect(d).toBeVisible();
+  await expect(d.getByRole('heading', { name: 'Masih ada data contoh' })).toBeVisible();
+  await d.getByRole('button', { name: label, exact: true }).click();
+  await expect(d).toHaveCount(0);
+};

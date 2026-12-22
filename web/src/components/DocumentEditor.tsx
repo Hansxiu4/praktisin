@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useForm } from 'react-hook-form';
 import { chooseTemplate, emptyDocument } from '@/lib/actions';
 import { getDoc } from '@/lib/documents/registry';
+import { sampleFields, type SampleField } from '@/lib/documents/sample';
 import { CATS } from '@/lib/documents/shared';
 import { clone, fresh, layout } from '@/lib/documents/state';
 import type { DocDef, DocState, Section } from '@/lib/documents/types';
@@ -182,8 +183,27 @@ function Editor({ id }: { id: string }) {
     });
   };
 
+  /* "Perbaiki Dulu": tab Isi Data, buka bagiannya, fokus ke kolom contoh pertama setelah dialog benar-benar tertutup
+     (dialog mengembalikan fokus ke tombol pemicu saat dilepas) */
+  const fix = (L: SampleField[]) => {
+    const f = L[0];
+    setTab('isi');
+    setOpenS((s) => s.add(f.sec));
+    const focus = () => {
+      if (document.getElementById('dask')) return void setTimeout(focus, 16);
+      setTimeout(() => {
+        const el = document.getElementById(fid(f.path));
+        const q = el && el.getClientRects().length ? el : (document.querySelector(`[data-f="${f.path}"] button, [data-f="${f.path}"] input:not([type=file])`) as HTMLElement | null) || el;
+        q?.scrollIntoView({ block: 'center' });
+        q?.focus({ preventScroll: true });
+      }, 0);
+    };
+    focus();
+  };
+
   const get = async (c: Choice = 'pdf') => {
-    const E = await download(id, c === 'share-pdf' ? { fmt: 'pdf', share: true } : c === 'share-jpg' ? { fmt: 'jpg', share: true } : { fmt: c });
+    const o = c === 'share-pdf' ? { fmt: 'pdf' as const, share: true } : c === 'share-jpg' ? { fmt: 'jpg' as const, share: true } : { fmt: c };
+    const E = await download(id, { ...o, onFix: fix });
     if (!E) return;
     setErrs(E);
     setTab('isi');
@@ -250,6 +270,9 @@ function Editor({ id }: { id: string }) {
 
   const cat = CATS.find((c) => c[0] === D.cat[0])!;
   const title = D.file(S.data).trim() || D.short;
+  /* banner contoh mengikuti hasil deteksi per kolom, bukan flag sample */
+  const left = useMemo(() => sampleFields(D, S).length, [D, S]);
+  const full = useMemo(() => sampleFields(D, fresh(id)).length, [D, id]);
   const stat = S.dirty ? 'Belum disimpan' : S.saved ? 'Draf tersimpan' : S.sample ? 'Data contoh' : 'Dokumen baru';
 
   return (
@@ -282,10 +305,10 @@ function Editor({ id }: { id: string }) {
             <h1>Buat {D.short}</h1>
             <p className="sub">{D.lead} Kolom bertanda <span style={{ color: 'var(--err)' }}>*</span> wajib diisi.</p>
             <div id="smp">
-              {S.sample ? (
+              {left ? (
                 <div className="sample">
                   <Icon name="info" />
-                  <span>Formulir ini berisi data contoh. Ganti langsung, atau mulai dari kosong.</span>
+                  <span>{S.sample && left === full ? 'Formulir ini berisi data contoh. Ganti langsung, atau mulai dari kosong.' : `Masih ada ${left} kolom berisi data contoh.`}</span>
                   <button type="button" className="btn wht sm" onClick={() => replace(id, emptyDocument(id), 'Formulir dikosongkan.')}>Kosongkan</button>
                 </div>
               ) : null}

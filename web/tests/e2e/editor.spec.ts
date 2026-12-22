@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { at, guard, openEditor, pagesCount, png, SLUGS } from './helpers';
+import { at, guard, keepSample, openEditor, pagesCount, png, SLUGS } from './helpers';
 
 /* data tersalin yang belum disimpan memicu peringatan beforeunload; terima agar navigasi uji berlanjut */
 test.beforeEach(({ page }) => { page.on('dialog', (d) => void d.accept()); });
@@ -234,7 +234,7 @@ for (const slug of SLUGS)
   test(`unduh PDF: ${slug}`, async ({ page }) => {
     const ok = guard(page);
     await openEditor(page, slug);
-    const { name, buf } = await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+    const { name, buf } = await download(page, async () => { await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click(); await keepSample(page); });
     expect(name).toMatch(/\.pdf$/);
     expect(buf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(buf.length).toBeGreaterThan(5000);
@@ -242,6 +242,7 @@ for (const slug of SLUGS)
     expect(pages).toBe(await pagesCount(page));
     const dlg = page.locator('#ddone');
     await expect(dlg).toContainText('Dokumen berhasil dibuat!');
+    await expect(dlg).toContainText('Dokumen ini masih memuat data contoh. Jangan dikirim ke pelanggan.');
     await expect(dlg).toContainText(name);
     const kb = Math.max(1, Math.round(buf.length / 1024));
     await expect(dlg).toContainText(buf.length < 1e6 ? `${kb} KB` : 'MB');
@@ -255,7 +256,7 @@ test('dialog sukses: dokumen terkait membawa data yang cocok, Buat Dokumen Baru 
   await page.locator('#f-no').fill('INV-0041');
   await page.locator('#sh-cust').click();
   await page.locator('#f-custCo').fill('PT Pelanggan Uji');
-  await download(page, () => page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click());
+  await download(page, async () => { await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click(); await keepSample(page); });
   await page.locator('#ddone').getByRole('button', { name: 'Buat Kuitansi' }).click();
   await expect(page).toHaveURL(at('/buat/kuitansi/'));
   await expect(page.locator('#toasts')).toContainText('Data yang cocok sudah disalin');

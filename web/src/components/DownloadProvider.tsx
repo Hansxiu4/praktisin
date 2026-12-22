@@ -1,8 +1,10 @@
 'use client';
 /* Pembuatan PDF, PNG, dan JPG serta unduhan atau berbagi berkas. Dialog sukses (SuccessModal)
-   hanya muncul setelah berkas benar-benar dibuat. Validasi wajib berjalan sebelum format apa pun. */
+   hanya muncul setelah berkas benar-benar dibuat. Validasi wajib berjalan sebelum format apa pun, lalu
+   peringatan bila masih ada kolom berisi data contoh (lib/documents/sample.ts). */
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { getDoc } from '@/lib/documents/registry';
+import { sampleFields, sampleMessage, type SampleField } from '@/lib/documents/sample';
 import { fileName, layout } from '@/lib/documents/state';
 import { validate, type Errors } from '@/lib/documents/validate';
 import { renderPdf } from '@/lib/engine/pdf';
@@ -10,6 +12,7 @@ import { renderSvg } from '@/lib/engine/svg';
 import type { Fmt } from '@/lib/export/formats';
 import { saveBlob } from '@/lib/export/save';
 import { getState, setState } from '@/lib/store';
+import { useAsk } from './AskDialog';
 import { SuccessModal, type LastFile as Last } from './SuccessModal';
 import { useToast } from './Toaster';
 
@@ -17,6 +20,8 @@ export interface DownloadOpts {
   fmt?: Fmt;
   /** bagikan lewat menu berbagi perangkat, bukan diunduh */
   share?: boolean;
+  /** dipanggil bila pengguna memilih "Perbaiki Dulu" pada peringatan data contoh */
+  onFix?: (fields: SampleField[]) => void;
 }
 
 interface Ctx {
@@ -63,6 +68,7 @@ const shareFiles = async (files: File[], title: string): Promise<ShareResult> =>
 
 export function DownloadProvider({ children }: { children: React.ReactNode }) {
   const toast = useToast();
+  const ask = useAsk();
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<Last | null>(null);
   const [open, setOpen] = useState(false);
@@ -84,15 +90,27 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     const fmt = o.fmt || 'pdf';
     const D = getDoc(id);
     if (!D || busyRef.current) return null;
-    const S = getState(id);
-    const E = validate(D, S.data);
-    if (Object.keys(E).length) return E;
+    /* dikunci sejak awal: tombol yang ditekan berulang tidak membuka dialog atau unduhan kedua */
     busyRef.current = true;
-    setBusy(true);
     try {
+      const S = getState(id);
+      const E = validate(D, S.data);
+      if (Object.keys(E).length) return E;
+      const left = sampleFields(D, S);
+      if (left.length) {
+        const r = await ask('Masih ada data contoh', sampleMessage(left), [
+          ['fix', 'Perbaiki Dulu', 'pri'], ['go', o.share ? 'Tetap Bagikan' : 'Tetap Unduh', 'out'],
+        ]);
+        /* ditutup, Escape, atau Perbaiki Dulu: tidak ada berkas yang dibuat */
+        if (r !== 'go') {
+          if (r === 'fix') o.onFix?.(left);
+          return null;
+        }
+      }
+      setBusy(true);
       const d = layout(id, S);
       const base = fileName(id, S.data).replace(/\.pdf$/, '');
-      const meta = { id, pages: d.pages.length, svg: renderSvg(d), land: d.W > d.H, fmt };
+      const meta = { id, pages: d.pages.length, svg: renderSvg(d), land: d.W > d.H, fmt, sample: left.length > 0 };
       let L: Last;
       if (fmt === 'pdf') {
         const blob = await renderPdf(d, base);
@@ -123,7 +141,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
       setBusy(false);
     }
     return null;
-  }, [toast, afterShare]);
+  }, [toast, afterShare, ask]);
 
   const again = async () => {
     if (!last) return;

@@ -16,6 +16,14 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
   Keluarannya harus identik dengan prototipe. **Jangan ubah** mesin atau hasil dokumennya.
 - `lib/documents/`: satu file per dokumen (`DocDef`: formulir, data contoh, template, `layout`), `registry.ts`,
   `state.ts` (`fresh`, `layout`, `thumb`), `validate.ts`, `shared.ts`/`kit.ts` (kolom dan blok bersama).
+- `lib/documents/sample.ts`: deteksi kolom yang masih data contoh per kolom (`sampleFields`, `sampleKeys`,
+  `sampleRows`), bukan dari flag `DocState.sample`. Saat `sample` true: kolom tak kosong yang sama dengan `D.sample`,
+  kecuali `NETRAL` (cur, discType, disc, taxOn, taxName, tax, fee, feeName, title, method, payNote, notes, terms,
+  valid, attach, close); kolom baru otomatis ikut diperiksa, jadi tambahkan ke `NETRAL` bila nilainya umum. Saat
+  `sample` false: hanya `FIKTIF` (logo, identitas, kontak, rekening) terhadap contoh semua dokumen. Dipakai oleh
+  dialog "Masih ada data contoh" di `download()` (semua format dan Bagikan), banner editor, `carry`, dan
+  `nextDocument`. Nomor berikutnya: `nextNumber` di `lib/actions.ts` (abaikan tahun/tanggal). Uji E2E yang
+  mengunduh data contoh wajib memakai `keepSample(page)` dari `helpers.ts`.
 - `lib/store.ts`: `DocState` per dokumen + draf `localStorage` (`praktisin.draf.<id>`). Tanpa React.
 - `lib/export/`: unduhan selain PDF. `raster.ts` membuat PNG/JPG dari `renderSvg` per halaman (font disisipkan
   sebagai `@font-face` data URI, digambar ke canvas; banyak halaman jadi ZIP lewat `fflate` yang dimuat lazy).

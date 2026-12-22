@@ -12,14 +12,16 @@ export const useAsk = () => useContext(Ctx);
 export function AskProvider({ children }: { children: React.ReactNode }) {
   const [q, setQ] = useState<{ title: string; text: string; btns: Btn[] } | null>(null);
   const res = useRef<((v: string | null) => void) | null>(null);
-  const ask = useCallback<AskFn>((title, text, btns) => new Promise((ok) => { res.current?.(null); res.current = ok; setQ({ title, text, btns }); }), []);
+  /* waktu dialog dibuka: klik kedua dari tombol yang ditekan ganda jatuh di luar dialog dan tidak boleh langsung menutupnya */
+  const since = useRef(0);
+  const ask = useCallback<AskFn>((title, text, btns) => new Promise((ok) => { res.current?.(null); res.current = ok; since.current = Date.now(); setQ({ title, text, btns }); }), []);
   const done = (v: string | null) => { const r = res.current; res.current = null; setQ(null); r?.(v); };
   return (
     <Ctx.Provider value={ask}>
       {children}
       <Dialog open={!!q} onOpenChange={(o) => { if (!o) done(null); }}>
         {q ? (
-          <DialogContent id="dask" aria-describedby="ak-d">
+          <DialogContent id="dask" aria-describedby="ak-d" onInteractOutside={(e) => { if (Date.now() - since.current < 600) e.preventDefault(); }}>
             <div className="dl">
               <DialogTitle id="ak-t">{q.title}</DialogTitle>
               <DialogDescription id="ak-d">{q.text}</DialogDescription>

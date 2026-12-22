@@ -27,6 +27,8 @@ export interface LastFile {
   count: number;
   /** berkas siap dibagikan tetapi perlu ketukan ulang */
   share?: boolean;
+  /** pengguna memilih Tetap Unduh walau masih ada data contoh */
+  sample?: boolean;
 }
 
 interface Props {
@@ -69,7 +71,7 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
             <div className="tx">
               <span className="ring"><Icon name="check" /></span>
               <DialogTitle id="dn-t" style={{ fontSize: 26 }}>{last.share ? 'Dokumen siap dibagikan' : 'Dokumen berhasil dibuat!'}</DialogTitle>
-              <p>{last.share ? 'Ketuk Bagikan Sekarang untuk mengirimnya, misalnya ke WhatsApp.' : 'Dokumenmu sudah siap digunakan.'}</p>
+              <p>{last.share ? 'Ketuk Bagikan Sekarang untuk mengirimnya, misalnya ke WhatsApp.' : last.sample ? 'Dokumen ini masih memuat data contoh. Jangan dikirim ke pelanggan.' : 'Dokumenmu sudah siap digunakan.'}</p>
               <div className="fi">
                 <Icon name={last.fmt === 'pdf' ? 'file-check' : 'file-image'} />
                 <div><b>{last.share && last.files.length > 1 ? `${last.files.length} gambar` : last.share ? last.files[0].name : last.name}</b><small id="dn-meta">{describe(last, last.share)}</small></div>

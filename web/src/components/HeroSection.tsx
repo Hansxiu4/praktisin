@@ -37,7 +37,7 @@ export function HeroSection() {
     setData({ items: (x.items as Item[]).map((it, j) => (j === i ? { ...it, qty: Math.max(1, (+(it.qty ?? 0) || 0) + by) } : it)) });
 
   const pdf = async () => {
-    const E = await download(ID);
+    const E = await download(ID, { onFix: () => router.push('/buat/invoice/') });
     if (E) {
       router.push('/buat/invoice/');
       toast('Lengkapi dulu kolom yang wajib di editor.', 'err');
