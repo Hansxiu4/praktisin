@@ -96,7 +96,7 @@ test('b. Perbaiki Dulu membuka bagian dan memfokuskan kolom contoh pertama (desk
   await expect(page.locator('#sb-cust')).toBeHidden();
   await expect(page.locator('#smp')).toContainText('Masih ada 1 kolom berisi data contoh.');
   await unduh(page).click();
-  await expect(ask(page)).toContainText('Kolom berikut masih berisi data contoh: Alamat.');
+  await expect(ask(page)).toContainText('Kolom berikut masih berisi data contoh: Alamat (Informasi pelanggan).');
   await expect(ask(page)).not.toContainText('rekening');
   await ask(page).getByRole('button', { name: 'Perbaiki Dulu' }).click();
   await expect(ask(page)).toHaveCount(0);

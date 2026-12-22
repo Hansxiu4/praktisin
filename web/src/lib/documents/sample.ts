@@ -20,7 +20,7 @@ export const BANK = ['bank', 'rek', 'an'];
 export interface SampleField {
   /** kunci kolom di data */
   k: string;
-  /** label kolom di formulir */
+  /** label kolom di formulir, ditambah nama bagian bila label yang sama ada di bagian lain */
   l: string;
   /** id bagian formulir yang memuat kolom ini */
   sec: string;
@@ -40,6 +40,13 @@ const empty = (v: unknown): boolean =>
 const sampleLogo = (v: unknown) => !!v && typeof v === 'object' && 'sample' in (v as object) && !(v as { src?: unknown }).src;
 
 const fields = (D: DocDef) => D.form.flatMap((s) => s.f.filter((f) => f.t !== 'sum').map((f) => ({ f, sec: s.id })));
+
+/** Label kolom untuk dialog: bila label yang sama ada di lebih dari satu bagian formulir, tambahkan nama bagiannya,
+    mis. "Alamat (Informasi pelanggan)". */
+const labelOf = (D: DocDef, f: Field, sec: string): string => {
+  const secs = new Set(D.form.filter((s) => s.f.some((x) => x.t !== 'sum' && x.l === f.l)).map((s) => s.id));
+  return secs.size > 1 ? `${f.l} (${D.form.find((s) => s.id === sec)!.t})` : f.l;
+};
 const fieldOf = (D: DocDef, k: string) => fields(D).find((x) => x.f.k === k)?.f;
 
 /** Satu baris daftar dihitung contoh bila semua kolom teksnya sama dengan salah satu baris contoh
@@ -97,7 +104,7 @@ export const sampleFields = (D: DocDef, s: St): SampleField[] =>
       const q = f.sub?.find((x) => TEXT.has(x.t)) || f.sub?.[0];
       if (i >= 0 && q) path = `${f.k}.${i}.${q.k}`;
     }
-    return { k: f.k, l: f.l, sec, path };
+    return { k: f.k, l: labelOf(D, f, sec), sec, path };
   });
 
 /** Teks dialog: maksimal 5 label, sisanya "dan N lainnya", ditambah peringatan rekening. */

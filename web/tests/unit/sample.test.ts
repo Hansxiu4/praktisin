@@ -78,6 +78,26 @@ describe('deteksi data contoh per kolom', () => {
     expect(keys(D, { ...s, data: { ...s.data, items: [real] } })).not.toContain('items');
   });
 
+  it('label kembar di beberapa bagian diberi nama bagiannya, label unik tetap', () => {
+    const D = getDoc('invoice')!;
+    const L = sampleFields(D, fresh('invoice'));
+    const by = (k: string) => L.find((x) => x.k === k)?.l;
+    expect(by('bizAddr')).toBe('Alamat (Informasi bisnis)');
+    expect(by('custAddr')).toBe('Alamat (Informasi pelanggan)');
+    expect(by('bizPhone')).toBe('Nomor WhatsApp (Informasi bisnis)');
+    expect(by('custPhone')).toBe('Nomor WhatsApp (Informasi pelanggan)');
+    expect(by('no')).toBe(D.form.flatMap((s) => s.f).find((f) => f.k === 'no')!.l);
+    expect(sampleMessage(L.filter((x) => x.k === 'custAddr'))).toBe('Kolom berikut masih berisi data contoh: Alamat (Informasi pelanggan).');
+    // label yang sama di satu bagian saja (Jabatan di sertifikat) tidak diberi nama bagian
+    const S = getDoc('sertifikat')!;
+    expect(sampleFields(S, fresh('sertifikat')).filter((x) => x.l.startsWith('Jabatan')).every((x) => x.l === 'Jabatan')).toBe(true);
+    // semua dokumen: label di dialog tidak pernah kembar antarbagian
+    for (const X of DOCS) {
+      const F = sampleFields(X, fresh(X.id));
+      for (const a of F) for (const b of F) if (a.sec !== b.sec) expect(a.l, X.id).not.toBe(b.l);
+    }
+  });
+
   it('pesan: maksimal 5 label, "dan N lainnya", dan peringatan rekening', () => {
     const D = getDoc('invoice')!;
     const L = sampleFields(D, fresh('invoice'));
