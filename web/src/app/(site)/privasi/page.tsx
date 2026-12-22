@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { DraftPanel } from '@/components/DraftPanel';
 import { InfoPage } from '@/components/InfoPage';
 import { og } from '@/lib/site';
@@ -17,10 +18,12 @@ export default function Page() {
       <h2>Data yang diproses</h2>
       <ul>
         <li>Isi formulir dan gambar yang kamu unggah dipakai untuk menampilkan pratinjau dan membuat PDF di perangkatmu.</li>
-        <li>Draf hanya tersimpan bila kamu menekan “Simpan draf”. Draf berada di penyimpanan lokal browser ini dan tidak tersedia di perangkat lain.</li>
+        <li>Draf hanya tersimpan bila kamu menekan “Simpan Draf”. Kamu bisa menyimpan banyak draf untuk tiap jenis dokumen; semuanya berada di penyimpanan browser ini (IndexedDB) dan tidak tersedia di perangkat lain. Daftarnya ada di halaman <Link className="lnk" style={{ display: 'inline', textDecoration: 'underline' }} href="/draf/">Draf Saya</Link>.</li>
+        <li>Draf dari versi Praktisin sebelumnya (satu draf per jenis dokumen di penyimpanan lokal) disalin ke penyimpanan draf yang baru. Salinan lamanya tetap disimpan di penyimpanan lokal sebagai cadangan, ditambah satu penanda bahwa penyalinan sudah selesai.</li>
+        <li>Penyimpanan lokal juga menyimpan draf mana yang terakhir kamu buka untuk tiap jenis dokumen, serta format unduhan terakhir per jenis dokumen (misalnya PDF atau JPG) agar pilihan yang sama muncul lagi.</li>
       </ul>
       <h2>Kendali di tanganmu</h2>
-      <p>Kamu bisa menghapus semua draf kapan saja. Menghapus data situs di pengaturan browser juga akan menghapusnya.</p>
+      <p>Kamu bisa menghapus draf satu per satu di Draf Saya, atau menghapus semua draf kapan saja di bawah ini. “Hapus Semua Draf” menghapus semua draf beserta salinan draf lama. Menghapus data situs di pengaturan browser juga akan menghapusnya, dan browser bisa menghapusnya sendiri bila ruang penyimpanan hampir habis, jadi ekspor draf yang penting.</p>
       <DraftPanel />
       <h2>Perangkat bersama</h2>
       <p>Bila memakai komputer umum atau milik orang lain, hapus draf dan berkas PDF setelah selesai. Orang lain yang memakai browser yang sama dapat membuka draf yang tersimpan.</p>

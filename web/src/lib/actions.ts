@@ -5,7 +5,7 @@ import { sampleKeys, sampleRows } from '@/lib/documents/sample';
 import { fresh, clone } from '@/lib/documents/state';
 import { getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
-import { getState, peekState, setState } from '@/lib/store';
+import { getState, peekState, pickEarly, setState } from '@/lib/store';
 
 const CARRY = ['logo', 'biz', 'bizPic', 'bizAddr', 'bizPhone', 'bizEmail', 'cust', 'custCo', 'custAddr', 'custPhone', 'custEmail', 'items', 'cur', 'signer', 'signImg', 'role', 'place', 'name', 'email', 'phone', 'addr', 'edu'];
 
@@ -90,9 +90,10 @@ export const emptyDocument = (id: string): DocState => {
   return n;
 };
 
-/** Pilih template untuk sebuah dokumen tanpa menghapus data. */
+/** Pilih template untuk sebuah dokumen tanpa menghapus data (juga data draf yang belum selesai dimuat). */
 export const chooseTemplate = (id: string, tid: string): string => {
   const S = getState(id);
+  pickEarly(id, tid);
   setState(id, { ...S, tpl: tid, accent: null, font: null, dirty: S.touched || S.dirty });
   return getDoc(id)?.tpls.find((q) => q.id === tid)?.name || tid;
 };

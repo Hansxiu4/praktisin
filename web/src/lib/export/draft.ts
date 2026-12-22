@@ -2,7 +2,8 @@
    dengan validasi Zod. TypeScript murni, tanpa React. */
 import { z } from 'zod';
 import { getDoc } from '@/lib/documents/registry';
-import type { DocState } from '@/lib/documents/types';
+import { fresh, layout } from '@/lib/documents/state';
+import type { DocDef, DocState } from '@/lib/documents/types';
 import { FONT_KEYS } from '@/lib/engine/fonts';
 
 export const DRAFT_FORMAT = 'praktisin-draf';
@@ -47,6 +48,42 @@ const imagesOk = (v: unknown, depth = 0): boolean => {
   return true;
 };
 
+/** Isian berbentuk daftar harus daftar objek, dan gambar harus objek (draf rusak seperti items:"abc" membuat
+    tata letak gagal). */
+const shapeOk = (D: DocDef, data: Record<string, unknown>): boolean =>
+  D.form.every((sec) => sec.f.every((f) => {
+    const v = data[f.k];
+    if (v == null) return true;
+    if (f.t === 'list') return Array.isArray(v) && v.every((r) => !!r && typeof r === 'object' && !Array.isArray(r));
+    if (f.t === 'image') return v === '' || (typeof v === 'object' && !Array.isArray(v));
+    return true;
+  }));
+
+/** Periksa keadaan dokumen dari luar aplikasi (file impor atau draf tersimpan) dengan aturan yang sama.
+    Mengembalikan keadaan portabel, atau null bila rusak. Tata letak ikut dicoba agar draf yang lolos skema
+    tetapi tetap membuat pratinjau gagal juga ditolak. */
+export const checkState = (id: string, raw: unknown): DocState | null => {
+  const D = getDoc(id);
+  if (!D) return null;
+  const st = State.safeParse(raw);
+  const s = st.success ? st.data : null;
+  if (!s || !D.tpls.some((t) => t.id === s.tpl) || !D.paper.some(([k]) => k === s.paper)
+    || Object.keys(s.show).some((k) => !(k in D.show)) || !imagesOk(s.data) || !shapeOk(D, s.data)) return null;
+  const out = portableState(s as DocState);
+  try {
+    layout(id, withDefaults(id, out));
+  } catch {
+    return null;
+  }
+  return out;
+};
+
+/** Lengkapi keadaan tersimpan dengan kolom dan opsi tampilan bawaan yang belum ada (draf dari versi lama). */
+export const withDefaults = (id: string, s: DocState): DocState => {
+  const f = fresh(id);
+  return { ...s, data: { ...fresh(id, true).data, ...s.data }, show: { ...f.show, ...s.show } };
+};
+
 /** Keadaan yang disimpan ke file (tanpa status sesi). */
 export const portableState = (s: DocState): DocState => {
   const { v, tpl, accent, font, logoSize, paper, show, data, sample } = s;
@@ -77,12 +114,9 @@ export const importDraft = (id: string, text: string): DocState => {
       ? `File ini berisi draf ${other.short}, bukan ${D.short}. Buka editor ${other.short} untuk mengimpornya.`
       : 'Jenis dokumen di file ini tidak dikenali.');
   }
-  const st = State.safeParse(env.data.state);
-  const s = st.success ? st.data : null;
-  if (!s || !D.tpls.some((t) => t.id === s.tpl) || !D.paper.some(([k]) => k === s.paper)
-    || Object.keys(s.show).some((k) => !(k in D.show)) || !imagesOk(s.data))
-    throw new DraftError('Isi draf rusak atau tidak lengkap, jadi tidak bisa dimuat.');
-  return portableState(s as DocState);
+  const s = checkState(id, env.data.state);
+  if (!s) throw new DraftError('Isi draf rusak atau tidak lengkap, jadi tidak bisa dimuat.');
+  return s;
 };
 
 /** Baca File dari input unggah, dengan batas ukuran. */

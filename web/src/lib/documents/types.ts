@@ -107,4 +107,8 @@ export interface DocState {
   saved?: boolean;
   touched?: boolean;
   loaded?: boolean;
+  /** id draf yang sedang dibuka (lib/drafts); kosong berarti simpan berikutnya membuat draf baru */
+  draft?: string;
+  /** updatedAt draf itu saat dibuka atau terakhir disimpan dari tab ini (deteksi perubahan dari tab lain) */
+  draftAt?: number;
 }

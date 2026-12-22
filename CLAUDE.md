@@ -19,12 +19,32 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
 - `lib/documents/sample.ts`: deteksi kolom yang masih data contoh per kolom (`sampleFields`, `sampleKeys`,
   `sampleRows`), bukan dari flag `DocState.sample`. Saat `sample` true: kolom tak kosong yang sama dengan `D.sample`,
   kecuali `NETRAL` (cur, discType, disc, taxOn, taxName, tax, fee, feeName, title, method, payNote, notes, terms,
-  valid, attach, close); kolom baru otomatis ikut diperiksa, jadi tambahkan ke `NETRAL` bila nilainya umum. Saat
+  valid, attach, close); kolom baru otomatis ikut diperiksa, jadi tambahkan ke `NETRAL` bila nilainya umum. Label kolom
+  yang sama di beberapa bagian diberi nama bagiannya, mis. "Alamat (Informasi pelanggan)". Saat
   `sample` false: hanya `FIKTIF` (logo, identitas, kontak, rekening) terhadap contoh semua dokumen. Dipakai oleh
   dialog "Masih ada data contoh" di `download()` (semua format dan Bagikan), banner editor, `carry`, dan
   `nextDocument`. Nomor berikutnya: `nextNumber` di `lib/actions.ts` (abaikan tahun/tanggal). Uji E2E yang
   mengunduh data contoh wajib memakai `keepSample(page)` dari `helpers.ts`.
-- `lib/store.ts`: `DocState` per dokumen + draf `localStorage` (`praktisin.draf.<id>`). Tanpa React.
+- `lib/store.ts`: `DocState` per dokumen (satu dokumen aktif per jenis, plus `draft`/`draftAt`: id dan versi draf yang
+  sedang dibuka). Tanpa React. Draf terakhir dimuat asinkron saat `getState` pertama di browser (`whenReady`, `isReady`);
+  data yang datang terlambat tidak pernah menimpa keadaan yang sudah `touched` (editor dan hero). Editor menampilkan
+  kerangka paling lama 600 ms. Template yang dipilih sebelum draf selesai dimuat dicatat lewat `pickEarly`.
+- `lib/drafts/`: banyak draf per jenis di IndexedDB (`db.ts`: basis data `praktisin` v1, store `drafts` keyPath `id`, store
+  `meta` untuk nisan; tanpa dependensi). `index.ts`: `DraftRecord` {id, doc, name, createdAt, updatedAt, state v1},
+  `listDrafts`, `createDraft`, `updateDraft` (nama buatan pengguna dipertahankan), `deleteDraft`/`undoDelete`,
+  `wipeDrafts`, `activeDraft` (`praktisin.aktif.<doc>`). State divalidasi saat dibaca dengan `checkState`
+  (`lib/export/draft.ts`, aturan yang sama dengan impor, termasuk bentuk kolom daftar/gambar dan uji tata letak); yang
+  gagal tampil sebagai rusak (Unduh Data Mentah, Hapus), tidak pernah dihapus otomatis. Galat penyimpanan menjadi
+  `StorageError` berbahasa Indonesia; "tersimpan" hanya setelah transaksi selesai. Uji unit memakai backend memori
+  (`setBackend`).
+- Migrasi: setiap `praktisin.draf.<doc>` (format lama) disalin ke id tetap `legacy-<doc>` lewat `adopt` atomik (hanya bila
+  id belum ada dan tidak ada nisan), dibaca ulang, lalu `praktisin.migrasi = 1`. Aman diulang dan di dua tab. Kunci lama
+  TIDAK dihapus, kecuali oleh Hapus Semua Draf atau saat draf `legacy-<doc>` dihapus (beri nisan). Bila IndexedDB tidak
+  tersedia, editor tetap membaca kunci lama dan simpan menampilkan pesan.
+- Simpan (`components/useSaveDraft.ts`, dipakai tombol, Ctrl/Cmd+S, menu draf, dialog keluar): tanpa id membuat draf baru;
+  dengan id memperbarui, tetapi bertanya bila draf diubah dari tab lain (`updatedAt` beda) atau nomor `no` beda dari versi
+  tersimpan. Buat Dokumen Baru, Kosongkan, Isi Data Contoh, Impor, dan `carry` melepas id (keadaan baru dari `fresh`);
+  Urungkan mengembalikannya. Halaman `/draf/` (`DraftList.tsx`, noindex, tidak di sitemap). `app/error.tsx` pengaman.
 - `lib/export/`: unduhan selain PDF. `raster.ts` membuat PNG/JPG dari `renderSvg` per halaman (font disisipkan
   sebagai `@font-face` data URI, digambar ke canvas; banyak halaman jadi ZIP lewat `fflate` yang dimuat lazy).
   `bytes.ts`: ukuran piksel (pt ÷ 72 × dpi, batas 16 juta piksel), pHYs PNG, dpi JFIF. `draft.ts`: file cadangan
@@ -36,7 +56,7 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
 - `components/DownloadProvider.tsx`: validasi lalu buat PDF/PNG/JPG, unduh atau bagikan (`navigator.share`);
   `SuccessModal.tsx`: dialog setelah berkas dibuat (format, ukuran, halaman, Unduh Ulang format yang sama).
 - `components/DownloadMenu.tsx`: tombol utama "Unduh PDF" + tombol panah "Pilihan format unduhan";
-  `DraftMenu.tsx`: Ekspor/Impor Draf di samping Simpan Draf; `MenuButton.tsx`: menu WAI-ARIA (lembar bawah di HP).
+  `DraftMenu.tsx`: Simpan sebagai Draf Baru, Draf Saya, Ekspor/Impor Draf di samping Simpan Draf; `MenuButton.tsx`: menu WAI-ARIA (lembar bawah di HP).
 
 ## Perintah (di `web/`)
 
@@ -65,6 +85,10 @@ npm start              # sajikan out/ di http://localhost:3000
 - Unduhan PDF tetap format dan tombol utama; validasi berjalan sebelum format apa pun diunduh atau dibagikan.
 - Perilaku yang wajib tetap: pratinjau langsung, posisi kursor di kolom angka (`editor/inputs.tsx`),
   Urungkan (hapus item, atur ulang), draf, hero berbagi data invoice, ganti template tanpa kehilangan data.
+- Draf: jangan pernah menimpa draf lain tanpa bertanya, jangan menghapus kunci `praktisin.draf.*` di luar dua pengecualian
+  di atas, dan jangan menulis teks "tersimpan" sebelum transaksi IndexedDB selesai. Uji E2E membaca draf lewat
+  `savedDrafts(page)` dari `helpers.ts`; uji draf ada di `tests/e2e/draf.spec.ts` dan `tests/unit/drafts.test.ts`.
+  Teks Privasi dan Cookie menyebut semua kunci penyimpanan; perbarui bila menambah kunci baru.
 - Tidak ada permintaan ke pihak ketiga (font dan pustaka di-bundle).
 - Situs bisa berjalan di subpath (`NEXT_PUBLIC_BASE_PATH`, mis. `/praktisin` di GitHub Pages). `<Link>` dan
   `router.push` menambahkan basePath sendiri; jalur lain (`history.*`, `fetch`, `@font-face`, manifest) memakai

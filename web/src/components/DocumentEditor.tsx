@@ -14,7 +14,7 @@ import type { DocDef, DocState, Section } from '@/lib/documents/types';
 import { errorInFields, validate, type Errors } from '@/lib/documents/validate';
 import type { DocData } from '@/lib/engine/doc';
 import type { Choice } from '@/lib/export/formats';
-import { ackLoaded, edit, getGen, getState, getVersion, saveDraft, SaveError, subscribe } from '@/lib/store';
+import { ackLoaded, edit, getGen, getState, getVersion, isReady, subscribe, takeBroken, whenReady } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { LogoMark } from './BrandLogo';
 import { Crumb } from './Crumb';
@@ -26,6 +26,7 @@ import { FormSection, LOOK } from './FormSection';
 import { Icon } from './Icon';
 import { editorRef } from './LeaveGuard';
 import { useToast } from './Toaster';
+import { useSaveDraft } from './useSaveDraft';
 import { Ctx, fid, type EditorCtx } from './editor/context';
 import { TemplatePicker } from './editor/TemplatePicker';
 
@@ -33,16 +34,32 @@ import { TemplatePicker } from './editor/TemplatePicker';
 const OPEN: Record<string, Set<string>> = {};
 const SEEN = new Set<string>();
 const noop = () => () => {};
+/** Batas menunggu draf terakhir dibaca sebelum editor tetap ditampilkan (draf yang datang sesudahnya hanya dimuat
+    bila pengguna belum mengubah apa pun). */
+const WAIT_MS = 600;
 
 export function DocumentEditor({ id }: { id: string }) {
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   useSyncExternalStore(subscribe, getVersion, () => 0);
+  const ready = useSyncExternalStore(subscribe, () => isReady(id), () => false);
+  const [late, setLate] = useState(false);
+  const toast = useToast();
+  const router = useRouter();
+  useEffect(() => {
+    void whenReady(id);
+    const t = setTimeout(() => setLate(true), WAIT_MS);
+    return () => clearTimeout(t);
+  }, [id]);
+  /* draf terakhir rusak: editor tetap terbuka dengan dokumen biasa; draf itu tidak dihapus */
+  useEffect(() => {
+    if (ready && takeBroken(id)) toast('Draf terakhir rusak sehingga tidak bisa dimuat. Formulir biasa dibuka; draf itu tetap ada di Draf Saya.', 'err', ['Draf Saya', () => router.push('/draf/')]);
+  }, [ready, id, toast, router]);
   const gen = mounted ? getGen(id) : -1;
-  if (!mounted) return <EditorSkeleton id={id} />;
+  if (!mounted || (!ready && !late)) return <EditorSkeleton id={id} />;
   return <Editor key={gen} id={id} />;
 }
 
-/** Kerangka saat render statis (sebelum draf di browser dibaca). */
+/** Kerangka saat render statis dan selama draf terakhir dibaca dari penyimpanan browser. */
 function EditorSkeleton({ id }: { id: string }) {
   void id;
   return (
@@ -221,14 +238,8 @@ function Editor({ id }: { id: string }) {
   };
   const pdf = () => get('pdf');
 
-  const save = useCallback(() => {
-    try {
-      saveDraft(id);
-      toast('Draf disimpan di browser ini.');
-    } catch (e) {
-      toast(e instanceof SaveError ? e.message : 'Draf gagal disimpan.', 'err');
-    }
-  }, [id, toast]);
+  const saveDraft = useSaveDraft();
+  const save = useCallback(() => void saveDraft(id), [id, saveDraft]);
 
   /* Ctrl/Cmd+S menyimpan draf */
   useEffect(() => {

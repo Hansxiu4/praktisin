@@ -6,7 +6,7 @@ export const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, ''
 /** Jalur situs (diawali /) menjadi URL di bawah subpath. */
 export const at = (p: string) => BASE + p;
 
-export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/'];
+export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/', '/draf/'];
 export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];
 
 /** Host situs yang diuji: localhost, atau host dari E2E_URL saat menguji situs live (playwright.live.config.ts). */
@@ -52,3 +52,17 @@ export const keepSample = async (page: Page, label: 'Tetap Unduh' | 'Tetap Bagik
   await d.getByRole('button', { name: label, exact: true }).click();
   await expect(d).toHaveCount(0);
 };
+
+/** Draf tersimpan di IndexedDB (basis data "praktisin", store "drafts"), tanpa membuat basis data bila belum ada. */
+export type DraftRow = { id: string; doc: string; name: string; createdAt: number; updatedAt: number; state: { data: Record<string, unknown> } & Record<string, unknown> };
+export const savedDrafts = (page: Page): Promise<DraftRow[]> => page.evaluate(() => new Promise<DraftRow[]>((ok, no) => {
+  const r = indexedDB.open('praktisin');
+  r.onupgradeneeded = () => r.transaction!.abort();
+  r.onerror = () => ok([]);
+  r.onsuccess = () => {
+    const db = r.result;
+    const q = db.transaction('drafts').objectStore('drafts').getAll();
+    q.onsuccess = () => { db.close(); ok(q.result); };
+    q.onerror = () => no(q.error);
+  };
+}));

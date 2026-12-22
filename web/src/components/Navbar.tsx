@@ -24,7 +24,7 @@ export function Navbar() {
   const { searchOpen, setSearchOpen, menuOpen, setMenuOpen } = useSiteUi();
   const hdr = useRef<HTMLElement>(null);
   const megaBtn = useRef<HTMLButtonElement>(null);
-  const cur = path === '/' ? 'beranda' : path.startsWith('/dokumen') ? 'dokumen' : path.startsWith('/template') ? 'template' : '';
+  const cur = path === '/' ? 'beranda' : path.startsWith('/dokumen') ? 'dokumen' : path.startsWith('/template') ? 'template' : path.startsWith('/draf') ? 'draf' : '';
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -72,6 +72,7 @@ export function Navbar() {
               <li><Link href="/template/" aria-current={cur === 'template' ? 'page' : undefined}>Template</Link></li>
               <li><Link href="/#cara-kerja">Cara Kerja</Link></li>
               <li><Link href="/#faq">FAQ</Link></li>
+              <li><Link href="/draf/" aria-current={cur === 'draf' ? 'page' : undefined}>Draf Saya</Link></li>
             </ul>
           </nav>
           <div className="end">
@@ -121,7 +122,7 @@ export function Navbar() {
               ))}
             </div>
             <div className="ln">
-              {[['/', 'Beranda'], ['/dokumen/', 'Semua Dokumen'], ['/template/', 'Template'], ['/#cara-kerja', 'Cara Kerja'], ['/#faq', 'FAQ']].map(([h, l]) => (
+              {[['/', 'Beranda'], ['/dokumen/', 'Semua Dokumen'], ['/template/', 'Template'], ['/#cara-kerja', 'Cara Kerja'], ['/#faq', 'FAQ'], ['/draf/', 'Draf Saya']].map(([h, l]) => (
                 <Link key={h} href={h} onClick={() => setMenuOpen(false)}>{l}</Link>
               ))}
             </div>

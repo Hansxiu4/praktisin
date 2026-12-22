@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { carry, nextDocument } from '@/lib/actions';
 import { docHref, getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
+import { whenReady } from '@/lib/store';
 import { IMAGE, type Fmt } from '@/lib/export/formats';
 import { Icon } from './Icon';
 import { useToast } from './Toaster';
@@ -88,8 +89,10 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
               <h3>Lanjut buat dokumen terkait</h3>
               <div className="chips">
                 {X.rel.map((r) => getDoc(r)).filter((r) => !!r).map((r) => (
-                  <button key={r.id} type="button" className="chip" onClick={() => {
+                  <button key={r.id} type="button" className="chip" onClick={async () => {
                     close();
+                    /* draf terakhir dokumen tujuan dibaca dulu: carry hanya mengisi dokumen yang belum pernah diisi */
+                    await whenReady(r.id);
                     if (carry(last.id, r.id)) setTimeout(() => toast('Data yang cocok sudah disalin dari dokumen sebelumnya.'), 300);
                     go(r.id);
                   }}>

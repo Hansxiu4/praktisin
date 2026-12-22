@@ -1,18 +1,33 @@
 'use client';
 /* Peringatan perubahan belum disimpan: saat menutup tab, dan saat meninggalkan editor lewat tautan. */
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { BASE_PATH } from '@/lib/site';
-import { anyDirty, getState, saveDraft, SaveError } from '@/lib/store';
+import { anyDirty, getState } from '@/lib/store';
 import { useAsk } from './AskDialog';
-import { useToast } from './Toaster';
+import { useSaveDraft } from './useSaveDraft';
 
 /** Editor yang sedang terbuka (diisi oleh DocumentEditor). */
 export const editorRef: { id: string | null } = { id: null };
 
-export function LeaveGuard() {
+/** Tanya sebelum meninggalkan editor id yang belum disimpan. true bila boleh lanjut (tersimpan atau dibuang). */
+export function useConfirmLeave() {
   const ask = useAsk();
-  const toast = useToast();
+  const save = useSaveDraft();
+  return useCallback(async (id: string | null) => {
+    if (!id || !getState(id).dirty) return true;
+    const r = await ask('Simpan draf sebelum keluar?', 'Perubahanmu masih ada selama tab ini terbuka, tetapi hilang jika tab ditutup.', [
+      ['stay', 'Lanjut Mengedit', 'out'],
+      ['go', 'Keluar Tanpa Menyimpan', 'out'],
+      ['save', 'Simpan dan Keluar', 'pri'],
+    ]);
+    if (r === 'save') return save(id);
+    return r === 'go';
+  }, [ask, save]);
+}
+
+export function LeaveGuard() {
+  const confirm = useConfirmLeave();
   const router = useRouter();
   useEffect(() => {
     const before = (e: BeforeUnloadEvent) => {
@@ -31,23 +46,10 @@ export function LeaveGuard() {
       if (!getState(id).dirty) return;
       e.preventDefault();
       e.stopPropagation();
-      const r = await ask('Simpan draf sebelum keluar?', 'Perubahanmu masih ada selama tab ini terbuka, tetapi hilang jika tab ditutup.', [
-        ['stay', 'Lanjut Mengedit', 'out'],
-        ['go', 'Keluar Tanpa Menyimpan', 'out'],
-        ['save', 'Simpan dan Keluar', 'pri'],
-      ]);
-      if (r === 'save') {
-        try {
-          saveDraft(id);
-          toast('Draf disimpan di browser ini.');
-        } catch (err) {
-          toast(err instanceof SaveError ? err.message : 'Draf gagal disimpan.', 'err');
-          return;
-        }
-      }
+      if (!(await confirm(id))) return;
       // a.href sudah memuat basePath, sedangkan router.push menambahkannya sendiri.
       const path = BASE_PATH && url.pathname.startsWith(BASE_PATH + '/') ? url.pathname.slice(BASE_PATH.length) : url.pathname;
-      if (r === 'go' || r === 'save') router.push(path + url.search + url.hash);
+      router.push(path + url.search + url.hash);
     };
     window.addEventListener('beforeunload', before);
     document.addEventListener('click', click, true);
@@ -55,6 +57,6 @@ export function LeaveGuard() {
       window.removeEventListener('beforeunload', before);
       document.removeEventListener('click', click, true);
     };
-  }, [ask, toast, router]);
+  }, [confirm, router]);
   return null;
 }

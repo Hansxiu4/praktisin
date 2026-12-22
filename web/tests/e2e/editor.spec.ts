@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { at, guard, keepSample, openEditor, pagesCount, png, SLUGS } from './helpers';
+import { at, guard, keepSample, openEditor, pagesCount, png, savedDrafts, SLUGS } from './helpers';
 
 /* data tersalin yang belum disimpan memicu peringatan beforeunload; terima agar navigasi uji berlanjut */
 test.beforeEach(({ page }) => { page.on('dialog', (d) => void d.accept()); });
@@ -182,8 +182,8 @@ test('draf: simpan, muat ulang, peringatan keluar, hapus semua draf', async ({ p
   await expect(page.locator('#stat')).toHaveText('Belum disimpan');
   await page.keyboard.press('ControlOrMeta+s');
   await expect(page.locator('#stat')).toHaveText('Draf tersimpan');
-  const raw = await page.evaluate(() => localStorage.getItem('praktisin.draf.kuitansi'));
-  expect(JSON.parse(raw!).data.no).toBe('KW-DRAF-01');
+  const saved = await savedDrafts(page);
+  expect(saved.map((r) => [r.doc, r.state.data.no])).toEqual([['kuitansi', 'KW-DRAF-01']]);
   await page.reload();
   await expect(page.locator('#f-no')).toHaveValue('KW-DRAF-01');
   await expect(page.locator('#toasts')).toContainText('Draf terakhirmu dimuat dari perangkat ini.');
@@ -197,14 +197,17 @@ test('draf: simpan, muat ulang, peringatan keluar, hapus semua draf', async ({ p
   await expect(page).toHaveURL(at('/buat/kuitansi/'));
   await page.getByRole('link', { name: 'Kembali ke semua dokumen' }).click();
   await page.getByRole('button', { name: 'Simpan dan Keluar' }).click();
+  // nomor dokumen berubah: draf yang sama diperbarui atas pilihan pengguna (bukan tertimpa diam-diam)
+  await page.locator('#dask').getByRole('button', { name: 'Perbarui Draf Ini' }).click();
   await expect(page).toHaveURL(at('/dokumen/'));
-  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('praktisin.draf.kuitansi')))!).data.no).toBe('KW-DRAF-02');
+  expect((await savedDrafts(page)).map((r) => [r.doc, r.state.data.no])).toEqual([['kuitansi', 'KW-DRAF-02']]);
 
   await page.goto(at('/privasi/'));
   await expect(page.locator('#dcount')).toContainText('1 draf');
   await page.getByRole('button', { name: 'Hapus Semua Draf' }).click();
   await page.locator('#dask').getByRole('button', { name: 'Hapus Semua Draf' }).click();
   await expect(page.locator('#dcount')).toContainText('Tidak ada draf');
+  expect(await savedDrafts(page)).toEqual([]);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('praktisin.draf.')).length)).toBe(0);
 });
 

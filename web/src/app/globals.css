@@ -336,3 +336,19 @@ input[type=range]{width:100%;accent-color:var(--indigo);height:32px}
 @media(max-width:400px){.mbar{gap:8px;padding-inline:12px}.mbar .btn{padding:0 12px;gap:6px}.mbar>.btn{flex:0 0 auto}.mbar>.btn .i{display:none}.mbar .mwrap .btn{width:44px}}
 /* menu terbuka: angkat bilah induknya agar lapisan gelap menutupi seluruh layar */
 .mbar:has(.mnu),.etop:has(.mnu){z-index:80}
+
+/* Draf Saya: daftar draf. Tombol >= 44 px, membungkus ke baris baru agar tidak ada gulir samping di 360 px */
+.dl-note{display:flex;gap:10px;align-items:flex-start;font-size:16px}.dl-note .i{flex:none;width:20px;height:20px;margin-top:3px;color:var(--indigo)}
+.dl-wrap{padding-block:32px 88px;max-width:980px}
+.dl-wait{padding-block:32px 88px;color:var(--mute2)}
+.dl-err,.dlbad{display:flex;gap:8px;align-items:flex-start;color:var(--err);font-size:15px;margin-bottom:16px}.dl-err .i,.dlbad .i{flex:none;width:18px;height:18px;margin-top:2px}
+.dl-empty{display:grid;gap:12px;justify-items:start;background:var(--soft);border-radius:var(--r-card);padding:28px}.dl-empty h2{font-size:22px}.dl-empty p{color:var(--mute2)}
+.dl{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.dlr{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.dlr.bad{border-color:#FECACA;background:#FFFBFB}
+.dlt{min-width:0}.dlt h2{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.dlt p{font-size:14px;color:var(--mute2);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px}.dlt p span{overflow-wrap:anywhere}
+.dlt .dlbad{margin:8px 0 0}
+.dla{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.dlrn{display:flex;flex-wrap:wrap;gap:8px}.dlrn input{flex:1 1 200px;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-btn);font:500 16px var(--text)}
+@media(max-width:600px){.dla .btn{flex:1 1 auto}}

@@ -1,12 +1,14 @@
-/* Keadaan dokumen per jenis selama tab terbuka (setara P.S di prototipe) dan draf di localStorage.
+/* Keadaan dokumen per jenis selama tab terbuka (setara P.S di prototipe), ditambah id draf yang sedang dibuka.
+   Draf disimpan di IndexedDB lewat lib/drafts; saat dokumen pertama kali dibaca di browser, draf yang terakhir dibuka
+   untuk jenis itu dimuat secara asinkron. Data yang datang terlambat tidak pernah menimpa isian yang sudah diubah
+   pengguna (touched), baik di editor maupun di hero beranda.
    Modul ini tidak memakai React; komponen berlangganan lewat useSyncExternalStore.
    Keadaan tidak pernah diubah di tempat: setiap perubahan membuat objek baru, sehingga
    referensi dari getState(id) bisa dipakai langsung sebagai snapshot dan dependensi memo. */
+import { activeDraft, getDraft, legacyState, migrate, type DraftInfo, type DraftRecord } from '@/lib/drafts';
 import { fresh } from '@/lib/documents/state';
-import { getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
-
-export const DRAFT_PREFIX = 'praktisin.draf.';
+import { withDefaults } from '@/lib/export/draft';
 
 const S: Record<string, DocState> = {};
 const subs = new Set<() => void>();
@@ -22,53 +24,70 @@ export const emit = () => {
 };
 export const getVersion = () => version;
 
-const storage = (): Storage | null => {
+/* ---------- pemuatan draf terakhir (asinkron) ---------- */
+
+const READY = new Set<string>();
+const BOOT: Record<string, Promise<void>> = {};
+/** jenis dokumen yang draf terakhirnya rusak dan belum diberitahukan */
+const BROKEN = new Set<string>();
+/** template yang dipilih (galeri, ?template=) sebelum draf selesai dimuat */
+const PICK: Record<string, string> = {};
+
+const browser = () => typeof window !== 'undefined';
+
+/** Keadaan editor dari draf tersimpan. */
+export const draftState = (id: string, d: DraftInfo, local = true): DocState => ({
+  ...withDefaults(id, d.state!),
+  saved: true,
+  dirty: false,
+  touched: true,
+  loaded: true,
+  draft: local ? d.id : undefined,
+  draftAt: local ? d.updatedAt : undefined,
+});
+
+const boot = async (id: string) => {
+  let d: DraftInfo | null | undefined = null;
+  let local = true;
   try {
-    return typeof window === 'undefined' ? null : window.localStorage;
+    await migrate();
+    d = await getDraft(activeDraft(id));
   } catch {
-    return null;
+    /* IndexedDB tidak bisa dipakai: tetap tampilkan draf lama dari localStorage (tanpa id, simpan akan memberi tahu) */
+    d = legacyState(id);
+    local = false;
   }
+  const cur = S[id];
+  if (d && !d.state) BROKEN.add(id);
+  else if (d && !(cur && cur.touched)) {
+    let n = draftState(id, d, local);
+    if (PICK[id] && PICK[id] !== n.tpl) n = { ...n, tpl: PICK[id], accent: null, font: null, dirty: true };
+    S[id] = n;
+    bumpGen(id);
+  }
+  delete PICK[id];
+  READY.add(id);
+  emit();
 };
 
-export const draftKeys = (): string[] => {
-  const ls = storage();
-  if (!ls) return [];
-  try {
-    return Object.keys(ls).filter((k) => k.startsWith(DRAFT_PREFIX));
-  } catch {
-    return [];
-  }
+/** Draf terakhir untuk jenis id sudah selesai dibaca (atau tidak ada). Di server selalu true. */
+export const isReady = (id: string) => !browser() || READY.has(id);
+/** Mulai (sekali) dan tunggu pemuatan draf terakhir untuk jenis id. */
+export const whenReady = (id: string): Promise<void> => {
+  if (!browser()) return Promise.resolve();
+  return (BOOT[id] ||= boot(id));
+};
+/** Ambil (sekali) pemberitahuan draf rusak untuk jenis id. */
+export const takeBroken = (id: string) => BROKEN.delete(id);
+/** Catat template yang dipilih sebelum draf selesai dimuat, agar tidak tertimpa oleh draf itu. */
+export const pickEarly = (id: string, tid: string) => {
+  if (!isReady(id)) PICK[id] = tid;
 };
 
-const readDraft = (id: string): Partial<DocState> | null => {
-  try {
-    const v = storage()?.getItem(DRAFT_PREFIX + id);
-    return v ? JSON.parse(v) : null;
-  } catch {
-    return null;
-  }
-};
-
-/** Keadaan dokumen; memuat draf tersimpan bila ada (hanya di browser). */
+/** Keadaan dokumen. Di browser, pembacaan pertama juga memulai pemuatan draf terakhir. */
 export const getState = (id: string): DocState => {
-  if (S[id]) return S[id];
-  const f = fresh(id);
-  const d = typeof window === 'undefined' ? null : readDraft(id);
-  if (d && d.v === 1 && d.data && typeof d.data === 'object') {
-    const D = getDoc(id);
-    const tplOk = D?.tpls.some((t) => t.id === d.tpl);
-    S[id] = {
-      ...f,
-      ...d,
-      tpl: tplOk ? (d.tpl as string) : f.tpl,
-      data: { ...fresh(id, true).data, ...d.data },
-      show: { ...f.show, ...d.show },
-      saved: true,
-      dirty: false,
-      touched: true,
-      loaded: true,
-    };
-  } else S[id] = f;
+  if (!S[id]) S[id] = fresh(id);
+  if (browser() && !BOOT[id]) void whenReady(id);
   return S[id];
 };
 
@@ -110,27 +129,36 @@ export const ackLoaded = (id: string) => {
 
 export const anyDirty = () => Object.values(S).some((s) => s.dirty);
 
-export class SaveError extends Error {}
-
-/** Simpan draf. Melempar SaveError dengan pesan yang bisa ditampilkan. */
-export const saveDraft = (id: string) => {
+/** Draf r sudah tersimpan dari keadaan before. Bila isian berubah selama penyimpanan, tetap ditandai belum disimpan. */
+export const markSaved = (id: string, r: Pick<DraftRecord, 'id' | 'updatedAt'>, before: DocState) => {
   const s = getState(id);
-  const { dirty: _d, saved: _s, loaded: _l, touched: _t, ...o } = s;
-  void _d; void _s; void _l; void _t;
-  try {
-    const ls = storage();
-    if (!ls) throw new Error('no-storage');
-    ls.setItem(DRAFT_PREFIX + id, JSON.stringify(o));
-  } catch (e) {
-    throw new SaveError((e as Error)?.name === 'QuotaExceededError' ? 'Penyimpanan browser penuh. Hapus draf lama atau perkecil gambar.' : 'Browser ini tidak mengizinkan penyimpanan draf.');
-  }
-  put(id, { ...s, dirty: false, saved: true, touched: true });
+  put(id, { ...s, draft: r.id, draftAt: r.updatedAt, saved: true, touched: true, dirty: s === before ? false : s.dirty });
 };
 
-/** Hapus semua draf di browser ini. */
-export const wipeDrafts = () => {
-  const ls = storage();
-  draftKeys().forEach((k) => ls?.removeItem(k));
-  for (const k in S) if (S[k].saved) S[k] = { ...S[k], saved: false, dirty: true };
+/** Buka draf dari Draf Saya sebagai dokumen aktif jenisnya (editor dipasang ulang). */
+export const openDraft = (d: DraftInfo) => {
+  READY.add(d.doc);
+  BOOT[d.doc] ||= Promise.resolve();
+  setState(d.doc, { ...draftState(d.doc, d), loaded: false });
+};
+
+/** Draf dengan id itu (atau semua draf) tidak ada lagi: lepaskan dari dokumen aktif.
+    Mengembalikan pasangan [jenis, sebelum, sesudah] untuk Urungkan (relinkDraft). */
+export const forgetDraft = (draftId?: string): [string, DocState, DocState][] => {
+  const out: [string, DocState, DocState][] = [];
+  for (const k in S) {
+    const o = S[k];
+    if (draftId ? o.draft === draftId : o.draft || o.saved) {
+      S[k] = { ...o, draft: undefined, draftAt: undefined, saved: false, dirty: true };
+      out.push([k, o, S[k]]);
+    }
+  }
+  emit();
+  return out;
+};
+
+/** Urungkan forgetDraft: kembalikan keadaan yang belum berubah sejak dilepas. */
+export const relinkDraft = (L: [string, DocState, DocState][]) => {
+  for (const [k, before, after] of L) if (S[k] === after) S[k] = before;
   emit();
 };
