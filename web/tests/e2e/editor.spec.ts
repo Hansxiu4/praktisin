@@ -98,6 +98,37 @@ test('Tambah Item memindahkan fokus walau render lain baru saja selesai', async 
   ok();
 });
 
+/* Celah yang sama untuk tombol di ringkasan biaya: kolomnya baru ada setelah render akibat klik itu selesai. */
+for (const [label, target] of [['Diskon', '#f-disc'], ['Pajak', '#f-tax'], ['Biaya Tambahan', '#f-fee']] as const)
+  test(`${label} memindahkan fokus walau render lain baru saja selesai`, async ({ page }) => {
+    const ok = guard(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __late: (() => void)[] };
+      w.__late = [];
+      const st = window.setTimeout;
+      window.setTimeout = ((f: () => void, n?: number, ...a: []) => (n === 600 ? w.__late.push(f) : st(f, n, ...a))) as typeof window.setTimeout;
+    });
+    for (let k = 0; k < 6; k++) {
+      await openEditor(page, 'invoice');
+      await page.locator('#sh-items').click();
+      await expect(page.locator('#sum .chip').filter({ hasText: label })).toBeVisible();
+      await expect(page.locator(target)).toHaveCount(0);
+      const fired = await page.evaluate(async ([k, label]) => {
+        const tick = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+        const L = (window as unknown as { __late: (() => void)[] }).__late;
+        L.forEach((f) => f());
+        for (let i = 0; i < k; i++) await tick();
+        const chip = [...document.querySelectorAll<HTMLElement>('#sum .chip')].find((b) => b.textContent!.trim() === label)!;
+        chip.focus();
+        chip.click();
+        return L.length;
+      }, [k, label] as const);
+      expect(fired, 'timer 600 ms DocumentEditor').toBeGreaterThan(0);
+      await expect(page.locator(target), `celah ${k}`).toBeFocused();
+    }
+    ok();
+  });
+
 test('item dinamis: tambah, hapus dengan Urungkan, urutkan, diskon, pajak, biaya', async ({ page }) => {
   const ok = guard(page);
   await openEditor(page, 'invoice');

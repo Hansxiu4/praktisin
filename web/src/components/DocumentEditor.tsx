@@ -3,7 +3,7 @@
    file cadangan), dan unduh PDF/PNG/JPG atau bagikan. */
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { chooseTemplate, emptyDocument } from '@/lib/actions';
 import { docCrumbs, getDoc } from '@/lib/documents/registry';
@@ -96,7 +96,9 @@ function Editor({ id }: { id: string }) {
   const [tab, setTab] = useState<'isi' | 'lihat'>('isi');
   const [tpop, setTpop] = useState(false);
   const [zoomKey, setZoomKey] = useState(0);
-  const focusAfter = useRef<string | null>(null);
+  /* Tujuan fokus setelah kolom opsional dibuka. Disimpan sebagai state (seperti ItemEditor) agar ikut commit yang sama
+     dengan kolomnya: efek yang tertunda dari render sebelumnya tidak bisa menghabiskannya sebelum elemennya ada. */
+  const [focusTo, setFocusTo] = useState<{ id: string } | null>(null);
 
   const set = useCallback((p: Partial<DocState>, why?: 'paper') => {
     edit(id, p);
@@ -143,12 +145,8 @@ function Editor({ id }: { id: string }) {
   }, [params, D, S, id, router, toast]);
 
   useEffect(() => {
-    if (focusAfter.current) {
-      const el = document.getElementById(focusAfter.current);
-      focusAfter.current = null;
-      el?.focus();
-    }
-  });
+    if (focusTo) document.getElementById(focusTo.id)?.focus();
+  }, [focusTo]);
 
   const curCode = (S.data.cur as string) || 'IDR';
   const tplDef = D.tpls.find((t) => t.id === S.tpl)!;
@@ -175,11 +173,11 @@ function Editor({ id }: { id: string }) {
   const expand = useCallback((k: string) => {
     if (k === 'taxOn') {
       form.setValue('taxOn', true);
-      focusAfter.current = 'f-tax';
+      setFocusTo({ id: 'f-tax' });
       return;
     }
     setExp((s) => new Set(s).add(k));
-    focusAfter.current = k === 'disc' || k === 'fee' ? 'f-' + k : fid(k);
+    setFocusTo({ id: k === 'disc' || k === 'fee' ? 'f-' + k : fid(k) });
   }, [form]);
 
   const ctx: EditorCtx = { id, D, S, form, errs, recheck, setErr, clearErrs, exp, expand, set, curCode, accent };
