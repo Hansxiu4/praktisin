@@ -5,6 +5,7 @@ import { sampleKeys, sampleRows } from '@/lib/documents/sample';
 import { fresh, clone } from '@/lib/documents/state';
 import { getDoc } from '@/lib/documents/registry';
 import type { DocState } from '@/lib/documents/types';
+import { numberKey } from '@/lib/drafts';
 import { getState, peekState, pickEarly, setState } from '@/lib/store';
 
 const CARRY = ['logo', 'biz', 'bizPic', 'bizAddr', 'bizPhone', 'bizEmail', 'cust', 'custCo', 'custAddr', 'custPhone', 'custEmail', 'items', 'cur', 'signer', 'signImg', 'role', 'place', 'name', 'email', 'phone', 'addr', 'edu'];
@@ -16,8 +17,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stri
     - Tujuan belum pernah diisi: mulai dari formulir kosong.
     - Tujuan sudah berisi (draf tersimpan atau perubahan): mulai dari nextDocument tujuan (identitas dan tampilan
       tetap, nomor naik), sehingga pelanggan, item, jumlah, dan keterangan draf lama tidak ikut dan id draf dilepas.
-    Nilai yang masih contoh tidak ikut; baris daftar contoh dibuang. null bila asal tidak punya data asli untuk disalin. */
-export const carryState = (from: string, to: string): DocState | null => {
+    Nilai yang masih contoh tidak ikut; baris daftar contoh dibuang. null bila asal tidak punya data asli untuk disalin.
+    used: nomor draf tujuan yang sudah terpakai (usedNumbers), dilewati oleh nomor otomatis. */
+export const carryState = (from: string, to: string, used?: ReadonlySet<string>): DocState | null => {
   const a = peekState(from);
   const b = getState(to);
   const F = getDoc(from);
@@ -45,7 +47,8 @@ export const carryState = (from: string, to: string): DocState | null => {
     if (payer) put('custCo', payer);
   }
   if (!vals.length) return null;
-  const n = b.touched ? nextDocument(to) : fresh(to, true);
+  const n = b.touched ? nextDocument(to, used) : fresh(to, true);
+  if (n.data.no) n.data.no = freeNumber(String(n.data.no), used);
   for (const [q, v] of vals) n.data[q] = v;
   return { ...n, touched: true, dirty: true };
 };
@@ -75,15 +78,25 @@ export const nextNumber = (no: string): string => {
   return no.slice(0, t.i) + v + no.slice(t.i + t.s.length);
 };
 
+/** Nomor no, dinaikkan sampai tidak ada di used (berisi numberKey, dari usedNumbers). Nomor tanpa angka diberi
+    akhiran -2, -3, dan seterusnya. Paling banyak used.size + 1 percobaan: setiap percobaan menghasilkan nomor lain. */
+export const freeNumber = (no: string, used?: ReadonlySet<string>): string => {
+  let n = no;
+  if (!used || !numberKey(no)) return n;
+  for (let i = 0; i <= used.size && used.has(numberKey(n)); i++) n = /\d/.test(n) ? nextNumber(n) : n.trimEnd() + '-2';
+  return n;
+};
+
 /** Dokumen baru dari dokumen terakhir: identitas asli tetap (diperiksa per kolom), kolom contoh dikosongkan,
-    nomor asli dinaikkan; nomor contoh diganti nomor awal. */
-export const nextDocument = (id: string): DocState => {
+    nomor asli dinaikkan; nomor contoh diganti nomor awal. Nomor di used (draf tersimpan) dilewati. */
+export const nextDocument = (id: string, used?: ReadonlySet<string>): DocState => {
   const o = getState(id);
   const D = getDoc(id);
   const n = fresh(id, true);
   const left = D ? sampleKeys(D, o) : new Set<string>();
   KEEP.forEach((k) => { if (k in n.data && o.data[k] && !left.has(k)) n.data[k] = clone(o.data[k]); });
   if (o.data.no && !left.has('no')) n.data.no = nextNumber(String(o.data.no));
+  if (n.data.no) n.data.no = freeNumber(String(n.data.no), used);
   Object.assign(n, { tpl: o.tpl, accent: o.accent, font: o.font, paper: o.paper, show: o.show, logoSize: o.logoSize });
   return n;
 };

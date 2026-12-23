@@ -171,6 +171,32 @@ export const getDraft = (id: string) => wrap(async () => {
   return r ? info(r) : undefined;
 });
 
+/** Bentuk nomor dokumen untuk dibandingkan: tanpa spasi di tepi, huruf besar-kecil dianggap sama. */
+export const numberKey = (no: unknown): string => (typeof no === 'string' || typeof no === 'number' ? String(no).trim().toLowerCase() : '');
+
+/** Batas menunggu draf dibaca saat mencari nomor yang terpakai. */
+const NUMBERS_MS = 1500;
+
+/** Nomor (numberKey) yang dipakai draf tersimpan berjenis doc, termasuk draf rusak yang nomornya masih terbaca.
+    Bila draf tidak bisa dibaca atau penyimpanan tidak menjawab, hasilnya kosong: pengguna tidak pernah tertahan. */
+export const usedNumbers = async (doc: string): Promise<Set<string>> => {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const read = async () => {
+    await tryMigrate();
+    return (await backend.all())
+      .filter((r) => r.doc === doc)
+      .map((r) => numberKey((r.state as { data?: { no?: unknown } | null } | null)?.data?.no))
+      .filter(Boolean);
+  };
+  try {
+    return new Set(await Promise.race([read(), new Promise<string[]>((ok) => { t = setTimeout(() => ok([]), NUMBERS_MS); })]));
+  } catch {
+    return new Set();
+  } finally {
+    clearTimeout(t);
+  }
+};
+
 /** Id draf yang terakhir dibuka untuk jenis doc (bawaan: hasil migrasi draf lama). */
 export const activeDraft = (doc: string) => lsGet(ACTIVE_PREFIX + doc) || legacyId(doc);
 export const setActiveDraft = (doc: string, id: string) => lsSet(ACTIVE_PREFIX + doc, id);

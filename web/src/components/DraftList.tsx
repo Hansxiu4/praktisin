@@ -3,9 +3,9 @@
    Ekspor, dan Hapus dengan Urungkan. Draf rusak hanya bisa diunduh sebagai data mentah atau dihapus. */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { nextNumber } from '@/lib/actions';
-import { actionMessage, autoName, createDraft, deleteDraft, getDraft, listDrafts, rawText, renameDraft, setActiveDraft, StorageError, undoDelete, type DraftInfo } from '@/lib/drafts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { freeNumber, nextNumber } from '@/lib/actions';
+import { actionMessage, autoName, createDraft, deleteDraft, getDraft, listDrafts, rawText, renameDraft, setActiveDraft, StorageError, undoDelete, usedNumbers, type DraftInfo } from '@/lib/drafts';
 import { docHref, getDoc } from '@/lib/documents/registry';
 import { fileName } from '@/lib/documents/state';
 import { DRAFT_EXT, exportDraft } from '@/lib/export/draft';
@@ -94,15 +94,18 @@ export function DraftList() {
     load();
   };
 
+  /* satu per satu: klik ganda tidak boleh membaca daftar nomor sebelum salinan pertama tersimpan */
+  const copying = useRef(false);
   const duplicate = async (d: DraftInfo) => {
-    if (!d.state) return;
+    if (!d.state || copying.current) return;
+    copying.current = true;
     const data = { ...d.state.data };
-    if (typeof data.no === 'string' && data.no) data.no = nextNumber(data.no);
+    if (typeof data.no === 'string' && data.no) data.no = freeNumber(nextNumber(data.no), await usedNumbers(d.doc));
     const custom = d.name !== autoName(d.doc, d.state.data);
     try {
       const r = await createDraft(d.doc, { ...d.state, data }, custom ? d.name + ' (salinan)' : undefined);
       toast(`Draf digandakan sebagai “${r.name}”.`);
-    } catch (e) { fail(e); }
+    } catch (e) { fail(e); } finally { copying.current = false; }
     load();
   };
 

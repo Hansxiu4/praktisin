@@ -4,6 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { carryState, nextDocument } from '@/lib/actions';
 import { docHref, getDoc } from '@/lib/documents/registry';
+import { usedNumbers } from '@/lib/drafts';
 import type { DocState } from '@/lib/documents/types';
 import { getState, setState, whenReady } from '@/lib/store';
 import { IMAGE, type Fmt } from '@/lib/export/formats';
@@ -75,7 +76,8 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
     const t = getState(to);
     if (!carryState(from, to)) return go(to);
     if (!t.touched) {
-      setState(to, carryState(from, to)!);
+      const n = carryState(from, to, await usedNumbers(to));
+      if (n) setState(to, n);
       setTimeout(() => toast('Data yang cocok sudah disalin dari dokumen sebelumnya.'), 300);
       return go(to);
     }
@@ -87,12 +89,21 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
         if (!(await save(to))) return;
       } else if (r !== 'skip') return;
     }
+    const used = await usedNumbers(to);
     const before = getState(to);
-    const n = carryState(from, to);
+    const n = carryState(from, to, used);
     if (!n) return go(to);
     setState(to, n);
     setTimeout(() => toast('Dokumen baru dibuat dari data sebelumnya. Draf lama tidak berubah.', 'info', ['Urungkan', () => setState(to, before)]), 300);
     go(to);
+  };
+
+  /** Buat Dokumen Baru: nomor berikutnya yang belum dipakai draf tersimpan. */
+  const another = async (id: string) => {
+    close();
+    const used = await usedNumbers(id);
+    onReplace(id, nextDocument(id, used), 'Dokumen baru siap diisi.');
+    go(id);
   };
 
   return (
@@ -117,7 +128,7 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
                   {busy ? <><Icon name="loader-circle" className="spin" /> Menyiapkan…</> : last.share ? <><Icon name="share-2" /> Bagikan Sekarang</> : <><Icon name="download" /> Unduh Ulang</>}
                 </button>
                 <button type="button" className="btn out" onClick={() => { close(); go(last.id); }}>Edit Dokumen</button>
-                <button type="button" className="btn out" onClick={() => { close(); onReplace(last.id, nextDocument(last.id), 'Dokumen baru siap diisi.'); go(last.id); }}>Buat Dokumen Baru</button>
+                <button type="button" className="btn out" onClick={() => void another(last.id)}>Buat Dokumen Baru</button>
               </div>
             </div>
             <div className="rel">
