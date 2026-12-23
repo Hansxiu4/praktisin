@@ -8,6 +8,7 @@ import { nota } from './nota';
 import { penawaran } from './penawaran';
 import { resmi } from './resmi';
 import { sertifikat } from './sertifikat';
+import { CATS } from './shared';
 import { suratjalan } from './surat-jalan';
 import type { DocDef } from './types';
 
@@ -21,6 +22,11 @@ export const getDocBySlug = (slug: string): DocDef | undefined => DOCS.find((d) 
 export const docHref = (idOrDoc: string | DocDef): string => {
   const d = typeof idOrDoc === 'string' ? getDoc(idOrDoc) : idOrDoc;
   return d ? `/buat/${d.slug}/` : '/dokumen/';
+};
+/** Breadcrumb halaman editor: dipakai kerangka, editor, dan data terstruktur BreadcrumbList. */
+export const docCrumbs = (D: DocDef): [string, string?][] => {
+  const [k, name] = CATS.find((c) => c[0] === D.cat[0])!;
+  return [['Beranda', '/'], [name, `/dokumen/${k}/`], [D.short]];
 };
 /** Dokumen bermodel lanskap (pratinjau kartu memakai rasio mendatar). */
 export const isLand = (id: string): boolean => ['kuitansi', 'sertifikat'].includes(id);

@@ -6,9 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { chooseTemplate, emptyDocument } from '@/lib/actions';
-import { getDoc } from '@/lib/documents/registry';
+import { docCrumbs, getDoc } from '@/lib/documents/registry';
 import { sampleFields, type SampleField } from '@/lib/documents/sample';
-import { CATS } from '@/lib/documents/shared';
 import { clone, fresh, layout } from '@/lib/documents/state';
 import type { DocDef, DocState, Section } from '@/lib/documents/types';
 import { errorInFields, validate, type Errors } from '@/lib/documents/validate';
@@ -54,13 +53,30 @@ export function DocumentEditor({ id }: { id: string }) {
   return <Editor key={gen} id={id} />;
 }
 
-/** Kerangka saat render statis dan selama draf terakhir dibaca dari penyimpanan browser. */
-function EditorSkeleton({ id }: { id: string }) {
-  void id;
+/** Breadcrumb, judul, dan kalimat pembuka. Dipakai kerangka dan editor agar isi dan posisinya selalu sama. */
+function EditorIntro({ D }: { D: DocDef }) {
   return (
-    <div id="v-editor" className="ed" data-tab="isi">
+    <>
+      <Crumb items={docCrumbs(D)} />
+      <h1>Buat {D.short}</h1>
+      <p className="sub">{D.lead} Kolom bertanda <span style={{ color: 'var(--err)' }}>*</span> wajib diisi.</p>
+    </>
+  );
+}
+
+/** Kerangka saat render statis dan selama draf terakhir dibaca dari penyimpanan browser. Hanya teks dan ruang kosong,
+    tanpa tombol atau kolom. .mtabs kosong menahan tinggi bilah tab di HP. */
+function EditorSkeleton({ id }: { id: string }) {
+  return (
+    <div id="v-editor" className="ed wait" data-tab="isi">
       <div className="etop" />
-      <div className="split"><div className="left" /><div className="right"><div className="scr"><div className="pgs"><div className="skel" /></div></div></div></div>
+      <div className="mtabs" />
+      <div className="split"><div className="left">
+        <EditorIntro D={getDocOrThrow(id)} />
+        <noscript>
+          <p className="nojs">Editor ini membutuhkan JavaScript. Aktifkan JavaScript di pengaturan browser, lalu muat ulang halaman. Panduan di bawah tetap bisa dibaca.</p>
+        </noscript>
+      </div><div className="right"><div className="scr"><div className="pgs"><div className="skel" /></div></div></div></div>
     </div>
   );
 }
@@ -274,7 +290,6 @@ function Editor({ id }: { id: string }) {
     return () => { document.removeEventListener('click', c); document.removeEventListener('keydown', k); };
   }, [tpop]);
 
-  const cat = CATS.find((c) => c[0] === D.cat[0])!;
   const title = D.file(S.data).trim() || D.short;
   /* banner contoh mengikuti hasil deteksi per kolom, bukan flag sample */
   const left = useMemo(() => sampleFields(D, S).length, [D, S]);
@@ -307,9 +322,7 @@ function Editor({ id }: { id: string }) {
         </div>
         <div className="split">
           <div className="left" id="p-isi" role="tabpanel" aria-labelledby="tab-isi">
-            <Crumb items={[['Beranda', '/'], [cat[1], `/dokumen/${cat[0]}/`], [D.short]]} />
-            <h1>Buat {D.short}</h1>
-            <p className="sub">{D.lead} Kolom bertanda <span style={{ color: 'var(--err)' }}>*</span> wajib diisi.</p>
+            <EditorIntro D={D} />
             <div id="smp">
               {left ? (
                 <div className="sample">

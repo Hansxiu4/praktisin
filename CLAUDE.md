@@ -55,10 +55,19 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
   `.praktisin.json` (validasi Zod, batas 15 MB). `formats.ts`: pilihan format dan format terakhir
   (`praktisin.format.<id>`). Jangan memakai html2canvas atau tangkapan layar DOM.
 - `lib/actions.ts`: salin data ke dokumen terkait (`carryState`, murni), dokumen berikutnya, kosongkan, pilih template.
+  `nextDocument`, `carryState`, dan Gandakan menerima nomor terpakai dari `usedNumbers(doc)` (`lib/drafts`) dan melewatinya
+  dengan `freeNumber`; bila draf tidak terbaca himpunannya kosong. Nomor yang diketik pengguna tidak pernah diubah.
   Dokumen terkait (`SuccessModal.tsx`): tujuan kosong diisi; tujuan yang sudah berisi tidak ditimpa, tetapi diganti
   dokumen BARU dari `nextDocument` tujuan tanpa id draf (Urungkan mengembalikan keadaan dan id draf); tujuan belum
   disimpan ditanya dulu; asal tanpa data asli membuka tujuan apa adanya. Asal tidak pernah diubah.
 - `components/DocumentEditor.tsx`: editor. `editor/*` berisi kolom, angka, item, ringkasan, unggah, kustomisasi.
+  `EditorSkeleton` (HTML statis dan saat menunggu draf) memakai `EditorIntro` yang sama dengan editor: breadcrumb, satu H1, lead.
+  Kerangka tanpa tombol atau kolom, dan tingginya satu layar (`.ed.wait`) agar panduan di bawahnya tidak bergeser.
+  Tujuan fokus di `ItemEditor` disimpan sebagai state, bukan ref, agar ikut commit yang sama dengan barisnya.
+- `lib/documents/guides.ts` (`guideOf`): title, description, dan panduan per dokumen (200 sampai 350 kata, isi berbeda, hanya
+  fitur yang ada, tanpa klaim hukum/pajak/meterai). Dirender `components/DocumentGuide.tsx` (komponen server, di luar
+  Suspense). Jangan mengimpor `guides.ts` dari komponen klien: isinya akan masuk JavaScript. Breadcrumb dan BreadcrumbList
+  berasal dari `docCrumbs` (`registry.ts`).
 - `components/HeroSection.tsx`: mini editor invoice di beranda, memakai keadaan invoice yang sama dengan editor.
 - `components/DownloadProvider.tsx`: validasi lalu buat PDF/PNG/JPG, unduh atau bagikan (`navigator.share`);
   `SuccessModal.tsx`: dialog setelah berkas dibuat (format, ukuran, halaman, Unduh Ulang format yang sama).
@@ -118,7 +127,8 @@ npm start              # sajikan out/ di http://localhost:3000
 2. Susun `layout` hanya dengan API `Doc` dan blok di `kit.ts`; jangan mengubah `lib/engine`.
 3. Daftarkan di `ALL_DOCS` (`registry.ts`). Bila lanskap, tambahkan ke `isLand`. Halaman `/buat/<slug>/`,
    sitemap, direktori, dan galeri terbentuk otomatis.
-4. Uji: tambahkan slug ke `SLUGS` di `web/tests/e2e/helpers.ts` (uji unduh PDF, PNG, dan JPG) dan uji unit tata letaknya.
+4. Tulis panduannya di `GUIDES` (`lib/documents/guides.ts`). Tanpa panduan, `tests/unit/guides.test.ts` dan build gagal.
+5. Uji: tambahkan slug ke `SLUGS` di `web/tests/e2e/helpers.ts` (uji unduh PDF, PNG, dan JPG) dan uji unit tata letaknya.
    `tests/unit/parity.test.ts` membandingkan dengan 9 dokumen prototipe; dokumen baru tidak ada di
    prototipe, jadi batasi perbandingan itu pada dokumen prototipe secara eksplisit, jangan dihapus.
-5. Jalankan lint, typecheck, `npm test`, build, lalu `npm run test:e2e`.
+6. Jalankan lint, typecheck, `npm test`, build, lalu `npm run test:e2e`.
