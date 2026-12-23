@@ -90,7 +90,9 @@ test('PNG 300 dpi: A4 dan struk 80 mm dengan tinggi aktual', async ({ page }) =>
 });
 
 /** Render halaman 1 PDF dengan pdf.js, rasterisasi SVG pratinjau tanpa font tersisip (font cadangan),
-    lalu bandingkan keduanya dengan gambar unduhan. Berjalan di tab terpisah agar tab editor tetap bersih. */
+    lalu bandingkan keduanya dengan gambar unduhan. Berjalan di tab terpisah agar tab editor tetap bersih.
+    disableFontFace: huruf acuan digambar dari garis luarnya di PDF, bukan lewat font sistem, sehingga acuan tidak ikut
+    terkena hinting font di Linux. */
 const compare = async (page: Page, pdf: Buffer, png: Buffer, svg: string) => {
   const p2 = await page.context().newPage();
   await p2.goto(at('/robots.txt'));
@@ -104,7 +106,7 @@ const compare = async (page: Page, pdf: Buffer, png: Buffer, svg: string) => {
     const canvas = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return { c, g }; };
     const gray = (g: CanvasRenderingContext2D) => { const d = g.getImageData(0, 0, w, h).data; const o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) o[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000; return o; };
     const a = canvas(); a.g.drawImage(ours, 0, 0);
-    const doc = await pdfjs.getDocument({ data: bytes(pdf), isEvalSupported: false }).promise;
+    const doc = await pdfjs.getDocument({ data: bytes(pdf), isEvalSupported: false, disableFontFace: true }).promise;
     const pg = await doc.getPage(1);
     const vp0 = pg.getViewport({ scale: 1 });
     const b = canvas();
