@@ -18,11 +18,15 @@ export const fontFaceCss = async (d: Pages, loadFont: FontLoader = browserFontLo
   return rules.join('');
 };
 
-/** SVG mandiri satu halaman: ukuran piksel eksplisit dan font tersisip. */
+/** Sama dengan `.page text` di globals.css; CSS halaman tidak berlaku di dalam gambar. Tanpa geometricPrecision, Chrome
+    di Linux membulatkan jarak huruf ke piksel, sehingga teks gambar bergeser dari PDF. */
+const TEXT_CSS = 'text{font-kerning:none;font-variant-ligatures:none;white-space:pre;text-rendering:geometricPrecision}';
+
+/** SVG mandiri satu halaman: ukuran piksel eksplisit, font tersisip, dan aturan teks pratinjau. */
 export const standaloneSvg = (d: Pages, i: number, w: number, h: number, css: string): string => {
   const svg = renderSvg(d, i);
   const head = svg.indexOf('>') + 1;
-  return svg.slice(0, head).replace('<svg ', `<svg width="${w}" height="${h}" preserveAspectRatio="none" `) + (css ? `<style>${css}</style>` : '') + svg.slice(head);
+  return svg.slice(0, head).replace('<svg ', `<svg width="${w}" height="${h}" preserveAspectRatio="none" `) + `<style>${css}${TEXT_CSS}</style>` + svg.slice(head);
 };
 
 const loadImage = (svg: string): Promise<HTMLImageElement> => new Promise((ok, no) => {

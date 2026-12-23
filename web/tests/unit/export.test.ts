@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { fresh, layout } from '@/lib/documents/state';
@@ -74,6 +75,11 @@ describe('SVG mandiri untuk rasterisasi', () => {
     expect(svg.startsWith('<svg width="1240" height="1754" ')).toBe(true);
     expect(svg).toContain('<style>@font-face');
     expect(svg).toContain('font-family="doc-jakarta"');
+  });
+  it('membawa aturan teks yang sama dengan pratinjau (.page text di globals.css)', () => {
+    const rule = readFileSync('src/app/globals.css', 'utf8').match(/^\.page (text\{[^}]+\})/m)![1];
+    expect(rule).toContain('text-rendering:geometricPrecision');
+    expect(standaloneSvg(layout('invoice', fresh('invoice')), 0, 1240, 1754, '')).toContain(`${rule}</style>`);
   });
 });
 
