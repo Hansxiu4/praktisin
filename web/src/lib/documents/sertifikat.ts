@@ -1,5 +1,5 @@
 import { mix } from '@/lib/engine/color';
-import { placeDate, sign } from './kit';
+import { muat, placeDate, sign, signExtra, zPar } from './kit';
 import { f, ph, tpl } from './shared';
 import type { DocDef } from './types';
 
@@ -50,7 +50,7 @@ export const sertifikat: DocDef = {
       else { d.logo(x.logo, cx, y, lh, { a: 'c' }); y += lh + 4; }
     }
     y += st === 'modern' ? 8 : 16;
-    d.fit(x.biz, cx, y, w, { z: 12, b: 700, a: 'c', c: d.ink });
+    muat(d, x.biz, cx, y, w, { z: 12, b: 700, a: 'c', c: d.ink });
     y += st === 'modern' ? 74 : 54;
     d.fit(st === 'classic' ? (x.title || 'Sertifikat').toUpperCase() : x.title || 'Sertifikat', cx, y, w, { z: 44, b: 700, a: 'c', c: d.at, f: font, ls: st === 'classic' ? 4 : 0 });
     y += 22;
@@ -68,10 +68,17 @@ export const sertifikat: DocDef = {
       d.fit(x.as, cx, y, w, { z: 15, b: 700, a: 'c', c: d.at });
       y += 12;
     }
-    y = d.par(x.desc, cx - Math.min(w, 500) / 2, y, Math.min(w, 500), { z: 11, lh: 17, a: 'c', max: 4 });
-    const sy = Math.max(y + 8, H - 172), two = x.s2, sw = 180;
+    /* keterangan panjang dikecilkan agar tetap di dalam tinggi empat baris, tanpa membuang isi */
+    const dw = Math.min(w, 500), dz = zPar(d, x.desc, dw, 4, { z: 11 }), cukup = d.wrap(x.desc, dw, dz).length <= 6;
+    /* lebih dari batas formulir (300 karakter): empat baris pertama seperti prototipe */
+    y = d.par(x.desc, cx - dw / 2, y, dw, dz === 11 || !cukup ? { z: 11, lh: 17, a: 'c', max: 4 } : { z: dz, lh: Math.min(dz * 1.45, 68 / d.wrap(x.desc, dw, dz).length), a: 'c' });
+    const two = x.s2, sw = 180, ttd = [{ w: sw, name: x.s1, role: x.r1, img: x.signImg }, { w: sw, name: x.s2, role: x.r2, img: x.signImg2 }].slice(0, two ? 2 : 1);
+    const extra = Math.max(...ttd.map((o) => signExtra(d, o).extra));
+    /* nama dan jabatan yang terbungkus menaikkan area tanda tangan selama ada ruang di atasnya */
+    const sy = Math.max(y + 8, H - 172 - extra);
     d.text(placeDate(x), cx, sy + 10, { z: 10, a: 'c' });
-    sign(d, { x: two ? cx - sw - 24 : cx - sw / 2, w: sw, y: sy + 14, gap: 58, name: x.s1, role: x.r1, img: x.signImg });
-    if (two) sign(d, { x: cx + 24, w: sw, y: sy + 14, gap: 58, name: x.s2, role: x.r2, img: x.signImg2 });
+    /* ruang tanda tangan dirapatkan bila baris terakhir akan menyentuh bingkai bawah */
+    const gap = Math.max(40, 58 - Math.max(0, sy + 92 + extra - (H - 40)));
+    ttd.forEach((o, i) => sign(d, { ...o, x: i ? cx + 24 : two ? cx - sw - 24 : cx - sw / 2, y: sy + 14, gap }));
   },
 };

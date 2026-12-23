@@ -1,7 +1,7 @@
 import { calc } from '@/lib/engine/calc';
 import type { Doc, DocData } from '@/lib/engine/doc';
 import { money, qty } from '@/lib/engine/format';
-import { date, head, itemTable, sumRows, totals } from './kit';
+import { date, head, itemTable, muat, pas, sumRows, totals, tulis } from './kit';
 import { f, fBiz, fItems, ph, tpl } from './shared';
 import type { DocDef } from './types';
 
@@ -10,8 +10,21 @@ function struk(d: Doc): void {
   const x = d.data, W = d.W, m = d.m, c = calc(x), K = '#111111', o = { z: 8.2, c: K };
   const dash = () => { d.y += 5; d.ln(m, d.y, W - m, d.y, K, 0.7, '2 2'); d.y += 6; };
   const lr = (l: string, r: string, b?: number, z = 8.2) => {
-    d.text(l, m, d.y + z, { z, c: K, b });
-    d.text(r, W - m, d.y + z, { z, c: K, b, a: 'r' });
+    const iw = W - 2 * m, lw = d.width(d.clean(l), z, b), rw = d.width(d.clean(r), z, b), uang = /^-?Rp/.test(r);
+    if (lw + rw + 6 <= iw) {
+      d.text(l, m, d.y + z, { z, c: K, b });
+      d.text(r, W - m, d.y + z, { z, c: K, b, a: 'r' });
+    } else if (uang && iw - rw - 6 >= 60) {
+      d.text(r, W - m, d.y + z, { z, c: K, b, a: 'r' });
+      d.y += muat(d, l, m, d.y + z, iw - rw - 6, { z, c: K, b, tetap: true });
+    } else if (uang) {
+      /* nominal tidak boleh terbelah: label di atas, nominal di baris berikutnya */
+      d.y += muat(d, l, m, d.y + z, iw, { z, c: K, b, tetap: true }) + z * 1.4;
+      muat(d, r, W - m, d.y + z, iw, { z, c: K, b, a: 'r' });
+    } else {
+      d.text(l, m, d.y + z, { z, c: K, b });
+      d.y += tulis(d, pas(d, r, iw - lw - 6, { z, b, tetap: true }), W - m, d.y + z, { c: K, b, a: 'r' });
+    }
     d.y += z * 1.55;
   };
   d.fixed = true;
@@ -73,7 +86,7 @@ export const nota: DocDef = {
       d.need(40);
       for (const [l, v] of [['Uang diterima', money(paid)], [ok ? 'Kembalian' : 'Kurang bayar', money(Math.abs(paid - c.total))]]) {
         d.text(l, X + p, d.y + 12, { z: 9.3, c: d.mute });
-        d.text(v, X + w - p, d.y + 12, { z: 9.3, b: 700, c: d.ink, a: 'r' });
+        muat(d, v, X + w - p, d.y + 12, w - 2 * p - d.width(l, 9.3) - 6, { z: 9.3, b: 700, c: d.ink, a: 'r' });
         d.y += 17;
       }
     }

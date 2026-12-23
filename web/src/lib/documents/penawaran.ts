@@ -1,15 +1,18 @@
 import { money } from '@/lib/engine/format';
-import { heading, itemTable, kop, kv, paras, placeDate, sign, sumRows, totals } from './kit';
+import { heading, itemTable, kop, kv, paras, sign, signExtra, sumRows, tanggalSurat, totals } from './kit';
 import { BIZ, CUST, ITEMS, PAP, f, fBiz, fItems, ph, tpl, SIGN_HINT } from './shared';
 import type { DocDef } from './types';
 import type { Doc } from '@/lib/engine/doc';
 
-/** Baris Nomor / Lampiran / Perihal pada surat. */
+/** Baris Nomor / Lampiran / Perihal pada surat, dengan tempat-tanggal di kanan baris pertama. */
 export const letterMeta = (d: Doc, rows: [string, string][], inkSubject = true): void => {
-  const w = 66;
+  const w = 66, gaya = (l: string) => (l === 'Perihal' ? 700 : 400), isi = (l: string, v: string, lebar = d.iw * 0.62) => d.wrap(v, lebar - w, 10, gaya(l));
+  const awal = rows.find((r) => r[1]);
+  const turun = tanggalSurat(d, awal ? w + d.width(isi(...awal)[0], 10, gaya(awal[0])) : 0);
   for (const [l, v] of rows) {
     if (!v) continue;
-    const b = l === 'Perihal' ? 700 : 400, L = d.wrap(v, d.iw * 0.62 - w, 10, b);
+    /* nomor surat memakai lebar penuh bila tempat-tanggal sudah punya baris sendiri */
+    const b = gaya(l), L = isi(l, v, turun && l === 'Nomor' ? d.iw : undefined);
     d.text(l, d.m, d.y + 10, { z: 10 });
     d.text(':', d.m + w - 8, d.y + 10, { z: 10 });
     L.forEach((t, i) => d.text(t, d.m + w, d.y + 10 + i * 15, { z: 10, b, c: inkSubject && l === 'Perihal' ? d.ink : d.body }));
@@ -41,8 +44,6 @@ export const penawaran: DocDef = {
     d.mb = 48;
     d.foot = ['Penawaran ' + (x.no || ''), x.biz].filter(Boolean).join('  •  ');
     kop(d, st);
-    const y0 = d.y;
-    d.text(placeDate(x), d.W - d.m, y0 + 10, { z: 10, a: 'r' });
     letterMeta(d, [['Nomor', x.no], ['Lampiran', x.attach], ['Perihal', x.subject]]);
     d.y += 14;
     d.flow('Kepada Yth.', { z: 10, lh: 15 });
@@ -61,7 +62,8 @@ export const penawaran: DocDef = {
       d.y += 10;
     }
     paras(d, x.close);
-    d.need(114);
-    d.y = sign(d, { pre: 'Hormat kami,', pre2: x.biz, name: x.signer, role: x.role, img: x.signImg });
+    const ttd = { pre: 'Hormat kami,', pre2: x.biz, name: x.signer, role: x.role, img: x.signImg };
+    d.need(114 + signExtra(d, ttd).extra);
+    d.y = sign(d, ttd);
   },
 };

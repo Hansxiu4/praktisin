@@ -16,6 +16,12 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
   Keluarannya harus identik dengan prototipe. **Jangan ubah** mesin atau hasil dokumennya.
 - `lib/documents/`: satu file per dokumen (`DocDef`: formulir, data contoh, template, `layout`), `registry.ts`,
   `state.ts` (`fresh`, `layout`, `thumb`), `validate.ts`, `shared.ts`/`kit.ts` (kolom dan blok bersama).
+- Teks panjang: di modul dokumen jangan memakai `d.fit`, `d.text`, atau `par({ max })` untuk isian pengguna yang lebarnya
+  terbatas (mesin tetap menggambar walau tidak muat). Pakai `kit.ts`: `pas`/`tulis`/`muat` (satu baris seperti rancangan, lalu
+  dibungkus, lalu dikecilkan sampai 7,5 pt; tidak pernah memotong), `kolomAngka` (nominal tidak terbelah), `tanggalSurat`
+  (tempat-tanggal pindah baris hanya bila tidak muat), dan `signExtra` (tambahkan ke `d.need` sebelum `sign`). Isian yang
+  sudah muat wajib identik dengan prototipe. `tests/unit/luapan.ts` memeriksa semua dokumen, template, kertas, dan font sampai
+  `max` formulir; pengecualiannya hanya di `KECUALI`, satu per satu dengan alasan.
 - `lib/documents/sample.ts`: deteksi kolom yang masih data contoh per kolom (`sampleFields`, `sampleKeys`,
   `sampleRows`), bukan dari flag `DocState.sample`. Saat `sample` true: kolom tak kosong yang sama dengan `D.sample`,
   kecuali `NETRAL` (cur, discType, disc, taxOn, taxName, tax, fee, feeName, title, method, payNote, notes, terms,

@@ -1,5 +1,5 @@
 import { capFirst, date, money, terbilang } from '@/lib/engine/format';
-import { contact, sign } from './kit';
+import { contact, pas, sign, signExtra, tulis, zPar } from './kit';
 import { BIZ, f, fBiz, ph, tpl, SIGN_HINT } from './shared';
 import type { DocDef } from './types';
 
@@ -21,35 +21,48 @@ export const kuitansi: DocDef = {
   file: (x) => 'Kuitansi ' + (x.no || ''),
   layout: (d, st) => {
     const x = d.data, cur = 'IDR', W = d.W, base = 419.5;
-    let rowsN = 0;
+    let rowsN = 0, naik = 0;
     const copies = d.cfg.paper === 'A4';
-    const one = (k: number, label: string, gap = 0): number => {
-      const m = st === 'classic' ? 40 : st === 'modern' ? 56 : 44, iw = W - 2 * m, z = (n: number) => n * k;
-      let y = m - 4;
+    const ttd = { w: 190, gap: 58, pre: [x.place, date(x.date)].filter(Boolean).join(', '), name: x.receiver, role: 'Penerima', img: x.signImg };
+    /* rapat: jarak dan huruf minimum untuk isian yang tidak muat di skala terkecil */
+    const one = (k: number, label: string, gap = 0, rapat = false): number => {
+      const m = st === 'classic' ? 40 : st === 'modern' ? 56 : 44, iw = W - 2 * m, tt = rapat ? { ...ttd, w: iw - 222, gap: 45, max: 2 } : ttd;
+      /* teks tanda tangan yang terbungkus menaikkan area tanda tangan; tepi bawahnya tetap */
+      const { atas, extra } = signExtra(d, tt);
+      const z = (n: number) => n * k, zl = Math.max(z(9.5), rapat ? 7.5 : 0), zv = Math.max(z(10.5), rapat ? 7.5 : 0);
+      let y = rapat ? 30 : m - 4;
       rowsN = 0;
       if (st === 'classic') { d.rect(18, 18, W - 36, base - 36, { st: d.at, sw: 1.6 }); d.rect(22.5, 22.5, W - 45, base - 45, { st: d.at, sw: 0.5 }); }
       if (st === 'modern') d.rect(0, 0, 22, base, { fill: d.accent });
-      const lh = Math.min(d.cfg.logoSize || 40, 48);
+      const lh = Math.min(d.cfg.logoSize || 40, rapat ? 28 : 48);
       let lw = 0;
       if (x.logo) lw = d.logo(x.logo, m, y, lh, { mw: 110 }) + 12;
-      let a = d.par(x.biz, m + lw, y, iw * 0.6 - lw, { z: 13, b: 700, c: d.ink, lh: 17, max: 2, f: d.hf || d.font });
-      for (const s of contact(x)) a = d.par(s, m + lw, a, iw * 0.6 - lw, { z: 8.3, lh: 11.8, c: d.mute, max: 2 });
+      const kw = iw * 0.6 - lw, hf = d.hf || d.font, zb = zPar(d, x.biz, kw, 2, { z: rapat ? 10 : 13, b: 700, f: hf });
+      let a = d.par(x.biz, m + lw, y, kw, { z: zb, b: 700, c: d.ink, lh: zb === 13 ? 17 : zb * 1.3, f: hf });
+      for (const s of rapat ? [] : contact(x)) {
+        const zc = zPar(d, s, kw, 2, { z: 8.3 });
+        a = d.par(s, m + lw, a, kw, { z: zc, lh: zc === 8.3 ? 11.8 : zc * 1.3, c: d.mute });
+      }
       d.text('Kuitansi', W - m, y + 21, { z: 25, b: 700, c: d.at, a: 'r', f: d.hf || d.font });
-      if (x.no) d.fit('No. ' + x.no, W - m, y + 37, iw * 0.36, { z: 9.5, a: 'r', b: 700, c: d.ink });
-      y = Math.max(a, y + (x.logo ? lh : 40)) + 9;
+      const no = pas(d, x.no ? 'No. ' + x.no : '', iw * 0.36, { z: 9.5, b: 700 });
+      tulis(d, no, W - m, y + 37, { a: 'r', b: 700, c: d.ink });
+      y = Math.max(a, y + (x.logo ? lh : 40), no.extra || rapat ? y + 40 + no.extra : 0);
+      /* rapat: alamat dan kontak selebar kertas di bawah nama, bukan di kolom sempit samping logo */
+      if (rapat) for (const s of contact(x)) y = d.par(s, m, y + 1, iw, { z: 7.5, lh: 9.6, c: d.mute });
+      y += rapat ? 5 : 9;
       d.ln(m, y, W - m, y, st === 'minimal' ? d.line : d.at, 1);
-      y += z(14);
-      const lab = 124;
+      y += rapat ? 5 : z(14);
+      const lab = rapat ? 100 : 124, lr = rapat ? 9.6 : z(15);
       const row = (l: string, v: string, o: { box?: number; b?: number } = {}) => {
-        const L = d.wrap(v || '', iw - lab - 12 - (o.box ? 20 : 0), z(10.5), o.b || 700), h = Math.max(1, L.length) * z(15);
+        const L = d.wrap(v || '', iw - lab - 12 - (o.box ? 20 : 0), zv, o.b || 700), h = Math.max(1, L.length) * lr;
         if (o.box) d.rect(m + lab + 8, y - 3, iw - lab - 8, h + 8, { fill: d.tint, r: st === 'classic' ? 0 : 6 });
-        d.text(l, m, y + z(11), { z: z(9.5), c: d.mute });
-        d.text(':', m + lab - 4, y + z(11), { z: z(9.5), c: d.mute });
+        d.text(l, m, y + z(11), { z: zl, c: d.mute });
+        d.text(':', m + lab - 4, y + z(11), { z: zl, c: d.mute });
         L.forEach((s, i) => {
-          d.text(s, m + lab + 8 + (o.box ? 10 : 0), y + z(11) + i * z(15), { z: z(10.5), b: o.b || 700, c: d.ink });
-          if (!o.box) d.ln(m + lab + 8, y + z(15.5) + i * z(15), W - m, y + z(15.5) + i * z(15), '#CBD5E1', 0.6, '1.5 2');
+          d.text(s, m + lab + 8 + (o.box ? 10 : 0), y + z(11) + i * lr, { z: zv, b: o.b || 700, c: d.ink });
+          if (!o.box) d.ln(m + lab + 8, y + z(15.5) + i * lr, W - m, y + z(15.5) + i * lr, '#CBD5E1', 0.6, '1.5 2');
         });
-        y += h + z(o.box ? 14 : 10) + gap;
+        y += h + (rapat ? (o.box ? 7 : 5) : z(o.box ? 14 : 10)) + gap;
         rowsN++;
       };
       row('Telah diterima dari', x.custCo);
@@ -57,29 +70,33 @@ export const kuitansi: DocDef = {
       row('Uang sejumlah', n ? capFirst(terbilang(n)) + ' rupiah' : '', { box: 1 });
       row('Untuk pembayaran', x.for, { b: 400 });
       if (x.method) row('Metode pembayaran', x.method, { b: 400 });
-      const by = Math.max(y + 4, base - 126);
+      const by = Math.max(y + 4 + extra, base - 126);
       d.rect(m, by + 46, 206, 42, { fill: st === 'minimal' ? null : d.accent, st: st === 'minimal' ? d.at : null, sw: 1.4, r: st === 'classic' ? 0 : 8 });
       d.fit(money(n, cur), m + 103, by + 73, 186, { z: 18, b: 700, a: 'c', c: st === 'minimal' ? d.at : d.on });
       if (label) d.text(label, m, by + 34, { z: 8.5, c: d.mute });
-      sign(d, { x: W - m - 190, y: by - 4, w: 190, gap: 58, pre: [x.place, date(x.date)].filter(Boolean).join(', '), name: x.receiver, role: 'Penerima', img: x.signImg });
+      sign(d, { ...tt, x: W - m - tt.w, y: by - 4 - extra + 58 - tt.gap });
       if (d.cfg.show.meterai) {
-        d.rect(W - m - 186, by + 16, 52, 36, { st: '#94A3B8', sw: 0.8 });
-        d.text('Meterai', W - m - 160, by + 37, { z: 8, c: d.mute, a: 'c' });
+        const ym = by - extra + atas + 58 - tt.gap - (rapat ? 6 : 0);
+        d.rect(W - m - tt.w + 4, ym + 16, 52, 36, { st: '#94A3B8', sw: 0.8 });
+        d.text('Meterai', W - m - tt.w + 30, ym + 37, { z: 8, c: d.mute, a: 'c' });
       }
+      naik = extra;
       return y + 4;
     };
     const L = d.pages[0];
     const run = (l: string) => {
       for (const k of [1, 0.92, 0.84, 0.76]) {
         const n = L.length, e = one(k, l);
-        if (e <= base - 122) {
-          const g = Math.min(13, (base - 128 - e) / rowsN);
+        if (e <= base - 122 - naik) {
+          const g = Math.min(13, (base - 128 - naik - e) / rowsN);
           if (g > 2) { L.length = n; one(k, l, g); }
           return;
         }
-        if (k === 0.76) return;
+        /* sedikit lewat masih muat selama kotak nominal dan tanda tangan di dalam bingkai */
+        if (k === 0.76 && e + naik + 88 <= base - (st === 'classic' ? 24 : 9)) return;
         L.length = n;
       }
+      one(0.72, l, 0, true);
     };
     run(copies ? 'Lembar 1: untuk pembayar' : '');
     if (copies) {

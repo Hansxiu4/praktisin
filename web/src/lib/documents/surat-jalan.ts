@@ -1,6 +1,6 @@
 import { qty } from '@/lib/engine/format';
 import type { DocData } from '@/lib/engine/doc';
-import { date, head, heading, kindOf, sign } from './kit';
+import { date, head, heading, kindOf, kolomAngka, sign, signExtra } from './kit';
 import { BIZ, CUST, PAP, f, fBiz, fItems, lines, ph, tpl } from './shared';
 import type { DocDef } from './types';
 
@@ -33,8 +33,7 @@ export const suratjalan: DocDef = {
     const it = ((x.items || []) as DocData[]).filter((i) => i.name), q = it.reduce((a, i) => a + (+i.qty || 0), 0), same = new Set(it.map((i) => i.unit)).size === 1;
     d.table({
       kind: kindOf(st),
-      cols: [{ l: 'No.', w: 8 }, { l: 'Nama barang', w: 44 }, { l: 'Jumlah', w: 12, a: 'r' }, { l: 'Satuan', w: 13 }, { l: 'Keterangan', w: 25 }],
-      rows: it.length ? it.map((i, n) => [String(n + 1), { s: i.name, b: 700, c: d.ink }, qty(i.qty), i.unit || '', i.desc || '']) : [['', 'Belum ada barang', '', '', '']],
+      ...kolomAngka(d, [{ l: 'No.', w: 8 }, { l: 'Nama barang', w: 44 }, { l: 'Jumlah', w: 12, a: 'r' }, { l: 'Satuan', w: 13 }, { l: 'Keterangan', w: 25 }], it.length ? it.map((i, n) => [String(n + 1), { s: i.name, b: 700, c: d.ink }, qty(i.qty), i.unit || '', i.desc || '']) : [['', 'Belum ada barang', '', '', '']], [2], 1, kindOf(st), 9.5),
     });
     d.y += 8;
     d.need(20);
@@ -45,12 +44,13 @@ export const suratjalan: DocDef = {
       d.flow(x.notes, { z: 9, lh: 13.8 });
       d.y += 12;
     }
-    d.need(126);
+    const w = d.iw / 3;
+    const ttd = ['Pengirim', 'Pengemudi', 'Penerima'].map((l, i) => ({ x: d.m + i * w + 6, w: w - 12, pre: l, name: [x.sender, x.driver, ''][i], role: ['', '', 'Nama, tanda tangan, dan stempel'][i], gap: 62 }));
+    const extra = Math.max(...ttd.map((o) => signExtra(d, o).extra));
+    d.need(126 + extra);
     d.y += 6;
-    const w = d.iw / 3, y = d.y;
-    ['Pengirim', 'Pengemudi', 'Penerima'].forEach((l, i) =>
-      sign(d, { x: d.m + i * w + 6, w: w - 12, y, pre: l, name: [x.sender, x.driver, ''][i], role: ['', '', 'Nama, tanda tangan, dan stempel'][i], gap: 62 }),
-    );
-    d.y = y + 100;
+    const y = d.y;
+    ttd.forEach((o) => sign(d, { ...o, y }));
+    d.y = y + 100 + extra;
   },
 };

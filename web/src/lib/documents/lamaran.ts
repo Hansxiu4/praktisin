@@ -1,4 +1,4 @@
-import { kv, lines, paras, placeDate, sign } from './kit';
+import { kv, lines, muat, paras, placeDate, sign, signExtra, tanggalSurat } from './kit';
 import { PAP, f, tpl, SIGN_HINT } from './shared';
 import type { DocDef } from './types';
 
@@ -19,16 +19,16 @@ export const lamaran: DocDef = {
   layout: (d, st) => {
     const x = d.data;
     if (st === 'minimal') {
-      d.fit(x.name, d.m, d.m + 18, d.iw, { z: 23, b: 700, c: d.ink, f: d.hf || d.font });
-      d.fit(lines(x.addr, x.phone, x.email).join('  •  '), d.m, d.m + 37, d.iw, { z: 9.2, c: d.mute });
-      d.rect(d.m, d.m + 50, 46, 3.2, { fill: d.accent });
-      d.y = d.m + 78;
-      d.text(placeDate(x), d.m, d.y + 10, { z: 10 });
-      d.y += 26;
+      d.y = d.m + muat(d, x.name, d.m, d.m + 18, d.iw, { z: 23, b: 700, c: d.ink, f: d.hf || d.font });
+      d.y += muat(d, lines(x.addr, x.phone, x.email).join('  •  '), d.m, d.y + 37, d.iw, { z: 9.2, c: d.mute });
+      d.rect(d.m, d.y + 50, 46, 3.2, { fill: d.accent });
+      d.y += 78;
+      d.y += 26 + muat(d, placeDate(x), d.m, d.y + 10, d.iw, { z: 10, tetap: true });
     } else {
       d.y = d.m + 6;
-      d.text(placeDate(x), d.W - d.m, d.y + 10, { z: 10, a: 'r' });
-      kv(d, [['Perihal', 'Lamaran pekerjaan sebagai ' + (x.pos || '…')], ['Lampiran', x.attach ? String(x.attach).split('\n').filter(Boolean).length + ' berkas' : '']], 56);
+      const perihal = 'Lamaran pekerjaan sebagai ' + (x.pos || '…');
+      tanggalSurat(d, 66 + d.width(d.wrap(perihal, d.iw - 68, 10)[0], 10));
+      kv(d, [['Perihal', perihal], ['Lampiran', x.attach ? String(x.attach).split('\n').filter(Boolean).length + ' berkas' : '']], 56);
       d.y += 14;
     }
     d.flow('Yth. ' + (x.hr || 'Bagian Personalia'), { z: 10, lh: 15.5 });
@@ -55,7 +55,8 @@ export const lamaran: DocDef = {
       d.y += 9;
     }
     paras(d, x.close);
-    d.need(104);
-    d.y = sign(d, { left: st === 'minimal', pre: 'Hormat saya,', name: x.name, img: x.signImg });
+    const ttd = { left: st === 'minimal', pre: 'Hormat saya,', name: x.name, img: x.signImg };
+    d.need(104 + signExtra(d, ttd).extra);
+    d.y = sign(d, ttd);
   },
 };

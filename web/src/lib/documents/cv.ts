@@ -1,5 +1,5 @@
 import { mix } from '@/lib/engine/color';
-import type { DocData } from '@/lib/engine/doc';
+import type { DocData, Op } from '@/lib/engine/doc';
 import { PAP, f, lines, ph, tpl } from './shared';
 import type { DocDef } from './types';
 
@@ -25,6 +25,8 @@ export const cv: DocDef = {
   layout: (d, st) => {
     const x = d.data, s = d.cfg.show, side = st === 'modern', W = d.W, hf = d.hf || d.font, skills = splitList(x.skills), langs = splitList(x.langs);
     let X = d.m, w = d.iw;
+    /* kolom samping yang tidak muat berlanjut di kolom samping halaman berikutnya */
+    const samping: Op[][] = [];
     const cts = lines(x.phone, x.email, x.addr, x.link);
     if (side) {
       const sw = 188, bg = mix(d.accent, '#0F172A', 0.45), bar = () => d.rect(0, 0, sw, d.H, { fill: bg });
@@ -36,21 +38,32 @@ export const cv: DocDef = {
       let y = 44;
       const sx = 26, siw = sw - 52, wh = '#FFFFFF', so = mix('#FFFFFF', bg, 0.2);
       if (x.photo) { d.rect(sx - 3, y - 3, 96 + 6, 128 + 6, { fill: wh, r: 4 }); d.img(x.photo, sx, y, 96, 128); y += 152; }
+      const utama = d.pages, tinggi = (n: number) => 10.6 + (n - 1) * 13.4, penuh = (n: number, dari = y) => dari > d.H - 40 || dari + tinggi(n) > d.H - 8;
+      const lanjut = () => { samping.push([]); d.pages = [samping[samping.length - 1]]; y = 44; };
       const sec = (t: string, L: string[], dot?: number) => {
         if (!L.length) return;
+        const sw = siw - (dot ? 11 : 0);
+        /* judul bagian tidak ditinggal sendirian di dasar kolom */
+        if (penuh(Math.min(3, d.wrap(L[0], sw, 9.2).length), y + 26)) lanjut();
         d.text(t, sx, y + 10, { z: 11, b: 700, c: wh });
         d.ln(sx, y + 17, sx + siw, y + 17, mix(bg, '#FFFFFF', 0.35), 0.8);
         y += 26;
         for (const l of L) {
-          if (y > d.H - 40) break;
+          const B = d.wrap(l, sw, 9.2);
+          if (penuh(Math.min(B.length, 40))) lanjut();
           if (dot) d.circ(sx + 2.5, y + 6.5, 2, so);
-          y = d.par(l, sx + (dot ? 11 : 0), y, siw - (dot ? 11 : 0), { z: 9.2, lh: 13.4, c: wh }) + 4;
+          for (const s of B) {
+            if (penuh(1)) lanjut();
+            y = d.par(s, sx + (dot ? 11 : 0), y, sw, { z: 9.2, lh: 13.4, c: wh });
+          }
+          y += 4;
         }
         y += 15;
       };
       sec('Kontak', cts);
       sec('Keahlian', skills, 1);
       if (s.langs) sec('Bahasa', langs, 1);
+      d.pages = utama;
       d.y = 46;
       d.par(x.name, X, d.y, w, { z: 26, b: 700, c: d.ink, lh: 31, f: hf });
       d.y += d.wrap(x.name, w, 26, 700, hf).length * 31;
@@ -84,11 +97,15 @@ export const cv: DocDef = {
       if (!L.length) return;
       sec(t);
       for (const i of L) {
-        d.need(46);
         const pw = d.width(d.clean(i.per || ''), 8.8) + 8;
+        /* periode yang terlalu panjang untuk berdampingan dengan judul memakai barisnya sendiri di bawah judul */
+        const bawah = w - pw < 90, aw = bawah ? w : w - pw;
+        const per = bawah ? d.wrap(i.per, w, 8.8).length * 13 : 0;
+        d.need(Math.max(46, d.wrap(i.a, aw, 10.4, 700).length * 14.5 + per + d.wrap(i.b, w, 9.6).length * 14 - 25));
         const y0 = d.y;
-        d.y = d.par(i.a, X, y0, w - pw, { z: 10.4, b: 700, c: d.ink, lh: 14.5 });
-        d.text(i.per, X + w, y0 + 10, { z: 8.8, a: 'r', c: d.mute });
+        d.y = d.par(i.a, X, y0, aw, { z: 10.4, b: 700, c: d.ink, lh: 14.5 });
+        if (bawah) d.y = d.par(i.per, X, d.y, w, { z: 8.8, lh: 13, c: d.mute });
+        else d.text(i.per, X + w, y0 + 10, { z: 8.8, a: 'r', c: d.mute });
         d.y = d.par(i.b, X, d.y, w, { z: 9.6, c: d.at, lh: 14 }) + 2;
         for (const l of String(i.desc || '').split('\n').filter((l) => l.trim())) {
           d.need(15);
@@ -106,5 +123,9 @@ export const cv: DocDef = {
       if (s.langs && langs.length) { sec('Bahasa'); d.flow(langs.join('  •  '), { x: X, w, z: 9.6, lh: 15.5 }); d.y += 14; }
     }
     if (s.certs) list('Sertifikasi dan pelatihan', x.certs, 0);
+    samping.forEach((p, i) => {
+      while (d.pages.length < i + 2) d.page();
+      d.pages[i + 1].push(...p);
+    });
   },
 };

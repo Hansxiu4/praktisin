@@ -1,4 +1,4 @@
-import { heading, kop, kv, paras, placeDate, sign } from './kit';
+import { heading, kop, kv, paras, sign, signExtra } from './kit';
 import { letterMeta } from './penawaran';
 import { PAP, f, fBiz, ph, tpl } from './shared';
 import type { DocDef } from './types';
@@ -23,7 +23,6 @@ export const resmi: DocDef = {
   layout: (d, st) => {
     const x = d.data;
     kop(d, st);
-    d.text(placeDate(x), d.W - d.m, d.y + 10, { z: 10, a: 'r' });
     letterMeta(d, [['Nomor', x.no], ['Lampiran', x.attach], ['Perihal', x.subject]], false);
     d.y += 14;
     d.flow('Yth. ' + (x.to || ''), { z: 10, lh: 15.5, b: 700, c: d.ink, w: d.iw * 0.7 });
@@ -34,8 +33,9 @@ export const resmi: DocDef = {
     if (ev.some((e) => e[1])) { kv(d, ev, 84); d.y += 9; }
     paras(d, x.bodyText);
     paras(d, x.close);
-    d.need(118);
-    d.y = sign(d, { pre: 'Hormat kami,', pre2: x.biz, name: x.signer, role: x.role, img: x.signImg });
+    const ttd = { pre: 'Hormat kami,', pre2: x.biz, name: x.signer, role: x.role, img: x.signImg };
+    d.need(118 + signExtra(d, ttd).extra);
+    d.y = sign(d, ttd);
     if (x.cc) {
       d.y += 16;
       heading(d, 'Tembusan:', 40);
