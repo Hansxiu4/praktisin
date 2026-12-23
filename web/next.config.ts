@@ -1,9 +1,25 @@
 import type { NextConfig } from 'next';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 /* Situs statis: semua halaman diekspor ke folder out/ dan bisa dilayani server statis mana pun.
    NEXT_PUBLIC_BASE_PATH (mis. /praktisin untuk GitHub Pages proyek) memindahkan situs ke subpath;
    kosongkan untuk berjalan di root domain (npm start lokal, domain sendiri). */
 const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+
+/** Alamat situs tertanam di canonical, Open Graph, sitemap, dan robots. Tanpa pemeriksaan ini, build CI yang lupa
+    mengisinya tetap berhasil dan menerbitkan situs beralamat localhost. */
+const checkSiteUrl = () => {
+  const v = (process.env.NEXT_PUBLIC_SITE_URL || '').trim();
+  const fail = (m: string) => {
+    throw new Error(`NEXT_PUBLIC_SITE_URL ${m} Isi dengan alamat lengkap situs, mis. https://hansxiu4.github.io/praktisin`);
+  };
+  if (!v) fail('wajib diisi saat build di CI.');
+  if (/localhost/i.test(v)) fail(`tidak boleh memuat localhost saat build di CI (sekarang "${v}").`);
+  if (!URL.canParse(v)) fail(`bukan alamat yang sah (sekarang "${v}").`);
+  if (new URL(v).protocol !== 'https:') fail(`harus memakai https saat build di CI (sekarang "${v}").`);
+};
+/** GitHub Actions dan layanan CI lain mengisi CI=true. */
+const isCI = () => !!process.env.CI && !/^(false|0)$/i.test(process.env.CI);
 
 const nextConfig: NextConfig = {
   output: 'export',
@@ -22,4 +38,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const config = (phase: string): NextConfig => {
+  if (phase === PHASE_PRODUCTION_BUILD && isCI()) checkSiteUrl();
+  return nextConfig;
+};
+
+export default config;

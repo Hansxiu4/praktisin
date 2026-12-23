@@ -5,6 +5,8 @@ import { expect, type Page } from '@playwright/test';
 export const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
 /** Jalur situs (diawali /) menjadi URL di bawah subpath. */
 export const at = (p: string) => BASE + p;
+/** Alamat situs yang tertanam saat build (NEXT_PUBLIC_SITE_URL, atau bawaan lib/site.ts). */
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.E2E_URL ? process.env.E2E_URL.replace(/\/+$/, '') + BASE : 'http://localhost:3000')).replace(/\/+$/, '');
 
 export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/', '/draf/'];
 export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];

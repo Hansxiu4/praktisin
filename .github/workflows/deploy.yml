@@ -1,30 +1,33 @@
-# Uji lalu terbitkan aplikasi web/ ke GitHub Pages setiap push ke main.
-name: Deploy ke GitHub Pages
+# Uji aplikasi web/ pada setiap push. Hanya push ke main yang diterbitkan ke GitHub Pages, dan hanya bila semua uji lolos.
+name: Uji dan deploy
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Tanpa izin bawaan; setiap job meminta yang dibutuhkannya saja.
+permissions: {}
 
-# Satu deploy berjalan pada satu waktu; deploy yang sedang berjalan tidak dibatalkan.
+# main: satu deploy pada satu waktu dan tidak dibatalkan. Branch lain: push baru membatalkan uji commit sebelumnya.
 concurrency:
-  group: pages
-  cancel-in-progress: false
-
-defaults:
-  run:
-    working-directory: web
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  build:
+  uji:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read # configure-pages membaca alamat situs
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -41,18 +44,52 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
 
-      - run: npm run build
+      # Nilai yang sama dipakai build dan E2E.
+      - name: Tetapkan alamat situs
+        run: |
+          echo "NEXT_PUBLIC_BASE_PATH=$BASE_PATH" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SITE_URL=$BASE_URL" >> "$GITHUB_ENV"
         env:
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
 
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm run build
+
+      # Cache dari branch lain tidak terbaca oleh main, dan kuncinya memuat versi Playwright yang tepat.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      # Browser hanya diunduh bila belum ada di cache; pustaka sistem selalu dipasang.
+      - run: npx playwright install --with-deps chromium
+
+      - id: e2e
+        run: npm run test:e2e
+
+      - name: Simpan laporan Playwright
+        if: ${{ failure() && steps.e2e.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: laporan-playwright
+          path: web/playwright-report
+          retention-days: 14
+
+      # Folder yang baru saja lolos E2E, tanpa build ulang.
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: web/out
 
   deploy:
-    needs: build
+    needs: uji
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

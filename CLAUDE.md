@@ -63,7 +63,7 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
 - `components/DocumentEditor.tsx`: editor. `editor/*` berisi kolom, angka, item, ringkasan, unggah, kustomisasi.
   `EditorSkeleton` (HTML statis dan saat menunggu draf) memakai `EditorIntro` yang sama dengan editor: breadcrumb, satu H1, lead.
   Kerangka tanpa tombol atau kolom, dan tingginya satu layar (`.ed.wait`) agar panduan di bawahnya tidak bergeser.
-  Tujuan fokus di `ItemEditor` disimpan sebagai state, bukan ref, agar ikut commit yang sama dengan barisnya.
+  Tujuan fokus di `ItemEditor` dan `DocumentEditor` (`focusTo`) disimpan sebagai state, bukan ref, agar ikut commit yang sama dengan barisnya.
 - `lib/documents/guides.ts` (`guideOf`): title, description, dan panduan per dokumen (200 sampai 350 kata, isi berbeda, hanya
   fitur yang ada, tanpa klaim hukum/pajak/meterai). Dirender `components/DocumentGuide.tsx` (komponen server, di luar
   Suspense). Jangan mengimpor `guides.ts` dari komponen klien: isinya akan masuk JavaScript. Breadcrumb dan BreadcrumbList
@@ -110,14 +110,19 @@ npm start              # sajikan out/ di http://localhost:3000
   `router.push` menambahkan basePath sendiri; jalur lain (`history.*`, `fetch`, `@font-face`, manifest) memakai
   `BASE_PATH` dari `lib/site.ts`, font dokumen lewat `fontUrl`. Di uji E2E, buka halaman dengan `at('/jalur/')`
   dari `helpers.ts`, lalu uji juga build subpath: `NEXT_PUBLIC_BASE_PATH=/praktisin npm run build` dan
-  `NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e`.
+  `NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e` (`NEXT_PUBLIC_SITE_URL` harus sama di keduanya).
 - Font `lora` dan `playfair` adalah subset turunan bernama **Praktisin Serif** dan **Praktisin Display** (Reserved
   Font Name OFL). Kuncinya tetap ID data (draf lama); nama asli tidak boleh muncul di tabel `name` (selain hak cipta),
   di PDF (`pdfFontName`), atau di label. Lihat `THIRD_PARTY_NOTICES.md` dan `tests/unit/fonts.test.ts`.
 - Gambar pratinjau tautan: `app/og.png/route.tsx` (berkas `/og.png`); metadata halaman memakai `og()` dari `lib/site.ts`
   agar gambar tetap ada saat halaman mengganti `openGraph`.
-- Deploy: `.github/workflows/deploy.yml` (lint, typecheck, Vitest, build, GitHub Pages) setiap push ke `main`.
-  Setelah mengubah dependensi, perbarui `web/public/licenses/THIRD_PARTY_LICENSES.txt` dengan `node scripts/licenses.mjs`.
+- CI: `.github/workflows/deploy.yml` berjalan pada push ke branch mana pun: lint, typecheck, Vitest, build, lalu E2E
+  Chromium pada `out/` yang sama dengan yang diterbitkan (subpath dan `NEXT_PUBLIC_SITE_URL` asli). Job deploy hanya di
+  `main` dan hanya bila semuanya lolos. Tanpa `retries`: uji yang tidak stabil diperbaiki akarnya. Laporan Playwright
+  tersimpan sebagai artifact bila E2E gagal.
+- Saat `CI` diisi, `next.config.ts` menggagalkan build bila `NEXT_PUBLIC_SITE_URL` kosong, bukan https, atau memuat
+  localhost (`tests/unit/alamat.test.ts`). Build lokal tidak diperiksa.
+- Setelah mengubah dependensi, perbarui `web/public/licenses/THIRD_PARTY_LICENSES.txt` dengan `node scripts/licenses.mjs`.
 
 ## Menambah dokumen baru
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { at, BASE, guard, PAGES, SLUGS } from './helpers';
+import { at, BASE, guard, PAGES, SITE, SLUGS } from './helpers';
 
 test('semua tautan internal bisa dibuka', async ({ page, request }) => {
   const ok = guard(page);
@@ -18,6 +18,16 @@ test('semua tautan internal bisa dibuka', async ({ page, request }) => {
   for (const f of ['/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/og.png']) expect((await request.get(at(f))).status(), f).toBe(200);
   expect(seen.size).toBeGreaterThan(15);
   ok();
+});
+
+test('alamat situs di sitemap, robots, dan canonical sesuai NEXT_PUBLIC_SITE_URL', async ({ page, request }) => {
+  const map = await (await request.get(at('/sitemap.xml'))).text();
+  const locs = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(locs.length).toBeGreaterThan(SLUGS.length);
+  for (const l of locs) expect(l.startsWith(SITE + '/'), l).toBe(true);
+  expect(await (await request.get(at('/robots.txt'))).text()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  await page.goto(at('/buat/invoice/'));
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `${SITE}/buat/invoice/`);
 });
 
 test('halaman 404 dan metadata unik per halaman', async ({ page, request }) => {

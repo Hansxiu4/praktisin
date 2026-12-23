@@ -48,13 +48,17 @@ npm run serve -- 8080  # sajikan out/ di port lain
 
 Lihat `.env.example`. Di GitHub Pages, workflow `.github/workflows/deploy.yml` mengisi dua variabel pertama dari
 `actions/configure-pages`, sehingga bila nanti memakai domain sendiri, situs otomatis kembali ke root.
+Bila `CI` diisi (otomatis di GitHub Actions), `npm run build` gagal jika `NEXT_PUBLIC_SITE_URL` kosong, bukan https,
+atau memuat localhost.
 
 Mencoba build subpath secara lokal:
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/praktisin npm run build
-npm run serve -- 8080 /praktisin             # http://localhost:8080/praktisin/
-NEXT_PUBLIC_BASE_PATH=/praktisin npm run test:e2e   # E2E di bawah subpath (port 4174)
+# nilai yang sama dipakai build dan E2E
+export NEXT_PUBLIC_BASE_PATH=/praktisin NEXT_PUBLIC_SITE_URL=https://hansxiu4.github.io/praktisin
+npm run build
+npm run serve -- 8080 /praktisin   # http://localhost:8080/praktisin/
+npm run test:e2e                   # E2E di bawah subpath (port 4174)
 # Suite yang sama terhadap situs yang sudah terbit:
 E2E_URL=https://hansxiu4.github.io NEXT_PUBLIC_BASE_PATH=/praktisin npx playwright test -c playwright.live.config.ts
 ```
