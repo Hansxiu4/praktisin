@@ -1,6 +1,6 @@
 'use client';
 /* Daftar dinamis (item, pengalaman, pendidikan, ...): tambah, hapus dengan Urungkan, dan pindah ke atas. */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { calc } from '@/lib/engine/calc';
 import { money } from '@/lib/engine/format';
@@ -20,17 +20,16 @@ export function ItemEditor({ f }: { f: Field }) {
   const toast = useToast();
   const { fields, append, remove, insert, move, replace } = useFieldArray({ control: form.control, name: f.k, keyName: '_rid' as 'id' });
   const alive = useRef(true);
-  const focusNext = useRef<string | null>(null);
+  /* Tujuan fokus setelah tambah atau hapus. Disimpan sebagai state agar ikut commit yang sama dengan perubahan barisnya:
+     efek yang tertunda dari render sebelumnya tidak bisa menghabiskannya sebelum elemen tujuan ada di DOM. */
+  const [focus, setFocus] = useState<{ id: string } | null>(null);
   useEffect(() => {
     alive.current = true;
     return () => { alive.current = false; };
   }, []);
   useEffect(() => {
-    if (focusNext.current) {
-      document.getElementById(focusNext.current)?.focus({ preventScroll: focusNext.current.startsWith('add-') });
-      focusNext.current = null;
-    }
-  });
+    if (focus) document.getElementById(focus.id)?.focus({ preventScroll: focus.id.startsWith('add-') });
+  }, [focus]);
   /* Urungkan dipanggil dari toast setelah render berikutnya: pakai fungsi terbaru, diperbarui di efek */
   const ops = useRef({ insert, replace });
   useEffect(() => {
@@ -43,8 +42,10 @@ export function ItemEditor({ f }: { f: Field }) {
 
   const add = () => {
     clearErrs(f.k + '.');
+    /* jumlah baris dari formulir, bukan dari render terakhir yang bisa sudah basi */
+    const n = ((form.getValues(f.k) as DocData[]) || []).length;
     append(blank(id, f.k), { shouldFocus: false });
-    focusNext.current = fid(`${f.k}.${fields.length}.${sub[0].k}`);
+    setFocus({ id: fid(`${f.k}.${n}.${sub[0].k}`) });
   };
   const rm = (i: number) => {
     clearErrs(f.k + '.');
@@ -52,7 +53,7 @@ export function ItemEditor({ f }: { f: Field }) {
     const old = clone(cur[i]);
     if (cur.length === 1) replace([blank(id, f.k)]);
     else remove(i);
-    focusNext.current = 'add-' + f.k;
+    setFocus({ id: 'add-' + f.k });
     toast(f.l + ' dihapus.', 'info', ['Urungkan', () => {
       if (!alive.current) return;
       const now = form.getValues(f.k) as DocData[];

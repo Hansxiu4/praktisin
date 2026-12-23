@@ -60,6 +60,44 @@ test('alur editor: kosongkan, validasi inline, Lanjut, isi, ringkasan', async ({
   ok();
 });
 
+/* Klik bisa mendarat di antara commit render lain dan efek pasifnya. Render lain itu dipicu di sini lewat timer 600 ms
+   DocumentEditor (batas menunggu draf), lalu Tambah Item diklik setelah k pesan antrean, sehingga setiap celah teruji. */
+test('Tambah Item memindahkan fokus walau render lain baru saja selesai', async ({ page }) => {
+  const ok = guard(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __late: (() => void)[] };
+    w.__late = [];
+    const st = window.setTimeout;
+    window.setTimeout = ((f: () => void, n?: number, ...a: []) => (n === 600 ? w.__late.push(f) : st(f, n, ...a))) as typeof window.setTimeout;
+  });
+  for (let k = 0; k < 6; k++) {
+    await openEditor(page, 'invoice');
+    await page.locator('#sh-items').click();
+    await expect(page.locator('#l-items .it')).toHaveCount(3);
+    const fired = await page.evaluate(async (k) => {
+      const tick = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+      const L = (window as unknown as { __late: (() => void)[] }).__late;
+      L.forEach((f) => f());
+      for (let i = 0; i < k; i++) await tick();
+      const add = document.getElementById('add-items')!;
+      add.focus();
+      add.click();
+      return L.length;
+    }, k);
+    expect(fired, 'timer 600 ms DocumentEditor').toBeGreaterThan(0);
+    await expect(page.locator('#l-items .it')).toHaveCount(4);
+    await expect(page.locator('#f-items-3-name'), `celah ${k}`).toBeFocused();
+  }
+  // hapus lalu langsung tambah sebelum render: fokus ke baris yang benar-benar ada
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#l-items .it .del')!.click();
+    document.getElementById('add-items')!.click();
+  });
+  await expect(page.locator('#l-items .it')).toHaveCount(4);
+  await expect(page.locator('#f-items-3-name')).toBeFocused();
+  ok();
+});
+
 test('item dinamis: tambah, hapus dengan Urungkan, urutkan, diskon, pajak, biaya', async ({ page }) => {
   const ok = guard(page);
   await openEditor(page, 'invoice');
