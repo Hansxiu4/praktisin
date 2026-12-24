@@ -3,7 +3,7 @@
    Format terakhir yang dipakai diingat per jenis dokumen; tombol utama tetap PDF. */
 import { useSyncExternalStore } from 'react';
 import { lastChoice, rememberChoice, type Choice } from '@/lib/export/formats';
-import { canShareFiles } from './DownloadProvider';
+import { canShareFiles } from '@/lib/export/share';
 import { DownloadButton } from './DownloadButton';
 import { MenuButton, type MenuItem } from './MenuButton';
 

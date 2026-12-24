@@ -32,3 +32,21 @@ test('halaman 404 tetap bisa dipakai: pencarian, menu, dan tautan ke editor', as
   await expect(page).toHaveURL(at('/buat/kuitansi/'));
   await expect(page.locator('#form')).toBeVisible();
 });
+
+test('guard menolak POST, PUT, dan sendBeacon walau ke asal sendiri', async ({ page }) => {
+  const caught = async (send: (u: string) => unknown) => {
+    const p = await page.context().newPage();
+    const ok = guard(p);
+    await p.goto(at('/tentang/'));
+    await p.evaluate(send, at('/robots.txt'));
+    await p.waitForTimeout(200);
+    let msg = '';
+    try { ok(); } catch (e) { msg = String(e); }
+    await p.close();
+    return msg;
+  };
+  expect(await caught((u) => fetch(u))).toBe('');
+  expect(await caught((u) => fetch(u, { method: 'POST', body: '1' }).catch(() => 0))).toContain('Pengiriman data: POST');
+  expect(await caught((u) => fetch(u, { method: 'PUT', body: '1' }).catch(() => 0))).toContain('Pengiriman data: PUT');
+  expect(await caught((u) => navigator.sendBeacon(u, '1'))).toContain('Pengiriman data: sendBeacon');
+});

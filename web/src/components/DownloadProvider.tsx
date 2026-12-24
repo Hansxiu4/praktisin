@@ -11,6 +11,7 @@ import { renderPdf } from '@/lib/engine/pdf';
 import { renderSvg } from '@/lib/engine/svg';
 import type { Fmt } from '@/lib/export/formats';
 import { saveBlob } from '@/lib/export/save';
+import { shareFiles, type ShareResult } from '@/lib/export/share';
 import { getState, setState } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { SuccessModal, type LastFile as Last } from './SuccessModal';
@@ -40,30 +41,6 @@ const why = (e: unknown, fmt: Fmt) => {
   if (/pustaka|font dokumen/i.test(m)) return m;
   if (/declin|cancel|denied|reject|abort/i.test(errName(e))) return 'Unduhan dibatalkan. Dokumenmu tetap ada di editor.';
   return fmt === 'pdf' ? 'PDF gagal diunduh. Coba sekali lagi.' : 'Gambar gagal dibuat. Coba sekali lagi.';
-};
-
-/** Perangkat bisa membagikan berkas ini lewat menu berbagi (mis. ke WhatsApp). */
-export const canShareFiles = (files: File[]) => {
-  try {
-    return typeof navigator !== 'undefined' && !!navigator.canShare && !!navigator.share && navigator.canShare({ files });
-  } catch {
-    return false;
-  }
-};
-
-type ShareResult = 'ok' | 'cancel' | 'gesture' | 'fail';
-const shareFiles = async (files: File[], title: string): Promise<ShareResult> => {
-  if (!canShareFiles(files)) return 'fail';
-  try {
-    await navigator.share({ files, title });
-    return 'ok';
-  } catch (e) {
-    const n = (e as Error)?.name;
-    if (n === 'AbortError') return 'cancel';
-    /* pembuatan berkas terlalu lama sehingga izin gestur habis: minta ketuk sekali lagi */
-    if (n === 'NotAllowedError') return 'gesture';
-    return 'fail';
-  }
 };
 
 export function DownloadProvider({ children }: { children: React.ReactNode }) {

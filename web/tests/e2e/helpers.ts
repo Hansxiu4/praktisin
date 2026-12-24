@@ -14,14 +14,21 @@ export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', '
 /** Host situs yang diuji: localhost, atau host dari E2E_URL saat menguji situs live (playwright.live.config.ts). */
 const HOSTS = ['localhost', '127.0.0.1', ...(process.env.E2E_URL ? [new URL(process.env.E2E_URL).hostname] : [])];
 
-/** Gagalkan uji bila ada galat JavaScript atau permintaan ke domain lain. */
+/** Gagalkan uji bila ada galat JavaScript, permintaan ke domain lain, atau pengiriman data (POST, PUT, sendBeacon)
+    ke mana pun, termasuk ke asal sendiri. */
 export const guard = (page: Page) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('request', (r) => {
     const u = new URL(r.url());
+    if (!['GET', 'HEAD'].includes(r.method())) errors.push(`Pengiriman data: ${r.method()} ${r.url()}`);
     if (!HOSTS.includes(u.hostname) && !u.protocol.startsWith('data') && !u.protocol.startsWith('blob')) errors.push('Permintaan pihak ketiga: ' + r.url());
+  });
+  /* sendBeacon tidak selalu terlihat sebagai permintaan, jadi dicatat dari pemanggilnya */
+  void page.addInitScript(() => {
+    const send = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (u, d) => { console.error('Pengiriman data: sendBeacon ' + u); return send(u, d); };
   });
   return () => expect(errors, errors.join('\n')).toEqual([]);
 };
