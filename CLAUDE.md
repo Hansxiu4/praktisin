@@ -80,6 +80,20 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
 - `components/DownloadMenu.tsx`: tombol utama "Unduh PDF" + tombol panah "Pilihan format unduhan";
   `DraftMenu.tsx`: Simpan sebagai Draf Baru, Draf Saya, Ekspor/Impor Draf di samping Simpan Draf; `MenuButton.tsx`: menu WAI-ARIA (lembar bawah di HP).
 
+- Tools (`/tools/<slug>/`), terpisah dari dokumen:
+  - `lib/tools/registry.ts`: `ToolDef`, `TOOLS` (metadata saja, hanya `import type`), `toolsPublic` (minimal `MIN_PUBLIC` = 3
+    tool: baru saat itu tautan "Tools" di navbar, menu HP, beranda, dan kaki halaman tampil serta `/tools/` diindeks dan masuk
+    sitemap; di bawah itu `/tools/` noindex). Halaman tiap tool selalu masuk sitemap. Jangan mendaftarkan tool yang belum ada.
+  - `components/tools/ToolView.tsx`: peta id ke komponen lewat `dynamic()` (tetap dirender ke HTML). `lib/tools/guides.ts`: metadata,
+    lead, dan panduan, hanya untuk komponen server. `GuideView.tsx` dipakai bersama `DocumentGuide` dan `ToolGuide`.
+  - `lib/tools/<slug>/`: fungsi murni. Terbilang: `baca.ts` (titik = ribuan, koma = sen; yang ambigu ditolak dengan contoh, tidak
+    pernah ditebak) dan `tulis.ts` (memakai `terbilang()` mesin apa adanya).
+- `components/DocProviders.tsx` (DownloadProvider, LeaveGuard, DraftNotices) dipasang di layout `(site)` dan `buat`, **bukan** di
+  layout akar atau `tools`. Peringatan tutup tab ada di `UnloadGuard` (layout akar) lewat `lib/unsaved.ts`, yang diisi `store.ts`.
+- Pencarian: `lib/search.ts` murni (`rank`, `suggest`); entri dokumen dan tools dibuat `lib/search-index.ts` di server dan diteruskan
+  sebagai prop oleh `SiteNav` dan beranda. Navbar dan `DocumentSearch` tidak boleh mengimpor registry dokumen.
+- `lib/export/share.ts`: `canShareFiles`, `shareFiles` (menu berbagi perangkat).
+
 ## Perintah (di `web/`)
 
 ```bash
@@ -102,8 +116,8 @@ npm start              # sajikan out/ di http://localhost:3000
   Ubah nilai formulir lewat `form.setValue`, bukan lewat store.
 - Jangan akses `ref.current` saat render; perbarui ref di efek atau handler.
 - Lint: perbaiki akar masalahnya. Jangan menambah `eslint-disable`, mematikan aturan, atau mengubah konfigurasi lint.
-- Jangan melewati, menghapus, atau melonggarkan uji. Uji E2E memakai `guard(page)`: galat konsol
-  atau permintaan ke domain luar membuat uji gagal.
+- Jangan melewati, menghapus, atau melonggarkan uji. Uji E2E memakai `guard(page)`: galat konsol,
+  permintaan ke domain luar, atau pengiriman data (POST, PUT, `sendBeacon`) ke mana pun membuat uji gagal.
 - Unduhan PDF tetap format dan tombol utama; validasi berjalan sebelum format apa pun diunduh atau dibagikan.
 - Perilaku yang wajib tetap: pratinjau langsung, posisi kursor di kolom angka (`editor/inputs.tsx`),
   Urungkan (hapus item, atur ulang), draf, hero berbagi data invoice, ganti template tanpa kehilangan data.
@@ -111,6 +125,8 @@ npm start              # sajikan out/ di http://localhost:3000
   di atas, dan jangan menulis teks "tersimpan" sebelum transaksi IndexedDB selesai. Uji E2E membaca draf lewat
   `savedDrafts(page)` dari `helpers.ts`; uji draf ada di `tests/e2e/draf.spec.ts` dan `tests/unit/drafts.test.ts`.
   Teks Privasi dan Cookie menyebut semua kunci penyimpanan; perbarui bila menambah kunci baru.
+- Halaman tool: JavaScript awal maksimal 215 KB gzip dan tanpa registry, mesin, atau store dokumen (`tests/e2e/tools.spec.ts`; satu-satunya
+  pengecualian `lib/engine/format.ts`). Isian tool tidak dikirim, disimpan, atau masuk URL: jangan memakai `<form>` atau `name` pada isian.
 - Tidak ada permintaan ke pihak ketiga (font dan pustaka di-bundle).
 - Situs bisa berjalan di subpath (`NEXT_PUBLIC_BASE_PATH`, mis. `/praktisin` di GitHub Pages). `<Link>` dan
   `router.push` menambahkan basePath sendiri; jalur lain (`history.*`, `fetch`, `@font-face`, manifest) memakai
@@ -143,3 +159,15 @@ npm start              # sajikan out/ di http://localhost:3000
    `tests/unit/parity.test.ts` membandingkan dengan 9 dokumen prototipe; dokumen baru tidak ada di
    prototipe, jadi batasi perbandingan itu pada dokumen prototipe secara eksplisit, jangan dihapus.
 6. Jalankan lint, typecheck, `npm test`, build, lalu `npm run test:e2e`.
+
+## Menambah tool baru
+
+1. Tulis fungsi murninya di `web/src/lib/tools/<slug>/` dengan uji unit lebih dulu.
+2. Buat komponen klien `web/src/components/tools/<Nama>Tool.tsx`. Aksen memakai `var(--c)`; sediakan tinggi untuk pesan dan hasil agar
+   tombol tidak bergeser; umumkan hasil lewat satu `role="status"` setelah pengguna berhenti mengetik.
+3. Daftarkan di `ALL_TOOLS` (`lib/tools/registry.ts`), petakan di `VIEWS` (`ToolView.tsx`), dan tulis panduan 200 sampai 350 kata di
+   `TOOL_GUIDES`. Halaman, metadata, JSON-LD, sitemap, pencarian, kaki halaman, dan tautan di panduan `rel.docs` terbentuk otomatis.
+4. Tambahkan slug ke `TOOL_SLUGS` di `tests/e2e/helpers.ts` (tata letak, axe, metadata, dan anggaran ikut diuji) dan perbarui daftar slug di
+   `tests/unit/tools.test.ts`. Mulai tool ketiga, uji "kurang dari 3 tool" di `fondasi.spec.ts` dan `tools.test.ts` harus diganti
+   dengan keadaan sebaliknya, bukan dihapus.
+5. Perbarui teks Privasi dan Syarat bila cara tool mengolah data berbeda dari yang tertulis.
