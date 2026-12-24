@@ -15,6 +15,8 @@ export default function Page() {
       <p className="lead">Dengan memakai Praktisin, kamu setuju menggunakannya secara wajar dan sesuai hukum yang berlaku.</p>
       <h2>Isi dokumen</h2>
       <p>Kamu bertanggung jawab atas kebenaran data, angka, dan pernyataan di dalam dokumen yang kamu buat. Periksa kembali setiap dokumen sebelum dikirim atau ditandatangani.</p>
+      <h2>Hasil tools</h2>
+      <p>Cocokkan hasil Terbilang Rupiah dengan nominal aslinya sebelum menyalinnya ke kuitansi, invoice, atau cek.</p>
       <h2>Penggunaan yang tidak diperbolehkan</h2>
       <ul>
         <li>Membuat dokumen palsu atau dokumen yang mengatasnamakan pihak lain tanpa izin.</li>
