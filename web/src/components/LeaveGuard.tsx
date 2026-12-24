@@ -1,9 +1,9 @@
 'use client';
-/* Peringatan perubahan belum disimpan: saat menutup tab, dan saat meninggalkan editor lewat tautan. */
+/* Pertanyaan simpan saat meninggalkan editor lewat tautan. Peringatan saat menutup tab ada di UnloadGuard. */
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 import { BASE_PATH } from '@/lib/site';
-import { anyDirty, getState } from '@/lib/store';
+import { getState } from '@/lib/store';
 import { useAsk } from './AskDialog';
 import { useSaveDraft } from './useSaveDraft';
 
@@ -30,12 +30,6 @@ export function LeaveGuard() {
   const confirm = useConfirmLeave();
   const router = useRouter();
   useEffect(() => {
-    const before = (e: BeforeUnloadEvent) => {
-      if (anyDirty()) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
     const click = async (e: MouseEvent) => {
       const id = editorRef.id;
       if (!id || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -51,12 +45,8 @@ export function LeaveGuard() {
       const path = BASE_PATH && url.pathname.startsWith(BASE_PATH + '/') ? url.pathname.slice(BASE_PATH.length) : url.pathname;
       router.push(path + url.search + url.hash);
     };
-    window.addEventListener('beforeunload', before);
     document.addEventListener('click', click, true);
-    return () => {
-      window.removeEventListener('beforeunload', before);
-      document.removeEventListener('click', click, true);
-    };
+    return () => document.removeEventListener('click', click, true);
   }, [confirm, router]);
   return null;
 }

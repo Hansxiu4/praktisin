@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { AskProvider } from '@/components/AskDialog';
-import { DownloadProvider } from '@/components/DownloadProvider';
-import { DraftNotices } from '@/components/DraftNotices';
-import { LeaveGuard } from '@/components/LeaveGuard';
 import { SiteUi } from '@/components/SiteUi';
 import { Toaster } from '@/components/Toaster';
+import { UnloadGuard } from '@/components/UnloadGuard';
 import { FONT_KEYS, fontUrl } from '@/lib/engine/fonts';
 import { OG_IMAGE, og, SITE_DESC, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
@@ -40,11 +38,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Toaster>
           <AskProvider>
             <SiteUi>
-              <DownloadProvider>
-                <LeaveGuard />
-                <DraftNotices />
-                {children}
-              </DownloadProvider>
+              <UnloadGuard />
+              {children}
             </SiteUi>
           </AskProvider>
         </Toaster>

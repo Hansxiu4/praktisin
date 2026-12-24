@@ -9,6 +9,7 @@ import { activeDraft, getDraft, legacyState, migrate, type DraftInfo, type Draft
 import { fresh } from '@/lib/documents/state';
 import type { DocState } from '@/lib/documents/types';
 import { withDefaults } from '@/lib/export/draft';
+import { watchUnsaved } from '@/lib/unsaved';
 
 const S: Record<string, DocState> = {};
 const subs = new Set<() => void>();
@@ -140,6 +141,8 @@ export const ackLoaded = (id: string) => {
 };
 
 export const anyDirty = () => Object.values(S).some((s) => s.dirty);
+/* dibaca UnloadGuard di semua halaman, termasuk yang tidak mengimpor modul ini */
+watchUnsaved(anyDirty);
 
 /** Draf r sudah tersimpan dari keadaan before. Bila isian berubah selama penyimpanan, tetap ditandai belum disimpan. */
 export const markSaved = (id: string, r: Pick<DraftRecord, 'id' | 'updatedAt'>, before: DocState) => {
