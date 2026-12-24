@@ -19,6 +19,8 @@ const RE = {
   strip: new RegExp(`,\\s*[${MINUS}]{1,2}$`),
   negatif: new RegExp(`^[${MINUS}(]|[${MINUS}]$`),
   polos: /^\d+$/,
+  /** 1 500 000: satu angka dengan spasi sebagai pemisah ribuan (spasi biasa atau tak terputus, bukan baris atau tab) */
+  spasi: /^\d{1,3}(?:[^\S\r\n\t]\d{3})+$/,
   ribuan: /^\d{1,3}(?:\.\d{3})+$/,
 };
 
@@ -29,9 +31,10 @@ export const bacaAngka = (teks: string): Bacaan => {
   s = s.replace(RE.strip, '');
   if (/\d/.test(s) && RE.negatif.test(s))
     return galat('Angka negatif tidak punya terbilang. Tulis tanpa tanda minus atau kurung.', 'Contoh: 5.000');
-  if (/\d\s*[\r\n\t]\s*\d/.test(s)) return galat('Ada lebih dari satu angka. Masukkan satu angka saja.', 'Contoh: 1.500.000');
   if (/[^\d.,\s]/.test(s) || !/\d/.test(s)) return galat('Isi dengan angka saja, tanpa huruf atau simbol lain.', 'Contoh: 1.500.000 atau Rp1.500.000');
-  if (/\s/.test(s)) return galat('Hapus spasi di antara angka. Pakai titik untuk memisahkan ribuan.', 'Contoh: 1.500.000');
+  if (RE.spasi.test(s)) return galat('Hapus spasi di antara angka. Pakai titik untuk memisahkan ribuan.', 'Contoh: 1.500.000');
+  /* mis. dua sel Excel: menyarankan hapus spasi akan menggabungkan keduanya */
+  if (/\s/.test(s)) return galat('Ada lebih dari satu angka. Masukkan satu angka saja.', 'Contoh: 1.500.000');
 
   const koma = s.split(',').length - 1;
   if (koma && s.lastIndexOf('.') > s.indexOf(','))
@@ -42,7 +45,7 @@ export const bacaAngka = (teks: string): Bacaan => {
   if (!bulat) return galat('Tulis angka sebelum koma. Koma memisahkan rupiah dan sen.', 'Contoh: 0,50');
   /* 0.500 kemungkinan besar setengah dalam penulisan Inggris, jadi tidak dibaca lima ratus */
   if (!RE.polos.test(bulat) && (!RE.ribuan.test(bulat) || /^0+\./.test(bulat)))
-    return galat('Letak titik belum tepat. Titik memisahkan setiap tiga angka, sedangkan sen memakai koma.', 'Contoh: 1.500 atau 1.500.000, dan 1,50 untuk sen');
+    return galat('Letak titik belum tepat. Titik untuk tiap tiga angka, koma untuk sen.', 'Contoh: 1.500.000 atau 1,50');
   if (pecahan === '') return galat('Angka sen setelah koma belum diisi. Hapus komanya bila tidak ada sen.', 'Contoh: 1.500,50');
   if (pecahan && pecahan.length > 2)
     return galat('Sen paling banyak dua angka setelah koma. Untuk ribuan, pakai titik.', 'Contoh: 1.500 atau 1.250,50');
