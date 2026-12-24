@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { at, BASE, guard, PAGES, SITE, SLUGS } from './helpers';
+import { at, BASE, guard, PAGES, SITE, SLUGS, TOOL_PAGES } from './helpers';
 
 test('semua tautan internal bisa dibuka', async ({ page, request }) => {
   const ok = guard(page);
   const seen = new Set<string>();
-  const todo = [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
+  const todo = [...PAGES, ...TOOL_PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
   for (const p of todo) {
     await page.goto(at(p));
     const hrefs = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
@@ -35,7 +35,7 @@ test('halaman 404 dan metadata unik per halaman', async ({ page, request }) => {
   expect(r?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible();
   const titles = new Set<string>(), descs = new Set<string>();
-  for (const p of [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)]) {
+  for (const p of [...PAGES, ...TOOL_PAGES, ...SLUGS.map((s) => `/buat/${s}/`)]) {
     await page.goto(at(p));
     titles.add(await page.title());
     descs.add((await page.locator('meta[name=description]').getAttribute('content')) || '');
@@ -56,8 +56,8 @@ test('halaman 404 dan metadata unik per halaman', async ({ page, request }) => {
   expect(img.headers()['content-type']).toBe('image/png');
   const b = await img.body();
   expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1200, 630]);
-  expect(titles.size).toBe(PAGES.length + SLUGS.length);
-  expect(descs.size).toBe(PAGES.length + SLUGS.length);
+  expect(titles.size).toBe(PAGES.length + TOOL_PAGES.length + SLUGS.length);
+  expect(descs.size).toBe(PAGES.length + TOOL_PAGES.length + SLUGS.length);
 });
 
 test('data terstruktur FAQ sama dengan isi halaman', async ({ page }) => {

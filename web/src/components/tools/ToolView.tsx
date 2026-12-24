@@ -1,0 +1,14 @@
+'use client';
+/* Peta id tool ke komponennya. Terpisah dari lib/tools/registry.ts agar pencarian dan navigasi tidak memuat kode tool,
+   dan memakai dynamic() agar tiap halaman hanya memuat tool-nya sendiri. Tanpa ssr: false: formulir awal tetap dirender
+   ke HTML. */
+import dynamic from 'next/dynamic';
+
+const VIEWS: Record<string, React.ComponentType> = {
+  terbilang: dynamic(() => import('./TerbilangTool').then((m) => m.TerbilangTool)),
+};
+
+export function ToolView({ id }: { id: string }) {
+  const V = VIEWS[id];
+  return V ? <V /> : null;
+}

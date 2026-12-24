@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { at, keepSample, openEditor, PAGES, SLUGS } from './helpers';
+import { at, keepSample, openEditor, PAGES, SLUGS, TOOL_PAGES } from './helpers';
 
-const ALL = [...PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
+const ALL = [...PAGES, ...TOOL_PAGES, ...SLUGS.map((s) => `/buat/${s}/`)];
 const noScrollX = async (page: Page, what: string) => {
   const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   expect(r.sw, `${what}: lebar ${r.sw} > ${r.cw}`).toBeLessThanOrEqual(r.cw);

@@ -8,8 +8,11 @@ export const at = (p: string) => BASE + p;
 /** Alamat situs yang tertanam saat build (NEXT_PUBLIC_SITE_URL, atau bawaan lib/site.ts). */
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.E2E_URL ? process.env.E2E_URL.replace(/\/+$/, '') + BASE : 'http://localhost:3000')).replace(/\/+$/, '');
 
-export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/', '/draf/'];
+export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/', '/draf/', '/tools/'];
 export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];
+/** Tools di /tools/<slug>/. */
+export const TOOL_SLUGS = ['terbilang-rupiah'];
+export const TOOL_PAGES = TOOL_SLUGS.map((s) => `/tools/${s}/`);
 
 /** Host situs yang diuji: localhost, atau host dari E2E_URL saat menguji situs live (playwright.live.config.ts). */
 const HOSTS = ['localhost', '127.0.0.1', ...(process.env.E2E_URL ? [new URL(process.env.E2E_URL).hostname] : [])];
