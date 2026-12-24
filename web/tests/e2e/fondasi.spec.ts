@@ -1,6 +1,9 @@
 /* Regresi pemisahan DocProviders: unduhan dan peringatan tetap bekerja saat berpindah antara (site), buat, dan 404. */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Dialog, type Page } from '@playwright/test';
-import { at, guard, keepSample, openEditor, savedDrafts } from './helpers';
+import { at, BASE, guard, keepSample, openEditor, savedDrafts } from './helpers';
 
 test('unduh dari hero lalu Edit Dokumen: editor terbuka dengan data yang sama dan bisa mengunduh lagi', async ({ page }) => {
   const ok = guard(page);
@@ -181,21 +184,47 @@ test('kurang dari 3 tool: /tools/ bisa dibuka tetapi noindex, tidak ditautkan da
   expect(map).not.toContain('/tools/</loc>');
 });
 
-test('navbar tetap muat saat tautan Tools ditambahkan (1021 sampai 1440 px)', async ({ page }) => {
-  await page.goto(at('/'));
-  // tautan ini baru dirender mulai 3 tool; di sini disisipkan di tempat yang sama dengan Navbar.tsx
-  await page.evaluate(() => {
-    const li = document.querySelector('#nav nav a[href$="/template/"]')!.parentElement!, n = li.cloneNode(true) as HTMLElement;
-    n.querySelector('a')!.textContent = 'Tools';
-    li.after(n);
-  });
-  for (const w of [1021, 1100, 1200, 1201, 1440]) {
+/* ---------- navbar di laptop: menu tidak menimpa logo atau ikon pencarian ---------- */
+
+/** Ukur navbar di setiap lebar 1021 sampai 1440 px. */
+const navbarMuat = async (page: Page, menu: number) => {
+  await expect(page.locator('#nav nav li')).toHaveCount(menu);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const salah: string[] = [];
+  for (let w = 1021; w <= 1440; w++) {
     await page.setViewportSize({ width: w, height: 700 });
-    const [kiri, a, b, kanan] = await page.evaluate(() => {
+    const u = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      return [r('#nav .logo').right, r('#nav nav').left, r('#nav nav').right, r('#nav .end').left];
+      return { lebar: innerWidth, logo: r('#nav .logo').right, kiri: r('#nav nav').left, kanan: r('#nav nav').right, cari: r('#nav .end .ib').left };
     });
-    expect(a, `${w}px logo`).toBeGreaterThanOrEqual(kiri);
-    expect(b, `${w}px tombol`).toBeLessThanOrEqual(kanan);
+    expect(u.lebar).toBe(w);
+    if (!(u.kiri >= u.logo && u.kanan <= u.cari)) salah.push(`${w}px: logo ${u.logo}, menu ${u.kiri} sampai ${u.kanan}, ikon pencarian ${u.cari}`);
   }
+  expect(salah, salah.join('\n')).toEqual([]);
+};
+
+test('navbar 6 menu di halaman asli muat di setiap lebar 1021 sampai 1440 px', async ({ page }) => {
+  const ok = guard(page);
+  await page.goto(at('/'));
+  await navbarMuat(page, 6);
+  ok();
+});
+
+test.describe('navbar dengan Tools', () => {
+  /* Tautan Tools baru tampil mulai 3 tool. Header di HTML beranda diganti hasil render React sebelum sampai ke browser;
+     tanpa JavaScript, hidrasi tidak mengembalikannya ke 6 menu. */
+  test.use({ javaScriptEnabled: false });
+
+  test('navbar 7 menu hasil render React muat di setiap lebar 1021 sampai 1440 px', async ({ page }) => {
+    const nav = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', 'tests/e2e/navbar.tsx'], {
+      encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production', __NEXT_ROUTER_BASEPATH: BASE, __NEXT_TRAILING_SLASH: 'true' },
+    })) as { enam: string; tujuh: string };
+    const asli = readFileSync(join('out', 'index.html'), 'utf8');
+    // render di Node harus sama persis dengan hasil build, agar versi 7 menu juga mewakili produksi
+    expect(asli.split(nav.enam)).toHaveLength(2);
+    await page.route((u) => u.pathname === at('/'), (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: asli.replace(nav.enam, () => nav.tujuh) }));
+    await page.goto(at('/'));
+    await expect(page.locator('#nav nav').getByRole('link', { name: 'Tools', exact: true })).toBeVisible();
+    await navbarMuat(page, 7);
+  });
 });
