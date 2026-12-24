@@ -186,12 +186,14 @@ test('kurang dari 3 tool: /tools/ bisa dibuka tetapi noindex, tidak ditautkan da
 
 /* ---------- navbar di laptop: menu tidak menimpa logo atau ikon pencarian ---------- */
 
-/** Ukur navbar di setiap lebar 1021 sampai 1440 px. */
-const navbarMuat = async (page: Page, menu: number) => {
+/** Semua lebar 1021 sampai 1440 px, dibagi empat uji agar masing-masing jauh dari batas waktu di mesin lambat. */
+const LEBAR = [[1021, 1125], [1126, 1230], [1231, 1335], [1336, 1440]];
+/** Ukur navbar di setiap lebar dari `dari` sampai `ke`. */
+const navbarMuat = async (page: Page, menu: number, dari: number, ke: number) => {
   await expect(page.locator('#nav nav li')).toHaveCount(menu);
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const salah: string[] = [];
-  for (let w = 1021; w <= 1440; w++) {
+  for (let w = dari; w <= ke; w++) {
     await page.setViewportSize({ width: w, height: 700 });
     const u = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
@@ -203,10 +205,10 @@ const navbarMuat = async (page: Page, menu: number) => {
   expect(salah, salah.join('\n')).toEqual([]);
 };
 
-test('navbar 6 menu di halaman asli muat di setiap lebar 1021 sampai 1440 px', async ({ page }) => {
+for (const [dari, ke] of LEBAR) test(`navbar 6 menu di halaman asli muat di setiap lebar ${dari} sampai ${ke} px`, async ({ page }) => {
   const ok = guard(page);
   await page.goto(at('/'));
-  await navbarMuat(page, 6);
+  await navbarMuat(page, 6, dari, ke);
   ok();
 });
 
@@ -215,7 +217,7 @@ test.describe('navbar dengan Tools', () => {
      tanpa JavaScript, hidrasi tidak mengembalikannya ke 6 menu. */
   test.use({ javaScriptEnabled: false });
 
-  test('navbar 7 menu hasil render React muat di setiap lebar 1021 sampai 1440 px', async ({ page }) => {
+  for (const [dari, ke] of LEBAR) test(`navbar 7 menu hasil render React muat di setiap lebar ${dari} sampai ${ke} px`, async ({ page }) => {
     const nav = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', 'tests/e2e/navbar.tsx'], {
       encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production', __NEXT_ROUTER_BASEPATH: BASE, __NEXT_TRAILING_SLASH: 'true' },
     })) as { enam: string; tujuh: string };
@@ -225,6 +227,6 @@ test.describe('navbar dengan Tools', () => {
     await page.route((u) => u.pathname === at('/'), (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: asli.replace(nav.enam, () => nav.tujuh) }));
     await page.goto(at('/'));
     await expect(page.locator('#nav nav').getByRole('link', { name: 'Tools', exact: true })).toBeVisible();
-    await navbarMuat(page, 7);
+    await navbarMuat(page, 7, dari, ke);
   });
 });
