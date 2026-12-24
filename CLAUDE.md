@@ -88,6 +88,15 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     lead, dan panduan, hanya untuk komponen server. `GuideView.tsx` dipakai bersama `DocumentGuide` dan `ToolGuide`.
   - `lib/tools/<slug>/`: fungsi murni. Terbilang: `baca.ts` (titik = ribuan, koma = sen; yang ambigu ditolak dengan contoh, tidak
     pernah ditebak) dan `tulis.ts` (memakai `terbilang()` mesin apa adanya).
+  - `lib/tools/whatsapp/`: `nomor.ts` (`bacaNomor`: 08, +62, 62, 620 menjadi 62...; awalan 8 ditanya, bukan ditebak) dan `link.ts`
+    (link wa.me, batas pesan, *tebal*). Dipakai juga oleh QR.
+  - `lib/tools/qr/`: `isi.ts` (link, WiFi, batas byte UTF-8), `warna.ts` (kontras), `logo.ts` (jenis dari isi file), `gambar.ts`
+    (matriks `uqr` dan SVG buatan sendiri), `keluaran.ts` (PNG, PDF, logo di browser; `jspdf` hanya lewat `import()`). Batas
+    keamanan pemindaian (margin 4 modul, kontras 4,5, koreksi M 300 byte, atau H 100 byte dan logo 20%) dijaga di `gambar.ts`:
+    jangan dilonggarkan tanpa membaca ulang hasilnya di `tests/e2e/qr.spec.ts` (ZXing, wasm lokal, hanya untuk uji).
+  - `lib/tools/titipan.ts`: memindahkan isian antartool lewat memori, sekali ambil. Jangan lewat URL atau penyimpanan browser.
+  - `components/tools/bersama.tsx`: `useSalin`, `SalinManual`, `useTenang`. Isian dibaca dari DOM lewat `onInput`, bukan
+    `onChange` (React melewatkan `onChange` sesudah `setRangeText`).
 - `components/DocProviders.tsx` (DownloadProvider, LeaveGuard, DraftNotices) dipasang di layout `(site)` dan `buat`, **bukan** di
   layout akar atau `tools`. Peringatan tutup tab ada di `UnloadGuard` (layout akar) lewat `lib/unsaved.ts`, yang diisi `store.ts`.
 - Pencarian: `lib/search.ts` murni (`rank`, `suggest`); entri dokumen dan tools dibuat `lib/search-index.ts` di server dan diteruskan
@@ -168,6 +177,6 @@ npm start              # sajikan out/ di http://localhost:3000
 3. Daftarkan di `ALL_TOOLS` (`lib/tools/registry.ts`), petakan di `VIEWS` (`ToolView.tsx`), dan tulis panduan 200 sampai 350 kata di
    `TOOL_GUIDES`. Halaman, metadata, JSON-LD, sitemap, pencarian, kaki halaman, dan tautan di panduan `rel.docs` terbentuk otomatis.
 4. Tambahkan slug ke `TOOL_SLUGS` di `tests/e2e/helpers.ts` (tata letak, axe, metadata, dan anggaran ikut diuji) dan perbarui daftar slug di
-   `tests/unit/tools.test.ts`. Mulai tool ketiga, uji "kurang dari 3 tool" di `fondasi.spec.ts` dan `tools.test.ts` harus diganti
-   dengan keadaan sebaliknya, bukan dihapus.
+   `tests/unit/tools.test.ts`. Halaman `/tools/` sudah publik (minimal 3 tool); uji "mulai 3 tool" di
+   `fondasi.spec.ts` memeriksa nama semua tool, jadi tambahkan juga di sana.
 5. Perbarui teks Privasi dan Syarat bila cara tool mengolah data berbeda dari yang tertulis.

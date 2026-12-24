@@ -1,7 +1,9 @@
 'use client';
 /* Link WhatsApp. Nomor dan pesan hanya ada di memori komponen ini: tidak dikirim, tidak disimpan, tidak masuk URL halaman.
    Isian dibaca dari DOM (seperti Terbilang) agar ketikan sebelum hidrasi tidak hilang. */
+import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState } from 'react';
+import { titip } from '@/lib/tools/titipan';
 import { CONTOH_PESAN, hurufPesan, linkWa, MAKS_PESAN, potongTebal } from '@/lib/tools/whatsapp/link';
 import { bacaNomor, tampilNomor } from '@/lib/tools/whatsapp/nomor';
 import { Icon } from '../Icon';
@@ -22,6 +24,7 @@ const umumkan = (o: Isi) => {
 };
 
 export function WhatsappTool() {
+  const router = useRouter();
   const box = useRef<HTMLDivElement | null>(null);
   const { salin, manual, tutup } = useSalin();
   const [isi, setIsi] = useState(AWAL);
@@ -85,6 +88,7 @@ export function WhatsappTool() {
         <button type="button" className="btn pri" disabled={!link} onClick={() => void salin('Link', link)}><Icon name="copy" /> Salin Link</button>
         {link ? <a className="btn out" href={link} target="_blank" rel="noopener noreferrer"><Icon name="arrow-right" /> Buka WhatsApp</a>
           : <button type="button" className="btn out" disabled><Icon name="arrow-right" /> Buka WhatsApp</button>}
+        <button type="button" className="btn out" disabled={!link} onClick={() => { titip(isi); router.push('/tools/qr-code/'); }}><Icon name="qr-code" /> Buat QR dari Link Ini</button>
       </div>
       {manual ? <SalinManual key={manual} teks={manual} /> : null}
 

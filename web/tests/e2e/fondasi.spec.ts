@@ -166,22 +166,29 @@ test('pencarian: tool dan dokumen tampil dengan label jenis, Enter membuka tool'
   ok();
 });
 
-test('kurang dari 3 tool: /tools/ bisa dibuka tetapi noindex, tidak ditautkan dari navbar, menu, atau beranda', async ({ page, request }) => {
-  await page.goto(at('/tools/'));
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
-  await expect(page.locator('#tgrid .dc')).toHaveCount(2);
+test('mulai 3 tool: /tools/ diindeks, ditautkan dari navbar, menu HP, beranda, dan kaki halaman, tanpa "segera hadir"', async ({ page, request }) => {
+  const daftar = `a[href="${at('/tools/')}"]`;
+  await page.goto(at('/'));
+  await page.locator('#nav nav').getByRole('link', { name: 'Tools', exact: true }).click();
+  await expect(page).toHaveURL(at('/tools/'));
+  await expect(page.locator('#nav nav [aria-current=page]')).toHaveText('Tools');
+  await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+  await expect(page.locator('#tgrid .dc h2')).toHaveText(['Terbilang Rupiah', 'Link WhatsApp', 'QR Code Generator']);
   await expect(page.locator('main')).not.toContainText(/segera/i);
   await page.locator('#tgrid').getByRole('link', { name: /Terbilang Rupiah/ }).click();
   await expect(page).toHaveURL(at('/tools/terbilang-rupiah/'));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(at('/'));
-  await expect(page.locator(`a[href="${at('/tools/')}"]`)).toHaveCount(0);
+  const B = page.locator('section[aria-labelledby=h-tools]');
+  await expect(B.locator('.dc h3')).toHaveText(['Terbilang Rupiah', 'Link WhatsApp', 'QR Code Generator']);
+  await expect(B.locator(daftar)).toHaveCount(1);
+  await expect(page.locator('#foot').locator(daftar)).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText(/segera hadir/i);
   await page.getByRole('button', { name: 'Buka menu' }).click();
-  await expect(page.locator('#dnav')).toBeVisible();
-  await expect(page.locator(`a[href="${at('/tools/')}"]`)).toHaveCount(0);
+  await page.locator('#dnav').locator(daftar).click();
+  await expect(page).toHaveURL(at('/tools/'));
   const map = await (await request.get(at('/sitemap.xml'))).text();
-  expect(map).toContain('/tools/terbilang-rupiah/</loc>');
-  expect(map).not.toContain('/tools/</loc>');
+  for (const p of ['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/']) expect(map).toContain(p + '</loc>');
 });
 
 /* ---------- navbar di laptop: menu tidak menimpa logo atau ikon pencarian ---------- */
@@ -205,28 +212,28 @@ const navbarMuat = async (page: Page, menu: number, dari: number, ke: number) =>
   expect(salah, salah.join('\n')).toEqual([]);
 };
 
-for (const [dari, ke] of LEBAR) test(`navbar 6 menu di halaman asli muat di setiap lebar ${dari} sampai ${ke} px`, async ({ page }) => {
+for (const [dari, ke] of LEBAR) test(`navbar 7 menu di halaman asli muat di setiap lebar ${dari} sampai ${ke} px`, async ({ page }) => {
   const ok = guard(page);
   await page.goto(at('/'));
-  await navbarMuat(page, 6, dari, ke);
+  await navbarMuat(page, 7, dari, ke);
   ok();
 });
 
-test.describe('navbar dengan Tools', () => {
-  /* Tautan Tools baru tampil mulai 3 tool. Header di HTML beranda diganti hasil render React sebelum sampai ke browser;
-     tanpa JavaScript, hidrasi tidak mengembalikannya ke 6 menu. */
+test.describe('navbar tanpa Tools', () => {
+  /* Tautan Tools hilang lagi bila tool aktif kurang dari 3. Header di HTML beranda diganti hasil render React sebelum
+     sampai ke browser; tanpa JavaScript, hidrasi tidak mengembalikannya ke 7 menu. */
   test.use({ javaScriptEnabled: false });
 
-  for (const [dari, ke] of LEBAR) test(`navbar 7 menu hasil render React muat di setiap lebar ${dari} sampai ${ke} px`, async ({ page }) => {
+  for (const [dari, ke] of LEBAR) test(`navbar 6 menu hasil render React muat di setiap lebar ${dari} sampai ${ke} px`, async ({ page }) => {
     const nav = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', 'tests/e2e/navbar.tsx'], {
       encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production', __NEXT_ROUTER_BASEPATH: BASE, __NEXT_TRAILING_SLASH: 'true' },
     })) as { enam: string; tujuh: string };
     const asli = readFileSync(join('out', 'index.html'), 'utf8');
-    // render di Node harus sama persis dengan hasil build, agar versi 7 menu juga mewakili produksi
-    expect(asli.split(nav.enam)).toHaveLength(2);
-    await page.route((u) => u.pathname === at('/'), (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: asli.replace(nav.enam, () => nav.tujuh) }));
+    // render di Node harus sama persis dengan hasil build, agar versi 6 menu juga mewakili produksi
+    expect(asli.split(nav.tujuh)).toHaveLength(2);
+    await page.route((u) => u.pathname === at('/'), (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: asli.replace(nav.tujuh, () => nav.enam) }));
     await page.goto(at('/'));
-    await expect(page.locator('#nav nav').getByRole('link', { name: 'Tools', exact: true })).toBeVisible();
-    await navbarMuat(page, 7, dari, ke);
+    await expect(page.locator('#nav nav').getByRole('link', { name: 'Tools', exact: true })).toHaveCount(0);
+    await navbarMuat(page, 6, dari, ke);
   });
 });

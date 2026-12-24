@@ -166,7 +166,7 @@ test('panduan di bawah editor: pratinjau tetap menempel, tidak tertutup bilah ba
   await page.setViewportSize({ width: 360, height: 780 });
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.locator('.mbar')).toBeVisible();
-  await expect.poll(async () => { const a = await box('.guide .grel'), b = await box('.mbar'); return a.y + a.height <= b.y; }).toBe(true);
+  await expect.poll(async () => { const a = await box('.guide .grel >> nth=-1'), b = await box('.mbar'); return a.y + a.height <= b.y; }).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   const r = await new AxeBuilder({ page }).include('.guide').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(r.violations).toEqual([]);

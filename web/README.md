@@ -94,7 +94,7 @@ Playwright membutuhkan `npx playwright install chromium`.
 | `src/components/editor` | Bagian formulir: kolom, kolom angka, daftar item, ringkasan biaya, unggah gambar, kustomisasi. |
 | `src/lib/engine` | Mesin tata letak, SVG, dan PDF. Hasilnya dijaga sama persis dengan prototipe oleh uji kesetaraan. |
 | `src/lib/documents` | Definisi tiap dokumen (formulir, data contoh, template, tata letak) dan registri. |
-| `src/lib/tools`, `src/components/tools` | Tools online (Terbilang Rupiah): registri, fungsi murni, panduan, dan komponennya. |
+| `src/lib/tools`, `src/components/tools` | Tools online (Terbilang Rupiah, Link WhatsApp, QR Code): registri, fungsi murni, panduan, dan komponennya. |
 | `src/lib/store.ts` | Keadaan dokumen per jenis dan draf di `localStorage`. |
 | `src/lib/export` | PNG/JPG (rasterisasi SVG), metadata dpi, ZIP, file cadangan draf. |
 | `tests/unit`, `tests/e2e` | Vitest dan Playwright. |

@@ -23,6 +23,7 @@ export default function Page() {
         <li>Penyimpanan lokal juga menyimpan draf mana yang terakhir kamu buka untuk tiap jenis dokumen, serta format unduhan terakhir per jenis dokumen (misalnya PDF atau JPG) agar pilihan yang sama muncul lagi.</li>
         <li>Angka yang kamu ketik di Terbilang Rupiah diolah di browsermu. Angka itu tidak dikirim, tidak disimpan, dan hilang saat halamannya ditutup.</li>
         <li>Nomor dan pesan di Link WhatsApp diolah di browsermu dan tidak disimpan. Keduanya tertulis di dalam link yang dibuat, jadi WhatsApp menerimanya saat kamu menekan “Buka WhatsApp”, dan siapa pun yang mendapat link itu bisa membacanya.</li>
+        <li>Isi QR Code, termasuk sandi WiFi dan logo, diolah di browsermu. Semuanya tidak dikirim, tidak disimpan, dan hilang saat halamannya ditutup. Isinya tertulis di dalam gambar QR, jadi siapa pun yang memindainya bisa membacanya.</li>
       </ul>
       <h2>Kendali di tanganmu</h2>
       <p>Kamu bisa menghapus draf satu per satu di Draf Saya, atau menghapus semua draf kapan saja di bawah ini. “Hapus Semua Draf” menghapus semua draf beserta salinan draf lama. Menghapus data situs di pengaturan browser juga akan menghapusnya, dan browser bisa menghapusnya sendiri bila ruang penyimpanan hampir habis, jadi ekspor draf yang penting.</p>

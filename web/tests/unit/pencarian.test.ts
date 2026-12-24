@@ -45,6 +45,7 @@ describe('pencarian gabungan', () => {
       const e = suggest(q, ENTRIES).find((x) => x.kind === 'tool');
       expect(e, q).toMatchObject({ id: 'terbilang', href: '/tools/terbilang-rupiah/' });
     }
+    for (const [q, id] of [['link wa', 'whatsapp'], ['wa.me', 'whatsapp'], ['qr', 'qr'], ['barcode', 'qr'], ['wifi', 'qr']]) expect(suggest(q, ENTRIES)[0], q).toMatchObject({ kind: 'tool', id });
     expect(suggest('terbilang', ENTRIES)[0].kind).toBe('tool');
     expect(suggest('kuitansi', ENTRIES)[0]).toMatchObject({ kind: 'doc', id: 'kuitansi' });
     expect(suggest('', ENTRIES).every((e) => e.kind === 'doc')).toBe(true);
@@ -85,15 +86,15 @@ describe('tautan Tools baru muncul mulai 3 tool', async () => {
     for (let i = 0; i < 3; i++) expect(h).toContain(`href="/tools/tool-${i}`);
     expect(h).toMatch(daftar);
   });
-  it('kaki halaman: tautan Terbilang selalu ada, daftar tools mulai 3', () => {
+  it('kaki halaman: tautan tiap tool selalu ada, daftar tools mulai 3', () => {
     const f = (tools?: ToolDef[]) => renderToStaticMarkup(createElement(Footer, tools ? { tools } : {}));
-    expect(f()).toContain('href="/tools/terbilang-rupiah');
-    expect(f()).not.toMatch(daftar);
+    for (const t of TOOLS) expect(f()).toContain(`href="/tools/${t.slug}`);
+    expect(f()).toMatch(daftar);
+    expect(f(fake(2))).not.toMatch(daftar);
     expect(f(fake(3))).toMatch(daftar);
   });
-  it('sitemap saat ini: halaman Terbilang ada, /tools/ belum', () => {
+  it('sitemap saat ini: /tools/ dan semua halaman tool', () => {
     const L = sitemap().map((x) => x.url);
-    expect(L.some((u) => u.endsWith('/tools/terbilang-rupiah/'))).toBe(true);
-    expect(L.some((u) => u.endsWith('/tools/'))).toBe(false);
+    for (const p of ['/tools/', ...TOOLS.map((t) => `/tools/${t.slug}/`)]) expect(L.filter((u) => u.endsWith(p)), p).toHaveLength(1);
   });
 });

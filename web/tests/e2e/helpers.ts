@@ -11,7 +11,7 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.E2E_URL ? 
 export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/', '/draf/', '/tools/'];
 export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];
 /** Tools di /tools/<slug>/. */
-export const TOOL_SLUGS = ['terbilang-rupiah', 'link-whatsapp'];
+export const TOOL_SLUGS = ['terbilang-rupiah', 'link-whatsapp', 'qr-code'];
 export const TOOL_PAGES = TOOL_SLUGS.map((s) => `/tools/${s}/`);
 
 /** Host situs yang diuji: localhost, atau host dari E2E_URL saat menguji situs live (playwright.live.config.ts). */

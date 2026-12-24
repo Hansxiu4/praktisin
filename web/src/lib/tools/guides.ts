@@ -71,6 +71,34 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Apakah link ini punya masa berlaku?', 'Link tidak dibuat atau disimpan oleh Praktisin, sehingga tidak ada batas waktu dari kami. Link berhenti berguna bila nomornya tidak lagi dipakai.'],
     ],
   },
+  qr: {
+    title: 'QR Code Generator: Link, WhatsApp, WiFi',
+    desc: 'Buat QR code untuk link, teks, WhatsApp, atau WiFi. Atur warna, tambahkan logo dan ajakan, lalu unduh PNG, SVG, atau PDF A4 siap cetak.',
+    lead: 'Pilih jenis isinya, lihat hasilnya langsung, lalu unduh untuk layar atau cetak.',
+    heading: 'Cara membuat QR yang mudah dipindai',
+    partsTitle: 'Pilih jenis sesuai kebutuhan',
+    when: [
+      'QR memindahkan isi dari kertas ke HP tanpa mengetik: menu di meja, alamat toko di kemasan, atau sandi internet di ruang tamu.',
+      'Isi tersimpan langsung di dalam gambarnya. Tidak ada halaman perantara, sehingga isinya juga tidak bisa diganti setelah dicetak.',
+    ],
+    parts: [
+      ['Link', 'Untuk menu, katalog, formulir, atau peta. Alamat pendek menghasilkan kotak yang lebih besar dan lebih cepat terbaca.'],
+      ['WhatsApp', 'Membuka percakapan ke nomormu dengan pesan yang sudah terisi.'],
+      ['WiFi', 'HP tamu tersambung tanpa mengetik sandi. Tempel di dalam ruangan saja, karena siapa pun yang memindai bisa melihat sandinya.'],
+      ['Teks', 'Untuk nomor seri, kode barang, atau catatan singkat yang tetap terbaca tanpa internet.'],
+    ],
+    steps: [
+      'Pilih jenis isi dan lengkapi kolomnya. Gambar berubah selagi kamu mengetik.',
+      'Atur warna, logo, dan ajakan bila perlu. Kombinasi yang sulit dipindai ditolak.',
+      'Unduh PNG untuk layar, SVG untuk percetakan, atau PDF A4 untuk printer.',
+      'Coba pindai dengan dua HP berbeda sebelum mencetak banyak.',
+    ],
+    faq: [
+      ['Berapa ukuran cetak yang aman?', 'Untuk dipindai dari dekat, mulai dari lebar sekitar 3 cm. Poster yang dilihat dari jauh perlu lebih besar: kira-kira sepersepuluh jarak pindainya.'],
+      ['Kenapa isi lebih terbatas saat memakai logo?', 'Logo menutup sebagian kotak. Sebagai gantinya QR menyimpan data cadangan lebih banyak, sehingga ruang untuk isinya berkurang.'],
+      ['Apakah QR ini bisa kedaluwarsa?', 'Gambarnya tidak punya batas waktu. Yang bisa berhenti bekerja adalah tujuannya, misalnya halaman yang dihapus atau sandi yang diganti.'],
+    ],
+  },
 };
 
 export const toolGuideOf = (id: string): ToolGuideText => {

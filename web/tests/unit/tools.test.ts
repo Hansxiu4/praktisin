@@ -15,9 +15,9 @@ const fake = (n: number): ToolDef[] => Array.from({ length: n }, (_, i) => ({ ..
 
 describe('registry tools', () => {
   it('hanya tool yang benar-benar ada yang terdaftar', () => {
-    expect(TOOLS.map((t) => t.slug)).toEqual(['terbilang-rupiah', 'link-whatsapp']);
+    expect(TOOLS.map((t) => t.slug)).toEqual(['terbilang-rupiah', 'link-whatsapp', 'qr-code']);
     expect(getToolBySlug('terbilang-rupiah')?.id).toBe('terbilang');
-    expect(getToolBySlug('qr-code')).toBeUndefined();
+    expect(getToolBySlug('gabung-pdf')).toBeUndefined();
   });
 
   it('id dan slug unik, tidak bentrok dengan dokumen, dan rel menunjuk yang benar-benar ada', () => {
@@ -41,8 +41,8 @@ describe('registry tools', () => {
     expect([0, 1, 2, 3, 4].map((n) => toolsPublic(fake(n)))).toEqual([false, false, false, true, true]);
     expect(indexedToolPaths(fake(2))).toEqual(['/tools/tool-0/', '/tools/tool-1/']);
     expect(indexedToolPaths(fake(3))).toEqual(['/tools/', '/tools/tool-0/', '/tools/tool-1/', '/tools/tool-2/']);
-    expect(toolsPublic()).toBe(false);
-    expect(indexedToolPaths()).toEqual(['/tools/terbilang-rupiah/', '/tools/link-whatsapp/']);
+    expect(toolsPublic()).toBe(true);
+    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/']);
   });
 
   it('registry tidak menarik komponen, panduan, atau kode dokumen', () => {
@@ -80,6 +80,18 @@ describe('panduan tools', () => {
   it('terbilang: membahas kuitansi, invoice, dan cek', () => {
     const s = parts(toolGuideOf('terbilang')).join(' ');
     for (const k of [/kuitansi/i, /invoice/i, /\bcek\b/i]) expect(s).toMatch(k);
+  });
+
+  it('WhatsApp dan QR saling ditautkan, dan QR membahas keempat jenis isi', () => {
+    const rel = (id: string) => TOOLS.find((t) => t.id === id)!.rel.tools;
+    expect(rel('whatsapp')).toContain('qr');
+    expect(rel('qr')).toContain('whatsapp');
+    expect(toolGuideOf('qr').parts.map(([t]) => t).sort()).toEqual(['Link', 'Teks', 'WhatsApp', 'WiFi']);
+  });
+
+  it('tidak ada kalimat yang sama antar panduan tool', () => {
+    const L = TOOLS.flatMap((t) => parts(toolGuideOf(t.id)).flatMap((p) => p.split(/(?<=[.?!])\s+/)).filter((s) => words(s) > 3).map((s) => s.trim().toLowerCase()));
+    expect(L.filter((s, i) => L.indexOf(s) !== i)).toEqual([]);
   });
 
   it('tidak ada kalimat yang sama dengan panduan dokumen', () => {

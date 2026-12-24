@@ -39,7 +39,13 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'whatsapp', slug: 'link-whatsapp', live: true, name: 'Link WhatsApp', short: 'Link WhatsApp', icon: 'link', col: 'orange', group: 'teks',
     desc: 'Buat link wa.me dengan pesan pembuka, supaya pelanggan bisa langsung menghubungimu.',
     keys: 'wa wa.me chat tautan nomor hp pesan otomatis pelanggan',
-    rel: { tools: [], docs: ['invoice'] },
+    rel: { tools: ['qr'], docs: ['invoice'] },
+  },
+  {
+    id: 'qr', slug: 'qr-code', live: true, name: 'QR Code Generator', short: 'QR Code', icon: 'qr-code', col: 'violet', group: 'qr',
+    desc: 'Buat QR untuk link, teks, WhatsApp, atau WiFi, lalu unduh sebagai PNG, SVG, atau PDF.',
+    keys: 'barcode kode batang pindai scan wifi tautan menu stiker cetak',
+    rel: { tools: ['whatsapp'], docs: [] },
   },
 ];
 
