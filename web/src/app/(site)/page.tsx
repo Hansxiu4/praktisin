@@ -9,8 +9,10 @@ import { HeroSection } from '@/components/HeroSection';
 import { HomeBar } from '@/components/HomeBar';
 import { Icon } from '@/components/Icon';
 import { TemplateCard } from '@/components/TemplateCard';
+import { ToolsSection } from '@/components/tools/ToolsSection';
 import { C } from '@/lib/documents/shared';
 import { DOCS, docHref } from '@/lib/documents/registry';
+import { ENTRIES } from '@/lib/search-index';
 import { FAQ, SITE_DESC, SITE_NAME, SITE_URL, faqPlain } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -67,7 +69,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <FindSection />
+      <FindSection entries={ENTRIES} />
 
       <section className="sec wrap" aria-labelledby="h-pop">
         <div className="sec-h">
@@ -80,6 +82,8 @@ export default function HomePage() {
         </div>
         <div className="mid"><Link className="btn out" href="/dokumen/">Lihat Semua Dokumen</Link></div>
       </section>
+
+      <ToolsSection />
 
       <section className="sec wrap" id="cara-kerja" style={{ background: 'var(--bg2)' }} aria-labelledby="h-how">
         <div className="sec-h">

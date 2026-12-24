@@ -1,41 +1,39 @@
 'use client';
-/* Kotak pencarian dengan saran (combobox): sinonim, navigasi panah, Enter, dan Escape. */
+/* Kotak pencarian dokumen dan tools dengan saran (combobox): sinonim, navigasi panah, Enter, dan Escape. */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { docHref } from '@/lib/documents/registry';
-import type { DocDef } from '@/lib/documents/types';
-import { searchDocs } from '@/lib/search';
+import { KIND, suggest, type Entry } from '@/lib/search';
 import { DocIcon } from './DocIcon';
 import { Icon } from './Icon';
+import { ToolIcon } from './tools/ToolIcon';
 
 export interface SearchHandle { setQuery: (q: string) => void; focus: () => void }
 
-interface Props { id: string; inDialog?: boolean; onPick?: () => void }
+interface Props { id: string; entries: Entry[]; inDialog?: boolean; onPick?: () => void }
 
-export const DocumentSearch = forwardRef<SearchHandle, Props>(function DocumentSearch({ id, inDialog = false, onPick }, ref) {
+export const DocumentSearch = forwardRef<SearchHandle, Props>(function DocumentSearch({ id, entries, inDialog = false, onPick }, ref) {
   const router = useRouter();
   const inp = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
-  const L = searchDocs(q);
-  const n = Math.min(L.length, q.trim() ? 6 : 5);
-  const list = L.slice(0, n);
+  const list = suggest(q, entries);
+  const n = list.length;
 
   const draw = (v: string) => {
     setQ(v);
-    setAt(v.trim() && searchDocs(v).length ? 0 : -1);
+    setAt(v.trim() && suggest(v, entries).length ? 0 : -1);
     setOpen(true);
   };
   useImperativeHandle(ref, () => ({ setQuery: (v: string) => { inp.current?.focus(); draw(v); }, focus: () => inp.current?.focus() }));
 
-  const go = (D: DocDef) => {
+  const go = (D: Entry) => {
     setOpen(false);
     setQ('');
     onPick?.();
-    router.push(docHref(D));
+    router.push(D.href);
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -69,7 +67,7 @@ export const DocumentSearch = forwardRef<SearchHandle, Props>(function DocumentS
           type="text"
           role="combobox"
           autoComplete="off"
-          aria-label="Cari dokumen"
+          aria-label="Cari dokumen atau tools"
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -86,7 +84,7 @@ export const DocumentSearch = forwardRef<SearchHandle, Props>(function DocumentS
       </div>
       <div className="sug" hidden={!open}>
         {list.length ? (
-          <div role="listbox" id={listId} aria-label="Saran dokumen">
+          <div role="listbox" id={listId} aria-label="Saran pencarian">
             {list.map((D, i) => (
               <div
                 key={D.id}
@@ -97,11 +95,12 @@ export const DocumentSearch = forwardRef<SearchHandle, Props>(function DocumentS
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => go(D)}
               >
-                <DocIcon doc={D} size="s" />
+                {D.icon ? <ToolIcon tool={{ icon: D.icon, col: D.col }} size="s" /> : <DocIcon doc={D} size="s" />}
                 <div>
                   <b>{D.name}</b>
                   <small>{D.desc}</small>
                 </div>
+                <span className="knd">{KIND[D.kind]}</span>
               </div>
             ))}
           </div>

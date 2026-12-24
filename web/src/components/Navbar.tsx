@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { DOCS, docHref, getDoc } from '@/lib/documents/registry';
+import type { Entry } from '@/lib/search';
 import { BrandLogo } from './BrandLogo';
 import { DocIcon } from './DocIcon';
 import { DocumentSearch } from './DocumentSearch';
@@ -17,14 +17,22 @@ const MEGA: [string, string[]][] = [
   ['Pendidikan dan Administrasi', ['kuitansi', 'sertifikat', 'resmi']],
 ];
 
-export function Navbar() {
+/** Tautan di menu HP. */
+export const menuLinks = (tools: boolean): [string, string][] => [
+  ['/', 'Beranda'], ['/dokumen/', 'Semua Dokumen'], ['/template/', 'Template'], ...(tools ? [['/tools/', 'Tools'] as [string, string]] : []),
+  ['/#cara-kerja', 'Cara Kerja'], ['/#faq', 'FAQ'], ['/draf/', 'Draf Saya'],
+];
+
+/** entries dan tools dari SiteNav; tools: tautan ke /tools/ sudah boleh tampil. */
+export function Navbar({ entries, tools }: { entries: Entry[]; tools: boolean }) {
+  const docs = entries.filter((e) => e.kind === 'doc');
   const path = usePathname();
   const [mega, setMega] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { searchOpen, setSearchOpen, menuOpen, setMenuOpen } = useSiteUi();
   const hdr = useRef<HTMLElement>(null);
   const megaBtn = useRef<HTMLButtonElement>(null);
-  const cur = path === '/' ? 'beranda' : path.startsWith('/dokumen') ? 'dokumen' : path.startsWith('/template') ? 'template' : path.startsWith('/draf') ? 'draf' : '';
+  const cur = path === '/' ? 'beranda' : path.startsWith('/dokumen') ? 'dokumen' : path.startsWith('/template') ? 'template' : path.startsWith('/tools') ? 'tools' : path.startsWith('/draf') ? 'draf' : '';
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -70,6 +78,7 @@ export function Navbar() {
                 </button>
               </li>
               <li><Link href="/template/" aria-current={cur === 'template' ? 'page' : undefined}>Template</Link></li>
+              {tools ? <li><Link href="/tools/" aria-current={cur === 'tools' ? 'page' : undefined}>Tools</Link></li> : null}
               <li><Link href="/#cara-kerja">Cara Kerja</Link></li>
               <li><Link href="/#faq">FAQ</Link></li>
               <li><Link href="/draf/" aria-current={cur === 'draf' ? 'page' : undefined}>Draf Saya</Link></li>
@@ -86,8 +95,8 @@ export function Navbar() {
             {MEGA.map(([t, L]) => (
               <div key={t}>
                 <h3>{t}</h3>
-                {L.map((id) => getDoc(id)).filter((D) => !!D).map((D) => (
-                  <Link key={D.id} className="mrow" href={docHref(D)} onClick={close}>
+                {L.map((id) => docs.find((D) => D.id === id)).filter((D) => !!D).map((D) => (
+                  <Link key={D.id} className="mrow" href={D.href} onClick={close}>
                     <DocIcon doc={D} size="s" />
                     <span><b>{D.name}</b><small>{D.desc}</small></span>
                   </Link>
@@ -101,7 +110,7 @@ export function Navbar() {
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent id="dsearch" onClick={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>
           <DialogTitle className="sr">Cari dokumen</DialogTitle>
-          <DocumentSearch id="q-dlg" inDialog onPick={() => setSearchOpen(false)} />
+          <DocumentSearch id="q-dlg" entries={entries} inDialog onPick={() => setSearchOpen(false)} />
         </DialogContent>
       </Dialog>
 
@@ -114,15 +123,15 @@ export function Navbar() {
           </div>
           <nav aria-label="Navigasi seluler">
             <div className="gr">
-              {DOCS.map((D) => (
-                <Link key={D.id} className="mrow" href={docHref(D)} onClick={() => setMenuOpen(false)}>
+              {docs.map((D) => (
+                <Link key={D.id} className="mrow" href={D.href} onClick={() => setMenuOpen(false)}>
                   <DocIcon doc={D} size="s" />
                   <b>{D.short}</b>
                 </Link>
               ))}
             </div>
             <div className="ln">
-              {[['/', 'Beranda'], ['/dokumen/', 'Semua Dokumen'], ['/template/', 'Template'], ['/#cara-kerja', 'Cara Kerja'], ['/#faq', 'FAQ'], ['/draf/', 'Draf Saya']].map(([h, l]) => (
+              {menuLinks(tools).map(([h, l]) => (
                 <Link key={h} href={h} onClick={() => setMenuOpen(false)}>{l}</Link>
               ))}
             </div>

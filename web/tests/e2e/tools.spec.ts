@@ -37,6 +37,16 @@ for (const t of TOOLS)
     expect(kb, L.map(([f, n]) => `${f} ${n}`).join('\n')).toBeLessThanOrEqual(215);
   });
 
+test('halaman tools tidak memuat registry, mesin, atau store dokumen', () => {
+  // penanda: draf (lib/drafts), data contoh dan formulir (registry), validasi dan unduhan, pdf (engine)
+  const TANDA = ['praktisin.draf', 'PT Maju Bersama', 'Ruang untuk meterai', 'Unduhan dibatalkan', 'jspdf'];
+  const isi = (p: string) => scripts(html(p)).map((f) => readFileSync('out' + f, 'utf8')).join('\n');
+  const ada = (js: string) => TANDA.filter((s) => js.includes(s));
+  expect(ada(isi('/buat/invoice/')).length, 'penanda masih berlaku').toBeGreaterThanOrEqual(4);
+  for (const p of ['/tools/', ...TOOLS.map(toolHref)]) expect(ada(isi(p)), p).toEqual([]);
+  expect(isi(URL_T), 'terbilang() milik kuitansi dipakai').toContain('nominal terlalu besar');
+});
+
 test('halaman tool: H1, lead, formulir, dan panduan ada di HTML sebelum JavaScript', () => {
   for (const t of TOOLS) {
     const h = html(toolHref(t)), v = visible(h), g = TOOL_GUIDES[t.id];

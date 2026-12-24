@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
 import { Icon } from '@/components/Icon';
-import { Navbar } from '@/components/Navbar';
+import { SiteNav } from '@/components/SiteNav';
 
 export const metadata: Metadata = { title: 'Halaman tidak ditemukan', robots: { index: false } };
 
@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <>
       <a className="skip" href="#utama">Lewati ke konten utama</a>
-      <Navbar />
+      <SiteNav />
       <main id="utama" tabIndex={-1} style={{ outline: 0 }}>
         <div className="ph wrap" style={{ paddingBottom: 96 }}>
           <h1>Halaman tidak ditemukan</h1>

@@ -2,7 +2,8 @@
 /* Direktori semua generator: pencarian dan filter kategori. */
 import { useRef, useState } from 'react';
 import { CATS } from '@/lib/documents/shared';
-import { searchDocs } from '@/lib/search';
+import { DOCS } from '@/lib/documents/registry';
+import { rank } from '@/lib/search';
 import { BASE_PATH } from '@/lib/site';
 import { Crumb } from './Crumb';
 import { DocumentCard } from './DocumentCard';
@@ -12,7 +13,7 @@ export function DocumentDirectory({ initialCat = '' }: { initialCat?: string }) 
   const [q, setQ] = useState('');
   const [cat, setCat] = useState(initialCat);
   const inp = useRef<HTMLInputElement>(null);
-  const L = searchDocs(q).filter((D) => !cat || D.cat.includes(cat as never));
+  const L = rank(q, DOCS).filter((D) => !cat || D.cat.includes(cat as never));
   const on = q || cat;
   const pick = (c: string) => {
     setCat(c);

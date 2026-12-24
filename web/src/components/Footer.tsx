@@ -1,9 +1,10 @@
 /* Kaki halaman. Tautan "Hubungi Kami" hanya tampil bila NEXT_PUBLIC_CONTACT_EMAIL diisi. */
 import Link from 'next/link';
 import { CONTACT_EMAIL } from '@/lib/site';
+import { toolHref, TOOLS, toolsPublic, type ToolDef } from '@/lib/tools/registry';
 import { BrandLogo } from './BrandLogo';
 
-export function Footer() {
+export function Footer({ tools = TOOLS }: { tools?: ToolDef[] }) {
   return (
     <footer className="foot dark" id="foot">
       <div className="wrap">
@@ -21,6 +22,8 @@ export function Footer() {
               <li><Link href="/buat/invoice/">Invoice Generator</Link></li>
               <li><Link href="/buat/kuitansi/">Kuitansi</Link></li>
               <li><Link href="/buat/surat-penawaran/">Surat Penawaran</Link></li>
+              {tools.map((t) => <li key={t.id}><Link href={toolHref(t)}>{t.short}</Link></li>)}
+              {toolsPublic(tools) ? <li><Link href="/tools/">Semua Tools</Link></li> : null}
             </ul>
           </div>
           <div>
