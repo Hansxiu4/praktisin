@@ -180,3 +180,22 @@ test('kurang dari 3 tool: /tools/ bisa dibuka tetapi noindex, tidak ditautkan da
   expect(map).toContain('/tools/terbilang-rupiah/</loc>');
   expect(map).not.toContain('/tools/</loc>');
 });
+
+test('navbar tetap muat saat tautan Tools ditambahkan (1021 sampai 1440 px)', async ({ page }) => {
+  await page.goto(at('/'));
+  // tautan ini baru dirender mulai 3 tool; di sini disisipkan di tempat yang sama dengan Navbar.tsx
+  await page.evaluate(() => {
+    const li = document.querySelector('#nav nav a[href$="/template/"]')!.parentElement!, n = li.cloneNode(true) as HTMLElement;
+    n.querySelector('a')!.textContent = 'Tools';
+    li.after(n);
+  });
+  for (const w of [1021, 1100, 1200, 1201, 1440]) {
+    await page.setViewportSize({ width: w, height: 700 });
+    const [kiri, a, b, kanan] = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return [r('#nav .logo').right, r('#nav nav').left, r('#nav nav').right, r('#nav .end').left];
+    });
+    expect(a, `${w}px logo`).toBeGreaterThanOrEqual(kiri);
+    expect(b, `${w}px tombol`).toBeLessThanOrEqual(kanan);
+  }
+});

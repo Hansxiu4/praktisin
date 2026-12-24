@@ -312,6 +312,8 @@ input[type=range]{width:100%;accent-color:var(--indigo);height:32px}
 #hbar{position:fixed;inset:auto 0 0;z-index:35;display:none;gap:10px;background:#fff;border-top:1px solid var(--line);padding:10px 16px max(10px,env(safe-area-inset-bottom))}#hbar .pri{flex:1}
 
 @media(max-width:1180px){.dform{padding:14px 12px}.stage .doc{margin-left:-24%}}
+/* tujuh menu (dengan Tools) hanya muat di laptop kecil bila jaraknya lebih rapat */
+@media(max-width:1200px){.nav nav ul:has(>:nth-child(7)) :is(a,button){padding-inline:6px}.nav>div:first-child:has(nav li:nth-child(7)){grid-template-columns:auto 1fr auto}.nav nav:has(li:nth-child(7)){justify-self:center}}
 @media(max-width:1020px){
  .nav nav,.nav .btn{display:none}.nav>div:first-child{grid-template-columns:1fr auto;height:68px}.burger{display:grid}.mega{display:none}.tool{top:68px}
  .hero .field{inset:0 0 min(38%,400px) 0;--f:clamp(56px,13vw,110px)}.demo{margin-right:auto!important}.hero .in{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(35px,7.6vw,60px)}.demo{max-width:720px;width:100%;margin-inline:auto}
