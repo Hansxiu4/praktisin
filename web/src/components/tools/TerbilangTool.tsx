@@ -1,16 +1,15 @@
 'use client';
 /* Terbilang Rupiah. Angka hanya ada di memori komponen ini: tidak dikirim, tidak disimpan, tidak masuk URL.
    Karena itu tidak ada <form> dan kolom nominal tidak punya name (Enter sebelum JavaScript siap akan menulisnya ke URL).
-   Isian dibaca dari DOM, bukan dikendalikan React, agar ketikan sebelum hidrasi tidak hilang. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+   Isian dibaca dari DOM, bukan dikendalikan React, agar ketikan sebelum hidrasi tidak hilang. Pakai onInput, bukan onChange:
+   React melewatkan onChange bila isinya kembali sama sesudah diubah lewat setRangeText. */
+import { useCallback, useRef, useState } from 'react';
 import { bacaAngka, type Bacaan } from '@/lib/tools/terbilang/baca';
 import { tulisAngka, tulisTerbilang, type Gaya, type Pilihan } from '@/lib/tools/terbilang/tulis';
 import { Icon } from '../Icon';
-import { useToast } from '../Toaster';
+import { SalinManual, useSalin, useTenang } from './bersama';
 
 const GAYA: [Gaya, string][] = [['awal', 'Kapital di awal'], ['besar', 'HURUF BESAR SEMUA'], ['kecil', 'huruf kecil semua']];
-/** Jeda setelah ketikan terakhir sebelum galat ditampilkan dan hasil dibacakan pembaca layar. */
-const JEDA = 700;
 
 interface Isi extends Pilihan { teks: string }
 const AWAL: Isi = { teks: '', rupiah: true, gaya: 'awal' };
@@ -22,34 +21,17 @@ const bacaIsi = (box: HTMLElement): Isi => ({
 });
 const umumkan = (r: Bacaan, o: Pilihan) => (r.jenis === 'angka' ? tulisTerbilang(r, o) : r.jenis === 'galat' ? `${r.pesan} ${r.contoh}` : '');
 
-/** Cadangan bila browser menolak papan klip: teksnya ditampilkan dan sudah terpilih. */
-function SalinManual({ teks }: { teks: string }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { ref.current?.focus(); ref.current?.select(); }, []);
-  return (
-    <div className="tb-man">
-      <label htmlFor="t-manual">Browser menolak menyalin otomatis. Teks ini sudah dipilih: tekan Ctrl+C (Cmd+C di Mac), atau tahan teksnya lalu pilih Salin.</label>
-      <textarea ref={ref} id="t-manual" className="inp" readOnly rows={3} value={teks} />
-    </div>
-  );
-}
-
 export function TerbilangTool() {
-  const toast = useToast();
+  const { salin, manual, tutup } = useSalin();
   const box = useRef<HTMLDivElement | null>(null);
   const [isi, setIsi] = useState(AWAL);
   /** isian terakhir yang sudah berhenti diketik */
-  const [tenang, setTenang] = useState(AWAL);
-  const [manual, setManual] = useState('');
+  const [tenang, setTenang] = useTenang(isi);
 
   const pasang = useCallback((el: HTMLDivElement | null) => {
     box.current = el;
     if (el) setIsi(bacaIsi(el));
   }, []);
-  useEffect(() => {
-    const t = setTimeout(() => setTenang(isi), JEDA);
-    return () => clearTimeout(t);
-  }, [isi]);
 
   const r = bacaAngka(isi.teks);
   const galat = r.jenis === 'galat' && tenang === isi ? r : null;
@@ -58,7 +40,7 @@ export function TerbilangTool() {
 
   const ubah = () => {
     setIsi(bacaIsi(box.current!));
-    setManual('');
+    tutup();
   };
   /** Sisipkan teks di posisi kursor (tombol koma dan tempelan beberapa baris). */
   const sisip = (s: string) => {
@@ -74,18 +56,9 @@ export function TerbilangTool() {
     e.preventDefault();
     sisip(s.trim().replace(/\s*[\r\n\t]\s*/g, ' '));
   };
-  const salin = async (nama: string, teks: string) => {
-    setManual('');
-    try {
-      await navigator.clipboard.writeText(teks);
-      toast(`${nama} disalin.`);
-    } catch {
-      setManual(teks);
-    }
-  };
 
   return (
-    <div className="tb" ref={pasang} onChange={ubah}>
+    <div className="tb" ref={pasang} onInput={ubah}>
       <div className="tb-in">
         <label htmlFor="t-angka">Nominal dalam angka</label>
         <div className="tb-box">

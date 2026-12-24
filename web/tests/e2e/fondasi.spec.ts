@@ -169,7 +169,7 @@ test('pencarian: tool dan dokumen tampil dengan label jenis, Enter membuka tool'
 test('kurang dari 3 tool: /tools/ bisa dibuka tetapi noindex, tidak ditautkan dari navbar, menu, atau beranda', async ({ page, request }) => {
   await page.goto(at('/tools/'));
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
-  await expect(page.locator('#tgrid .dc')).toHaveCount(1);
+  await expect(page.locator('#tgrid .dc')).toHaveCount(2);
   await expect(page.locator('main')).not.toContainText(/segera/i);
   await page.locator('#tgrid').getByRole('link', { name: /Terbilang Rupiah/ }).click();
   await expect(page).toHaveURL(at('/tools/terbilang-rupiah/'));

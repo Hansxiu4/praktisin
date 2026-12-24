@@ -14,8 +14,8 @@ const words = (s: string) => (s.match(/[\p{L}\p{N}][\p{L}\p{N}\-/.]*/gu) || []).
 const fake = (n: number): ToolDef[] => Array.from({ length: n }, (_, i) => ({ ...TOOLS[0], id: 't' + i, slug: 'tool-' + i }));
 
 describe('registry tools', () => {
-  it('hanya Terbilang Rupiah yang terdaftar', () => {
-    expect(TOOLS.map((t) => t.slug)).toEqual(['terbilang-rupiah']);
+  it('hanya tool yang benar-benar ada yang terdaftar', () => {
+    expect(TOOLS.map((t) => t.slug)).toEqual(['terbilang-rupiah', 'link-whatsapp']);
     expect(getToolBySlug('terbilang-rupiah')?.id).toBe('terbilang');
     expect(getToolBySlug('qr-code')).toBeUndefined();
   });
@@ -42,7 +42,7 @@ describe('registry tools', () => {
     expect(indexedToolPaths(fake(2))).toEqual(['/tools/tool-0/', '/tools/tool-1/']);
     expect(indexedToolPaths(fake(3))).toEqual(['/tools/', '/tools/tool-0/', '/tools/tool-1/', '/tools/tool-2/']);
     expect(toolsPublic()).toBe(false);
-    expect(indexedToolPaths()).toEqual(['/tools/terbilang-rupiah/']);
+    expect(indexedToolPaths()).toEqual(['/tools/terbilang-rupiah/', '/tools/link-whatsapp/']);
   });
 
   it('registry tidak menarik komponen, panduan, atau kode dokumen', () => {

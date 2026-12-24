@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 
 const VIEWS: Record<string, React.ComponentType> = {
   terbilang: dynamic(() => import('./TerbilangTool').then((m) => m.TerbilangTool)),
+  whatsapp: dynamic(() => import('./WhatsappTool').then((m) => m.WhatsappTool)),
 };
 
 export function ToolView({ id }: { id: string }) {

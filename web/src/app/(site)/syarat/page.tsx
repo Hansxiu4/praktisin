@@ -17,6 +17,7 @@ export default function Page() {
       <p>Kamu bertanggung jawab atas kebenaran data, angka, dan pernyataan di dalam dokumen yang kamu buat. Periksa kembali setiap dokumen sebelum dikirim atau ditandatangani.</p>
       <h2>Hasil tools</h2>
       <p>Cocokkan hasil Terbilang Rupiah dengan nominal aslinya sebelum menyalinnya ke kuitansi, invoice, atau cek.</p>
+      <p>Coba buka link WhatsApp sebelum membagikannya. Praktisin memeriksa penulisan nomor, bukan apakah nomor itu terdaftar atau milik siapa. Praktisin tidak berafiliasi dengan WhatsApp. Jangan memakai link untuk mengirim pesan massal yang tidak diminta atau menyamar sebagai pihak lain.</p>
       <h2>Penggunaan yang tidak diperbolehkan</h2>
       <ul>
         <li>Membuat dokumen palsu atau dokumen yang mengatasnamakan pihak lain tanpa izin.</li>

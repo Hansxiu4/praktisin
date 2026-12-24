@@ -35,6 +35,12 @@ const ALL_TOOLS: ToolDef[] = [
     keys: 'angka huruf kata ejaan nominal uang konversi pengubah sen',
     rel: { tools: [], docs: ['kuitansi'] },
   },
+  {
+    id: 'whatsapp', slug: 'link-whatsapp', live: true, name: 'Link WhatsApp', short: 'Link WhatsApp', icon: 'link', col: 'orange', group: 'teks',
+    desc: 'Buat link wa.me dengan pesan pembuka, supaya pelanggan bisa langsung menghubungimu.',
+    keys: 'wa wa.me chat tautan nomor hp pesan otomatis pelanggan',
+    rel: { tools: [], docs: ['invoice'] },
+  },
 ];
 
 export const TOOLS: ToolDef[] = ALL_TOOLS.filter((t) => t.live);

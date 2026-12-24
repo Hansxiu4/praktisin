@@ -47,7 +47,7 @@ export default async function Page({ params }: Props) {
           <div className="tp-c">
             <noscript><p className="nojs">Tool ini membutuhkan JavaScript. Aktifkan JavaScript di pengaturan browser, lalu muat ulang halaman. Panduan di bawah tetap bisa dibaca.</p></noscript>
             <ToolView id={T.id} />
-            <p className="tp-p"><Icon name="shield-check" /> Diolah di browsermu. Isianmu tidak dikirim dan tidak disimpan.</p>
+            <p className="tp-p"><Icon name="shield-check" /> {g.privasi ?? 'Diolah di browsermu. Isianmu tidak dikirim dan tidak disimpan.'}</p>
           </div>
         </div>
       </section>

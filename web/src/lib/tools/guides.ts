@@ -9,6 +9,8 @@ export interface ToolGuideText extends Guide {
   /** judul panduan dan judul bagian `parts` */
   heading: string;
   partsTitle: string;
+  /** pengganti kalimat privasi di bawah tool, bila sebagian isian memang keluar dari halaman atas perintah pengguna */
+  privasi?: string;
 }
 
 export const TOOL_GUIDES: Record<string, ToolGuideText> = {
@@ -38,6 +40,35 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Seribu atau satu ribu?', 'Pakai seribu untuk 1.000, seratus untuk 100, dan sepuluh untuk 10. Mulai dari 2.000 sebutkan angkanya: dua ribu, tiga ribu, dan seterusnya.'],
       ['Kapan sebaiknya memakai huruf besar semua?', 'Saat formulir memintanya, atau saat tulisan tangan perlu lebih mudah dibaca. Untuk kuitansi dan invoice biasa, kapital di awal kalimat sudah cukup.'],
       ['Berapa nominal terbesar yang bisa diubah?', 'Sampai 999.999.999.999.999 atau ratusan triliun rupiah. Angka negatif ditolak karena jumlah pembayaran ditulis tanpa tanda minus.'],
+    ],
+  },
+  whatsapp: {
+    title: 'Link WhatsApp: Buat Link wa.me Gratis',
+    desc: 'Buat link wa.me dari nomor HP, lengkap dengan pesan pembuka. Salin untuk bio Instagram, katalog, atau invoice, tanpa menyimpan nomor lebih dulu.',
+    lead: 'Isi nomor dan pesan pembuka, lalu bagikan hasilnya. Pelanggan tinggal mengetuk untuk menghubungimu.',
+    heading: 'Cara membuat link WhatsApp',
+    partsTitle: 'Tempat memasang link',
+    privasi: 'Diolah di browsermu dan tidak disimpan. Nomor dan pesan baru sampai ke WhatsApp saat link itu dibuka.',
+    when: [
+      'Link WhatsApp membuka percakapan dengan nomormu tanpa pelanggan perlu menyimpan kontak. Pesan pembukanya sudah terisi, jadi mereka cukup menekan kirim.',
+      'Cocok untuk toko online, jasa, atau panitia acara yang sering menerima pertanyaan serupa.',
+    ],
+    parts: [
+      ['Bio media sosial', 'Pakai pesan umum seperti “Halo, saya mau tanya soal produknya”. Kamu langsung tahu orang itu datang dari profilmu.'],
+      ['Katalog atau marketplace pribadi', 'Buat satu link untuk tiap barang dan sebut nama barangnya di pesan, supaya kamu tidak perlu bertanya ulang.'],
+      ['Invoice', 'Kirim link konfirmasi pembayaran bersama tagihan. Sediakan tempat untuk nomor invoice dan nama pengirim.'],
+      ['Poster dan kemasan', 'Link panjang sulit diketik dari kertas. Ubah menjadi kode yang bisa dipindai kamera HP.'],
+    ],
+    steps: [
+      'Ketik nomor dengan awalan 08 atau +62. Nomor luar negeri diawali tanda + dan kode negaranya.',
+      'Tulis pesan pembuka atau pilih salah satu contoh, lalu sesuaikan.',
+      'Baca pratinjau. Kata di antara tanda bintang akan tampil tebal.',
+      'Tekan Buka WhatsApp untuk mencoba, kemudian Salin Link dan pasang di tempat yang kamu mau.',
+    ],
+    faq: [
+      ['Apakah nomor saya terlihat orang lain?', 'Ya. Nomor tertulis di dalam link, jadi siapa pun yang menerimanya bisa membacanya. Pakai nomor usaha bila tidak ingin membagikan nomor pribadi.'],
+      ['Kenapa muncul keterangan nomor tidak ada di WhatsApp?', 'Alat ini hanya memeriksa cara penulisan, bukan pendaftaran. Cocokkan lagi angkanya, lalu pastikan nomor itu aktif di WhatsApp.'],
+      ['Apakah link ini punya masa berlaku?', 'Link tidak dibuat atau disimpan oleh Praktisin, sehingga tidak ada batas waktu dari kami. Link berhenti berguna bila nomornya tidak lagi dipakai.'],
     ],
   },
 };

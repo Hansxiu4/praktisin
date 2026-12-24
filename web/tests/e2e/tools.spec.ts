@@ -162,6 +162,9 @@ test('tempel: spasi Excel dan baris baru; dua sel tidak digabung menjadi satu an
   await expect(angka(page)).toHaveValue('1500 2000');
   await expect(hasil(page)).toHaveText('Hasilnya muncul di sini.');
   await expect(page.locator('#t-info')).toContainText('lebih dari satu angka');
+  // mengosongkan kolom sesudah tempelan yang disisipkan lewat kode tetap terbaca
+  await angka(page).fill('');
+  await expect(page.locator('#t-info')).toHaveText('Titik untuk ribuan, koma untuk sen.');
 });
 
 test('salin: isi papan klip, pemberitahuan, dan cadangan bila ditolak', async ({ page, context }) => {
