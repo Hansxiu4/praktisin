@@ -8,6 +8,9 @@ const VIEWS: Record<string, React.ComponentType> = {
   terbilang: dynamic(() => import('./TerbilangTool').then((m) => m.TerbilangTool)),
   whatsapp: dynamic(() => import('./WhatsappTool').then((m) => m.WhatsappTool)),
   qr: dynamic(() => import('./QrTool').then((m) => m.QrTool)),
+  pngjpg: dynamic(() => import('./KonversiTool').then((m) => m.PngKeJpg)),
+  jpgpng: dynamic(() => import('./KonversiTool').then((m) => m.JpgKePng)),
+  gambarpdf: dynamic(() => import('./GambarPdfTool').then((m) => m.GambarPdfTool)),
 };
 
 export function ToolView({ id }: { id: string }) {

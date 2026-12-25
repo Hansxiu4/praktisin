@@ -95,10 +95,21 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     keamanan pemindaian (margin 4 modul, kontras 4,5, koreksi M 300 byte, atau H 100 byte dan logo 20%) dijaga di `gambar.ts`:
     jangan dilonggarkan tanpa membaca ulang hasilnya di `tests/e2e/qr.spec.ts` (ZXing, wasm lokal, hanya untuk uji).
   - `lib/tools/titipan.ts`: memindahkan isian antartool lewat memori, sekali ambil. Jangan lewat URL atau penyimpanan browser.
+  - `lib/tools/gambar/`: PNG ke JPG, JPG ke PNG, dan Gambar ke PDF. Janjinya: resolusi tidak pernah berubah dan gambar tidak dikompres
+    ulang bila tidak perlu. `jenis.ts` (jenis dari isi file, pesan penolakan), `jpg.ts` dan `png.ts` dan `webp.ts` (struktur, buang metadata
+    tanpa menyentuh data gambar), `exif.ts` (orientasi diterapkan sendiri lewat matriks, bukan oleh browser), `icc.ts`, `batas.ts` (sama
+    dengan `accept` di registry), `periksa.ts` (50 MP dihitung dari header), `pdf.ts` (JPG dan PNG tanpa alfa masuk apa adanya;
+    `@cantoo/pdf-lib` hanya penulis objek, jangan memakai `embedJpg`/`embedPng`: profil warna dan 16 bit hilang), `proses.ts` (canvas;
+    canvas kosong atau tidak sanggup menjadi galat file, tidak pernah diperkecil), `gambar.worker.ts`, dan `klien.ts` (`Pekerja`: Batal
+    = `terminate`; tanpa OffscreenCanvas proses yang sama berjalan di halaman).
+  - `components/tools/berkas.tsx`: `usePekerja`, `useBerkas`, `useKerja`, `FileDrop`, `FileList`, `Progress`, `ResultPanel` (kelas CSS `bk-*`)
+    untuk semua tool yang menerima file. File berpindah antartool lewat `titipBerkas`/`ambilBerkas` di `titipan.ts`.
   - `components/tools/bersama.tsx`: `useSalin`, `SalinManual`, `useTenang`. Isian dibaca dari DOM lewat `onInput`, bukan
     `onChange` (React melewatkan `onChange` sesudah `setRangeText`).
 - `components/DocProviders.tsx` (DownloadProvider, LeaveGuard, DraftNotices) dipasang di layout `(site)` dan `buat`, **bukan** di
   layout akar atau `tools`. Peringatan tutup tab ada di `UnloadGuard` (layout akar) lewat `lib/unsaved.ts`, yang diisi `store.ts`.
+- Toast: aturan daftarnya di `lib/toast.ts` (pesan sama diperbarui di tempat; pesan dengan tombol tidak pernah tergusur).
+- Kaki halaman menampilkan 4 tool pertama dan beranda 6 (urutan `ALL_TOOLS`); `/tools/` memuat semuanya per kelompok (`toolGroups`).
 - Pencarian: `lib/search.ts` murni (`rank`, `suggest`); entri dokumen dan tools dibuat `lib/search-index.ts` di server dan diteruskan
   sebagai prop oleh `SiteNav` dan beranda. Navbar dan `DocumentSearch` tidak boleh mengimpor registry dokumen.
 - `lib/export/share.ts`: `canShareFiles`, `shareFiles` (menu berbagi perangkat).
@@ -112,6 +123,7 @@ npm run typecheck
 npm test               # Vitest
 npm run build          # ekspor statis ke out/
 npm run test:e2e       # Playwright pada out/ (port 4173); selalu build dulu
+npx playwright test -c playwright.webkit.config.ts   # tool gambar di WebKit (tidak di CI)
 npm start              # sajikan out/ di http://localhost:3000
 ```
 

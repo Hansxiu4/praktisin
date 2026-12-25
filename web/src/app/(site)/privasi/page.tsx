@@ -24,6 +24,7 @@ export default function Page() {
         <li>Angka yang kamu ketik di Terbilang Rupiah diolah di browsermu. Angka itu tidak dikirim, tidak disimpan, dan hilang saat halamannya ditutup.</li>
         <li>Nomor dan pesan di Link WhatsApp diolah di browsermu dan tidak disimpan. Keduanya tertulis di dalam link yang dibuat, jadi WhatsApp menerimanya saat kamu menekan “Buka WhatsApp”, dan siapa pun yang mendapat link itu bisa membacanya.</li>
         <li>Isi QR Code, termasuk sandi WiFi dan logo, diolah di browsermu. Semuanya tidak dikirim, tidak disimpan, dan hilang saat halamannya ditutup. Isinya tertulis di dalam gambar QR, jadi siapa pun yang memindainya bisa membacanya.</li>
+        <li>Gambar yang kamu pilih di PNG ke JPG, JPG ke PNG, dan Gambar ke PDF diolah di memori browsermu. File dan namanya tidak dikirim, tidak disimpan di IndexedDB atau penyimpanan lokal, dan hilang saat halamannya ditutup. Lokasi GPS, info kamera, dan komentar di dalam foto tidak ikut ke file hasil. Yang terlihat di gambar, seperti wajah atau alamat, tetap ada.</li>
       </ul>
       <h2>Kendali di tanganmu</h2>
       <p>Kamu bisa menghapus draf satu per satu di Draf Saya, atau menghapus semua draf kapan saja di bawah ini. “Hapus Semua Draf” menghapus semua draf beserta salinan draf lama. Menghapus data situs di pengaturan browser juga akan menghapusnya, dan browser bisa menghapusnya sendiri bila ruang penyimpanan hampir habis, jadi ekspor draf yang penting.</p>

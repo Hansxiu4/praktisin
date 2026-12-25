@@ -99,6 +99,93 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Apakah QR ini bisa kedaluwarsa?', 'Gambarnya tidak punya batas waktu. Yang bisa berhenti bekerja adalah tujuannya, misalnya halaman yang dihapus atau sandi yang diganti.'],
     ],
   },
+  pngjpg: {
+    title: 'PNG ke JPG: Resolusi Tetap, Gratis',
+    desc: 'Ubah PNG ke JPG kualitas tertinggi tanpa mengubah resolusi. Bisa banyak file sekaligus, latar transparan bisa dipilih, dan gambar tidak dikirim ke server.',
+    lead: 'Resolusi tetap, kualitas tertinggi. Pilih satu atau banyak PNG, lalu unduh hasilnya.',
+    heading: 'Cara mengubah PNG menjadi JPG',
+    partsTitle: 'Kapan memakai JPG',
+    privasi: 'Diolah di browsermu. Gambar tidak dikirim dan tidak disimpan.',
+    when: [
+      'Tangkapan layar dan ekspor dari aplikasi desain sering berupa PNG yang besar. Sebagian formulir lamaran, marketplace, dan portal pendaftaran hanya menerima JPG.',
+      'Alat ini mengganti formatnya saja. Lebar dan tinggi gambar tidak disentuh.',
+    ],
+    parts: [
+      ['Foto', 'JPG dirancang untuk gradasi warna yang halus. Ukurannya jauh lebih kecil, sedangkan bedanya sulit terlihat.'],
+      ['Tangkapan layar berisi teks', 'Pilih kualitas tertinggi supaya tepi huruf tetap rapi. Bila tempat tujuannya menerima PNG, lebih baik biarkan sebagai PNG.'],
+      ['Logo transparan', 'JPG tidak mengenal bagian tembus pandang. Tentukan warna latarnya, misalnya putih untuk kertas.'],
+      ['Gambar yang masih akan diedit', 'Simpan PNG aslinya. Setiap penyimpanan JPG membuang sedikit data lagi.'],
+    ],
+    steps: [
+      'Tekan Pilih File PNG atau seret gambarnya ke halaman.',
+      'Biarkan kualitas tertinggi, atau pilih file lebih kecil untuk dikirim lewat chat.',
+      'Bila ada bagian transparan, atur warna latarnya.',
+      'Tekan Ubah ke JPG, lalu unduh satu per satu atau semuanya dalam ZIP.',
+    ],
+    faq: [
+      ['Apakah kualitasnya persis sama?', 'Tidak persis. JPG selalu membuang sedikit data, tetapi pada kualitas tertinggi selisihnya sangat kecil. Jumlah pikselnya tidak berubah.'],
+      ['Kenapa hasil JPG malah lebih besar?', 'Gambar dengan sedikit warna, seperti diagram, sudah sangat padat sebagai PNG. Pakai pilihan file lebih kecil atau tetap gunakan PNG.'],
+      ['Berapa banyak gambar sekali proses?', 'Sampai 20 file, dengan total 100 MB. Satu gambar boleh sampai 25 MB dan 50 megapiksel.'],
+    ],
+  },
+  jpgpng: {
+    title: 'JPG ke PNG: Resolusi Tetap, Gratis',
+    desc: 'Ubah JPG atau JPEG ke PNG dengan resolusi tetap dan tanpa kehilangan detail. Banyak file sekaligus, langsung di browser, gambar tidak dikirim ke server.',
+    lead: 'Resolusi tetap dan setiap piksel dipertahankan. Pilih fotonya, lalu unduh sebagai PNG.',
+    heading: 'Cara mengubah JPG menjadi PNG',
+    partsTitle: 'Kapan memakai PNG',
+    privasi: 'Diolah di browsermu. Gambar tidak dikirim dan tidak disimpan.',
+    when: [
+      'PNG menyimpan gambar tanpa membuang data. Format ini cocok bila gambar akan disunting berkali-kali atau aplikasi tujuannya menolak JPG.',
+      'Perlu diingat, mengganti format tidak memperbaiki foto yang sudah buram atau pecah.',
+    ],
+    parts: [
+      ['Bahan desain', 'Ubah sekali di awal, kemudian sunting dan simpan sebagai PNG. Gambarnya tidak menurun lagi setiap kali disimpan.'],
+      ['Tanda tangan atau stempel', 'Mulai dari PNG, lalu hapus latarnya di aplikasi desain. Alat ini sendiri tidak membuat latar menjadi transparan.'],
+      ['Gambar berisi teks', 'Tepi huruf tidak bertambah kabur pada penyimpanan berikutnya.'],
+      ['Foto untuk dikirim', 'Tetap pakai JPG. Versi PNG bisa beberapa kali lebih berat tanpa terlihat lebih bagus.'],
+    ],
+    steps: [
+      'Pilih foto JPG atau JPEG dari perangkatmu.',
+      'Periksa resolusi yang tampil di bawah nama tiap file.',
+      'Tekan Ubah ke PNG dan tunggu sampai selesai. Tombol Batal tersedia selama proses.',
+      'Bandingkan ukuran sebelum dan sesudahnya, kemudian unduh.',
+    ],
+    faq: [
+      ['Kenapa file PNG jadi besar?', 'JPG membuang data yang kurang terlihat, sedangkan PNG menyimpan semuanya. Foto dengan banyak detail menghasilkan file yang paling besar.'],
+      ['Apakah foto menjadi lebih tajam?', 'Tidak. Hasilnya sama dengan tampilan JPG aslinya, termasuk bercak kompresi yang sudah ada.'],
+      ['Foto dari HP miring, apakah ikut miring?', 'Arah foto mengikuti yang kamu lihat di galeri. Info kamera dan lokasi tidak ikut ke file PNG.'],
+    ],
+  },
+  gambarpdf: {
+    title: 'Gambar ke PDF: Satukan JPG dan PNG',
+    desc: 'Satukan foto JPG, PNG, dan WebP menjadi satu PDF. Resolusi tetap, JPG tidak dikompres ulang, urutan bisa diatur, dan data lokasi foto dibuang.',
+    lead: 'Resolusi tetap dan JPG tidak dikompres ulang. Susun urutannya, lalu unduh satu PDF.',
+    heading: 'Cara membuat PDF dari gambar',
+    partsTitle: 'Pengaturan yang pas',
+    privasi: 'Diolah di browsermu. Gambar tidak dikirim dan tidak disimpan.',
+    when: [
+      'Panitia, HRD, dan bagian keuangan biasanya meminta satu lampiran, bukan belasan foto terpisah. PDF menjaga urutannya dan mudah dicetak.',
+      'Pakai untuk foto ijazah, struk belanja, halaman buku tulis, atau bukti serah terima barang.',
+    ],
+    parts: [
+      ['Berkas lamaran', 'Pilih A4 tegak dengan margin kecil. Urutkan surat lamaran, CV, lalu ijazah dan lampiran lain.'],
+      ['Dokumen kantor', 'F4 cocok untuk kertas folio 215 x 330 mm. Samakan dengan kertas di printer supaya tidak mengecil saat dicetak.'],
+      ['Foto untuk dilihat di layar', 'Pilih Ikuti gambar dan tanpa margin. Tiap halaman mengikuti bentuk fotonya.'],
+      ['Campuran tegak dan mendatar', 'Arah otomatis memutar halaman sesuai gambarnya, jadi tidak ada yang terpotong.'],
+    ],
+    steps: [
+      'Pilih semua gambar sekaligus, atau tambahkan bertahap.',
+      'Seret baris atau tekan Naik dan Turun sampai urutannya benar.',
+      'Tentukan ukuran halaman, arah, dan margin.',
+      'Tekan Buat PDF, kemudian unduh atau bagikan. Buka sekali untuk memeriksa sebelum dikirim.',
+    ],
+    faq: [
+      ['Apakah foto saya diperkecil?', 'Tidak. Data JPG dimasukkan apa adanya, dan PNG disimpan tanpa membuang detail. Akibatnya ukuran PDF kira-kira sama dengan jumlah semua fotonya.'],
+      ['Apakah lokasi foto ikut terbagikan?', 'Tidak. Lokasi GPS, info kamera, dan komentar di dalam foto dibuang sebelum masuk PDF. Isi yang terlihat di gambar tentu tetap ada.'],
+      ['Kenapa foto iPhone saya ditolak?', 'Kemungkinan formatnya HEIC. Simpan dulu sebagai JPG, atau ubah pengaturan kamera ke Paling Kompatibel untuk foto berikutnya.'],
+    ],
+  },
 };
 
 export const toolGuideOf = (id: string): ToolGuideText => {

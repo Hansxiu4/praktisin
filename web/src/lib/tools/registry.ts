@@ -21,12 +21,15 @@ export interface ToolDef {
   keys: string;
   icon: IconKey;
   col: ColorKey;
-  group: 'teks' | 'pdf' | 'qr' | 'massal';
+  group: 'gambar' | 'pdf' | 'teks' | 'qr' | 'massal';
   /** docs juga menampilkan tautan ke tool ini di panduan dokumennya */
   rel: { tools: string[]; docs: string[] };
   /** hanya untuk tool yang menerima file */
   accept?: { kinds: FileKind[]; maxFiles: number; maxFileBytes: number; maxTotalBytes: number };
 }
+
+/** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts). */
+const GAMBAR = { maxFiles: 20, maxFileBytes: 25 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 };
 
 const ALL_TOOLS: ToolDef[] = [
   {
@@ -47,6 +50,24 @@ const ALL_TOOLS: ToolDef[] = [
     keys: 'barcode kode batang pindai scan wifi tautan menu stiker cetak',
     rel: { tools: ['whatsapp'], docs: [] },
   },
+  {
+    id: 'pngjpg', slug: 'png-ke-jpg', live: true, name: 'PNG ke JPG', short: 'PNG ke JPG', icon: 'file-image', col: 'emerald', group: 'gambar',
+    desc: 'Ubah PNG menjadi JPG kualitas tertinggi dengan resolusi tetap, satu atau banyak sekaligus.',
+    keys: 'convert konversi ubah gambar foto jpeg png to jpg screenshot tangkapan layar zip',
+    rel: { tools: ['jpgpng', 'gambarpdf'], docs: ['cv'] }, accept: { kinds: ['png'], ...GAMBAR },
+  },
+  {
+    id: 'jpgpng', slug: 'jpg-ke-png', live: true, name: 'JPG ke PNG', short: 'JPG ke PNG', icon: 'image', col: 'indigo', group: 'gambar',
+    desc: 'Ubah JPG menjadi PNG tanpa kehilangan detail tambahan. Resolusi tetap sama dengan aslinya.',
+    keys: 'convert konversi ubah gambar foto jpeg jpg to png zip',
+    rel: { tools: ['pngjpg', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg'], ...GAMBAR },
+  },
+  {
+    id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
+    desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
+    keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
+    rel: { tools: ['pngjpg', 'jpgpng'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+  },
 ];
 
 export const TOOLS: ToolDef[] = ALL_TOOLS.filter((t) => t.live);
@@ -61,5 +82,9 @@ export const toolCrumbs = (t: ToolDef): [string, string?][] => [['Beranda', '/']
 /** Halaman daftar /tools/ baru ditautkan (navbar, menu HP, beranda) dan diindeks bila isinya cukup. */
 export const MIN_PUBLIC = 3;
 export const toolsPublic = (L: ToolDef[] = TOOLS): boolean => L.length >= MIN_PUBLIC;
+/** Kelompok di halaman /tools/, tanpa kelompok kosong. */
+export const toolGroups = (L: ToolDef[] = TOOLS): [string, ToolDef[]][] =>
+  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
+    .map(([nama, g]): [string, ToolDef[]] => [nama, L.filter((t) => g.includes(t.group))]).filter(([, l]) => l.length);
 /** Alamat tools untuk sitemap. */
 export const indexedToolPaths = (L: ToolDef[] = TOOLS): string[] => [...(toolsPublic(L) ? ['/tools/'] : []), ...L.map(toolHref)];
