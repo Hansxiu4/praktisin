@@ -173,22 +173,24 @@ test('mulai 3 tool: /tools/ diindeks, ditautkan dari navbar, menu HP, beranda, d
   await expect(page).toHaveURL(at('/tools/'));
   await expect(page.locator('#nav nav [aria-current=page]')).toHaveText('Tools');
   await expect(page.locator('meta[name=robots]')).toHaveCount(0);
-  await expect(page.locator('#tgrid .dc h2')).toHaveText(['Terbilang Rupiah', 'Link WhatsApp', 'QR Code Generator']);
+  await expect(page.locator('#tgrid h2')).toHaveText(['Gambar', 'PDF', 'Teks dan QR']);
+  await expect(page.locator('#tgrid .dc h3')).toHaveText(['PNG ke JPG', 'JPG ke PNG', 'Gambar ke PDF', 'Terbilang Rupiah', 'Link WhatsApp', 'QR Code Generator']);
   await expect(page.locator('main')).not.toContainText(/segera/i);
   await page.locator('#tgrid').getByRole('link', { name: /Terbilang Rupiah/ }).click();
   await expect(page).toHaveURL(at('/tools/terbilang-rupiah/'));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(at('/'));
   const B = page.locator('section[aria-labelledby=h-tools]');
-  await expect(B.locator('.dc h3')).toHaveText(['Terbilang Rupiah', 'Link WhatsApp', 'QR Code Generator']);
+  await expect(B.locator('.dc h3')).toHaveText(['Terbilang Rupiah', 'Link WhatsApp', 'QR Code Generator', 'PNG ke JPG', 'JPG ke PNG', 'Gambar ke PDF']);
   await expect(B.locator(daftar)).toHaveCount(1);
   await expect(page.locator('#foot').locator(daftar)).toHaveCount(1);
+  await expect(page.locator(`#foot a[href^="${at('/tools/')}"]`)).toHaveText(['Terbilang Rupiah', 'Link WhatsApp', 'QR Code', 'PNG ke JPG', 'Semua Tools']);
   await expect(page.locator('main')).not.toContainText(/segera hadir/i);
   await page.getByRole('button', { name: 'Buka menu' }).click();
   await page.locator('#dnav').locator(daftar).click();
   await expect(page).toHaveURL(at('/tools/'));
   const map = await (await request.get(at('/sitemap.xml'))).text();
-  for (const p of ['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/']) expect(map).toContain(p + '</loc>');
+  for (const p of ['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/gambar-ke-pdf/']) expect(map).toContain(p + '</loc>');
 });
 
 /* ---------- navbar di laptop: menu tidak menimpa logo atau ikon pencarian ---------- */

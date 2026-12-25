@@ -22,7 +22,7 @@ export function Footer({ tools = TOOLS }: { tools?: ToolDef[] }) {
               <li><Link href="/buat/invoice/">Invoice Generator</Link></li>
               <li><Link href="/buat/kuitansi/">Kuitansi</Link></li>
               <li><Link href="/buat/surat-penawaran/">Surat Penawaran</Link></li>
-              {tools.map((t) => <li key={t.id}><Link href={toolHref(t)}>{t.short}</Link></li>)}
+              {tools.slice(0, 4).map((t) => <li key={t.id}><Link href={toolHref(t)}>{t.short}</Link></li>)}
               {toolsPublic(tools) ? <li><Link href="/tools/">Semua Tools</Link></li> : null}
             </ul>
           </div>

@@ -86,9 +86,15 @@ describe('tautan Tools baru muncul mulai 3 tool', async () => {
     for (let i = 0; i < 3; i++) expect(h).toContain(`href="/tools/tool-${i}`);
     expect(h).toMatch(daftar);
   });
-  it('kaki halaman: tautan tiap tool selalu ada, daftar tools mulai 3', () => {
+  it('beranda paling banyak 6 tool', () => {
+    const h = renderToStaticMarkup(createElement(ToolsSection, { tools: fake(8) }));
+    expect(h.match(/href="\/tools\/tool-/g)).toHaveLength(6);
+  });
+  it('kaki halaman: paling banyak 4 tool, daftar tools mulai 3', () => {
     const f = (tools?: ToolDef[]) => renderToStaticMarkup(createElement(Footer, tools ? { tools } : {}));
-    for (const t of TOOLS) expect(f()).toContain(`href="/tools/${t.slug}`);
+    for (const t of TOOLS.slice(0, 4)) expect(f()).toContain(`href="/tools/${t.slug}`);
+    expect(f(fake(9)).match(/href="\/tools\/tool-/g)).toHaveLength(4);
+    expect(f(fake(2)).match(/href="\/tools\/tool-/g)).toHaveLength(2);
     expect(f()).toMatch(daftar);
     expect(f(fake(2))).not.toMatch(daftar);
     expect(f(fake(3))).toMatch(daftar);

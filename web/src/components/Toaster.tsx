@@ -1,21 +1,20 @@
 'use client';
 /* Toast ringan bergaya prototipe, dengan tombol aksi opsional (mis. Urungkan). */
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { tambahToast, type Toast, type ToastKind } from '@/lib/toast';
 import { Icon } from './Icon';
 
-type Kind = 'ok' | 'err' | 'info';
-interface T { id: number; msg: string; kind: Kind; act?: [string, () => void] }
-type ToastFn = (msg: string, kind?: Kind, act?: [string, () => void]) => void;
+type ToastFn = (msg: string, kind?: ToastKind, act?: [string, () => void]) => void;
 
 const Ctx = createContext<ToastFn>(() => {});
 export const useToast = () => useContext(Ctx);
 
 export function Toaster({ children }: { children: React.ReactNode }) {
-  const [list, setList] = useState<T[]>([]);
+  const [list, setList] = useState<Toast[]>([]);
   const n = useRef(0);
   const toast = useCallback<ToastFn>((msg, kind = 'ok', act) => {
     const id = ++n.current;
-    setList((l) => [...l.slice(-2), { id, msg, kind, act }]);
+    setList((l) => tambahToast(l, { id, msg, kind, act }));
     setTimeout(() => setList((l) => l.filter((t) => t.id !== id)), act ? 7000 : 4200);
   }, []);
   return (

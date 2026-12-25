@@ -14,7 +14,7 @@ export function ToolsSection({ tools = TOOLS }: { tools?: ToolDef[] }) {
         </div>
         <Link className="btn out" href="/tools/">Lihat Semua Tools</Link>
       </div>
-      <div className="grid3">{tools.map((t) => <ToolCard key={t.id} tool={t} h="h3" />)}</div>
+      <div className="grid3">{tools.slice(0, 6).map((t) => <ToolCard key={t.id} tool={t} h="h3" />)}</div>
     </section>
   );
 }
