@@ -10,3 +10,12 @@ export const ambil = (): TitipanWa | null => {
   titipan = null;
   return t;
 };
+
+/* File yang dibawa antartool gambar, mis. JPG yang dimasukkan ke PNG ke JPG. Juga hanya di memori dan sekali ambil. */
+let berkas: File[] = [];
+export const titipBerkas = (L: File[]) => { berkas = L; };
+export const ambilBerkas = (): File[] => {
+  const L = berkas;
+  berkas = [];
+  return L;
+};
