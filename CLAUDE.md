@@ -117,7 +117,8 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     `onChange` (React melewatkan `onChange` sesudah `setRangeText`).
 - `components/DocProviders.tsx` (DownloadProvider, LeaveGuard, DraftNotices) dipasang di layout `(site)` dan `buat`, **bukan** di
   layout akar atau `tools`. Peringatan tutup tab ada di `UnloadGuard` (layout akar) lewat `lib/unsaved.ts`, yang diisi `store.ts`.
-- Toast: aturan daftarnya di `lib/toast.ts` (pesan sama diperbarui di tempat; pesan dengan tombol tidak pernah tergusur).
+- Toast: aturan daftarnya di `lib/toast.ts` (pesan sama diperbarui di tempat; pesan dengan tombol tidak pernah tergusur, tetapi ditutup saat
+  halaman asalnya ditinggalkan, `diHalaman`). Pesan yang dibuat sesaat sebelum pindah halaman wajib menyebut halaman tujuannya di argumen `di`.
 - Kaki halaman menampilkan 4 tool pertama dan beranda 6 (urutan `ALL_TOOLS`); `/tools/` memuat semuanya per kelompok (`toolGroups`).
 - Pencarian: `lib/search.ts` murni (`rank`, `suggest`); entri dokumen dan tools dibuat `lib/search-index.ts` di server dan diteruskan
   sebagai prop oleh `SiteNav` dan beranda. Navbar dan `DocumentSearch` tidak boleh mengimpor registry dokumen.
@@ -178,6 +179,32 @@ npm start              # sajikan out/ di http://localhost:3000
 - Saat `CI` diisi, `next.config.ts` menggagalkan build bila `NEXT_PUBLIC_SITE_URL` kosong, bukan https, atau memuat
   localhost (`tests/unit/alamat.test.ts`). Build lokal tidak diperiksa.
 - Setelah mengubah dependensi, perbarui `web/public/licenses/THIRD_PARTY_LICENSES.txt` dengan `node scripts/licenses.mjs`.
+
+## Standar tool file
+
+Berlaku untuk semua tool yang menerima file dan setiap pekerjaan sesudahnya.
+
+1. **Kerja**: jenis file ditentukan dari isinya; satu file bermasalah tidak menggagalkan yang lain; proses di Worker dengan progres dan
+   Batal; hasil diperiksa sebelum dinyatakan berhasil; memori habis memberi pesan jelas dan daftar file tetap ada.
+2. **Privasi**: file tidak dikirim atau disimpan; tanpa layanan, CDN, atau API luar; lokasi GPS dan info perangkat dibuang dari hasil; teks
+   Privasi dan Syarat diperbarui.
+3. **Kejujuran**: jangan menulis "tanpa penurunan kualitas" untuk hasil yang dikompres ulang; jangan memperkecil resolusi diam-diam; jangan
+   menampilkan tool yang belum ada.
+4. **Tampilan**: ikuti pola yang ada, berwarna dan tegas, aksen berbeda per tool; rapi di 360, 390, 768, dan 1440 px; target sentuh 44 px;
+   bisa dipakai dengan keyboard dan pembaca layar.
+5. **Ukuran**: pustaka berat dimuat saat dibutuhkan dari domain sendiri dan mendukung subpath; JavaScript awal halaman tool maksimal 215 KB
+   gzip; beranda dan `/buat/*` naik maksimal 3 KB per pekerjaan.
+6. **SEO**: panduan 200 sampai 350 kata yang berbeda, tautan terkait dua arah, tanpa angka, ulasan, atau perbandingan karangan.
+7. **Uji**: tulis yang gagal lebih dulu; file contoh dibuat skrip; unit, E2E, axe, tanpa JavaScript, tanpa POST atau domain lain, dan WebKit
+   untuk uji baru; stabil dengan `--repeat-each=20`; tidak ada uji di atas 30 detik di CI. Pemilih file lewat keyboard memakai `pemilihFile`.
+8. **Lolos**: lint, typecheck, unit, build, E2E di root dan subpath (`NEXT_PUBLIC_BASE_PATH=/praktisin`,
+   `NEXT_PUBLIC_SITE_URL=https://hansxiu4.github.io/praktisin`), build terakhir tanpa subpath, `npm audit --omit=dev` 0 celah, jumlah uji
+   tidak turun, workflow branch hijau, lisensi diperbarui dengan `node scripts/licenses.mjs`.
+9. **Larangan**: jangan merge atau push ke `main`, force push, deploy, melonggarkan atau melewati uji, menambah retry, menyentuh
+   `docs/AUDIT.md`, mengubah `lib/engine` atau format draf, atau menulis rahasia, data pribadi, dan strategi bisnis di repo publik ini.
+10. **Berkas uji asli** ada di `~/praktisin-uji`. Pakai bila ada, jangan pernah di-commit, dan jangan menyebut isinya di laporan.
+11. **Laporan** maksimal 40 baris: status dan nama uji, angka asli tiap perintah, waktu dan memori, JavaScript awal, uji lama yang diubah dan
+    alasannya, keputusan yang diambil sendiri, yang belum terbukti di HP, risiko, dan hash commit lengkap.
 
 ## Menambah dokumen baru
 
