@@ -3,7 +3,7 @@
    hanya muncul setelah berkas benar-benar dibuat. Validasi wajib berjalan sebelum format apa pun, lalu
    peringatan bila masih ada kolom berisi data contoh (lib/documents/sample.ts). */
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { getDoc } from '@/lib/documents/registry';
+import { docHref, getDoc } from '@/lib/documents/registry';
 import { sampleFields, sampleMessage, type SampleField } from '@/lib/documents/sample';
 import { fileName, layout } from '@/lib/documents/state';
 import { validate, type Errors } from '@/lib/documents/validate';
@@ -54,7 +54,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
   const replace = useCallback<Ctx['replace']>((id, n, msg) => {
     const old = getState(id);
     setState(id, { ...n, touched: true, dirty: true });
-    toast(msg, 'info', ['Urungkan', () => setState(id, old)]);
+    toast(msg, 'info', ['Urungkan', () => setState(id, old)], docHref(id));
   }, [toast]);
 
   const afterShare = useCallback((r: ShareResult) => {

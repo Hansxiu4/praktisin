@@ -6,7 +6,7 @@ import { PDFDict, PDFDocument, PDFName, PDFNumber, type PDFRawStream } from '@ca
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { apng, chunk, icc, jpg, png, sudut, webpExif, type OpsiJpg } from '../contoh/gambar';
-import { at, guard } from './helpers';
+import { at, guard, pemilihFile } from './helpers';
 
 const req = createRequire(__filename);
 const PDFJS = readFileSync(req.resolve('pdfjs-dist/build/pdf.min.mjs'), 'utf8');
@@ -529,7 +529,7 @@ test('keyboard: memilih, mengurutkan, membuat, dan mengunduh tanpa tetikus', asy
   };
   await buka(page, PDF);
   await page.locator('#g-file').focus();
-  const [pemilih] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press(browserName === 'webkit' ? 'Space' : 'Enter')]);
+  const pemilih = await pemilihFile(page, () => page.keyboard.press(browserName === 'webkit' ? 'Space' : 'Enter'));
   await pemilih.setFiles([f('a.png', gambarPng()), f('b.png', gambarPng(30, 50))]);
   await expect(utama(page)).toBeEnabled();
   await ke('Turun: a.png');

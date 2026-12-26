@@ -193,7 +193,7 @@ describe('pemeriksaan gambar', () => {
   });
   it('batas di registry sama dengan yang dipakai tool', () => {
     const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf'); // Gabung PDF punya batas sendiri (gabung.test.ts)
-    expect(L.map((t) => t.id)).toEqual(['pngjpg', 'jpgpng', 'gambarpdf']);
+    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'pngjpg', 'jpgpng']);
     for (const t of L) expect(t.accept).toMatchObject({ maxFiles: BATAS.file, maxFileBytes: BATAS.perFile, maxTotalBytes: BATAS.total });
   });
 });

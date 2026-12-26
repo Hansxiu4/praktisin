@@ -1,10 +1,12 @@
 'use client';
 /* Toast ringan bergaya prototipe, dengan tombol aksi opsional (mis. Urungkan). */
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { tambahToast, type Toast, type ToastKind } from '@/lib/toast';
+import { usePathname } from 'next/navigation';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { diHalaman, tambahToast, type Toast, type ToastKind } from '@/lib/toast';
 import { Icon } from './Icon';
 
-type ToastFn = (msg: string, kind?: ToastKind, act?: [string, () => void]) => void;
+/** `di`: halaman tempat tombolnya berlaku, bila bukan halaman yang sedang tampil (mis. pesan yang dibuat sesaat sebelum pindah). */
+type ToastFn = (msg: string, kind?: ToastKind, act?: [string, () => void], di?: string) => void;
 
 const Ctx = createContext<ToastFn>(() => {});
 export const useToast = () => useContext(Ctx);
@@ -12,9 +14,15 @@ export const useToast = () => useContext(Ctx);
 export function Toaster({ children }: { children: React.ReactNode }) {
   const [list, setList] = useState<Toast[]>([]);
   const n = useRef(0);
-  const toast = useCallback<ToastFn>((msg, kind = 'ok', act) => {
+  const jalur = usePathname(), kini = useRef(jalur);
+  useEffect(() => {
+    if (kini.current === jalur) return;
+    kini.current = jalur;
+    setList((l) => diHalaman(l, jalur));
+  }, [jalur]);
+  const toast = useCallback<ToastFn>((msg, kind = 'ok', act, di) => {
     const id = ++n.current;
-    setList((l) => tambahToast(l, { id, msg, kind, act }));
+    setList((l) => tambahToast(l, { id, msg, kind, act, di: di ?? kini.current }));
     setTimeout(() => setList((l) => l.filter((t) => t.id !== id)), act ? 7000 : 4200);
   }, []);
   return (

@@ -46,6 +46,9 @@ interface Props {
   onReplace: (id: string, n: DocState, msg: string) => void;
 }
 
+/** Penerima dokumen dalam peringatan data contoh, bila bukan pelanggan. */
+const PENERIMA: Record<string, string> = { cv: 'perekrut', lamaran: 'perekrut', sertifikat: 'penerimanya', resmi: 'penerimanya' };
+
 const kb = (n: number) => (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB');
 
 /** Ringkasan berkas, mis. "PDF, 12 KB, 1 halaman" atau "ZIP berisi 3 gambar JPG 150 dpi, 1,2 MB, 3 halaman". */
@@ -95,7 +98,7 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
     const n = carryState(from, to, used);
     if (!n) return go(to);
     setState(to, n);
-    setTimeout(() => toast('Dokumen baru dibuat dari data sebelumnya. Draf lama tidak berubah.', 'info', ['Urungkan', () => setState(to, before)]), 300);
+    setTimeout(() => toast('Dokumen baru dibuat dari data sebelumnya. Draf lama tidak berubah.', 'info', ['Urungkan', () => setState(to, before)], docHref(to)), 300);
     go(to);
   };
 
@@ -126,7 +129,7 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
             <div className="tx">
               <span className="ring"><Icon name="check" /></span>
               <DialogTitle id="dn-t" style={{ fontSize: 26 }}>{last.share ? 'Dokumen siap dibagikan' : 'Dokumen berhasil dibuat!'}</DialogTitle>
-              <p>{last.share ? 'Ketuk Bagikan Sekarang untuk mengirimnya, misalnya ke WhatsApp.' : last.sample ? 'Dokumen ini masih memuat data contoh. Jangan dikirim ke pelanggan.' : 'Dokumenmu sudah siap digunakan.'}</p>
+              <p>{last.share ? 'Ketuk Bagikan Sekarang untuk mengirimnya, misalnya ke WhatsApp.' : last.sample ? `Dokumen ini masih memuat data contoh. Jangan dikirim ke ${PENERIMA[last.id] ?? 'pelanggan'}.` : 'Dokumenmu sudah siap digunakan.'}</p>
               <div className="fi">
                 <Icon name={last.fmt === 'pdf' ? 'file-check' : 'file-image'} />
                 <div><b>{last.share && last.files.length > 1 ? `${last.files.length} gambar` : last.share ? last.files[0].name : last.name}</b><small id="dn-meta">{describe(last, last.share)}</small></div>

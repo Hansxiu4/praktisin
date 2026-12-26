@@ -31,24 +31,19 @@ export interface ToolDef {
 /** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts); Gabung PDF sama dengan BATAS_GABUNG. */
 const GAMBAR = { maxFiles: 20, maxFileBytes: 25 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 };
 
+/** Urutan tampil: beranda memakai enam pertama dan kaki halaman empat pertama. */
 const ALL_TOOLS: ToolDef[] = [
   {
-    id: 'terbilang', slug: 'terbilang-rupiah', live: true, name: 'Terbilang Rupiah', short: 'Terbilang Rupiah', icon: 'spell-check', col: 'teal', group: 'teks',
-    desc: 'Ubah angka menjadi tulisan huruf untuk kuitansi, invoice, dan cek.',
-    keys: 'angka huruf kata ejaan nominal uang konversi pengubah sen',
-    rel: { tools: [], docs: ['kuitansi'] },
+    id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
+    desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
+    keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
+    rel: { tools: ['gambarpdf'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
   },
   {
-    id: 'whatsapp', slug: 'link-whatsapp', live: true, name: 'Link WhatsApp', short: 'Link WhatsApp', icon: 'link', col: 'orange', group: 'teks',
-    desc: 'Buat link wa.me dengan pesan pembuka, supaya pelanggan bisa langsung menghubungimu.',
-    keys: 'wa wa.me chat tautan nomor hp pesan otomatis pelanggan',
-    rel: { tools: ['qr'], docs: ['invoice'] },
-  },
-  {
-    id: 'qr', slug: 'qr-code', live: true, name: 'QR Code Generator', short: 'QR Code', icon: 'qr-code', col: 'violet', group: 'qr',
-    desc: 'Buat QR untuk link, teks, WhatsApp, atau WiFi, lalu unduh sebagai PNG, SVG, atau PDF.',
-    keys: 'barcode kode batang pindai scan wifi tautan menu stiker cetak',
-    rel: { tools: ['whatsapp'], docs: [] },
+    id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
+    desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
+    keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
+    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
   {
     id: 'pngjpg', slug: 'png-ke-jpg', live: true, name: 'PNG ke JPG', short: 'PNG ke JPG', icon: 'file-image', col: 'emerald', group: 'gambar',
@@ -63,16 +58,22 @@ const ALL_TOOLS: ToolDef[] = [
     rel: { tools: ['pngjpg', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg'], ...GAMBAR },
   },
   {
-    id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
-    desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
-    keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
-    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+    id: 'qr', slug: 'qr-code', live: true, name: 'QR Code Generator', short: 'QR Code', icon: 'qr-code', col: 'violet', group: 'qr',
+    desc: 'Buat QR untuk link, teks, WhatsApp, atau WiFi, lalu unduh sebagai PNG, SVG, atau PDF.',
+    keys: 'barcode kode batang pindai scan wifi tautan menu stiker cetak',
+    rel: { tools: ['whatsapp'], docs: [] },
   },
   {
-    id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
-    desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
-    keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
-    rel: { tools: ['gambarpdf'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
+    id: 'whatsapp', slug: 'link-whatsapp', live: true, name: 'Link WhatsApp', short: 'Link WhatsApp', icon: 'link', col: 'orange', group: 'teks',
+    desc: 'Buat link wa.me dengan pesan pembuka, supaya pelanggan bisa langsung menghubungimu.',
+    keys: 'wa wa.me chat tautan nomor hp pesan otomatis pelanggan',
+    rel: { tools: ['qr'], docs: ['invoice'] },
+  },
+  {
+    id: 'terbilang', slug: 'terbilang-rupiah', live: true, name: 'Terbilang Rupiah', short: 'Terbilang Rupiah', icon: 'spell-check', col: 'teal', group: 'teks',
+    desc: 'Ubah angka menjadi tulisan huruf untuk kuitansi, invoice, dan cek.',
+    keys: 'angka huruf kata ejaan nominal uang konversi pengubah sen',
+    rel: { tools: [], docs: ['kuitansi'] },
   },
 ];
 

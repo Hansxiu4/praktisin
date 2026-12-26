@@ -302,6 +302,8 @@ test('unduh PDF dengan formulir tidak lengkap menampilkan kesalahan, bukan dialo
   await expect(page.locator('#form [aria-invalid=true]').first()).toBeFocused();
 });
 
+/** Yang disebut peringatan data contoh di dialog sukses, sesuai dokumennya. */
+const PENERIMA: Record<string, string> = { cv: 'perekrut', 'surat-lamaran-kerja': 'perekrut', sertifikat: 'penerimanya', 'surat-resmi': 'penerimanya' };
 for (const slug of SLUGS)
   test(`unduh PDF: ${slug}`, async ({ page }) => {
     const ok = guard(page);
@@ -314,7 +316,7 @@ for (const slug of SLUGS)
     expect(pages).toBe(await pagesCount(page));
     const dlg = page.locator('#ddone');
     await expect(dlg).toContainText('Dokumen berhasil dibuat!');
-    await expect(dlg).toContainText('Dokumen ini masih memuat data contoh. Jangan dikirim ke pelanggan.');
+    await expect(dlg).toContainText(`Dokumen ini masih memuat data contoh. Jangan dikirim ke ${PENERIMA[slug] ?? 'pelanggan'}.`);
     await expect(dlg).toContainText(name);
     const kb = Math.max(1, Math.round(buf.length / 1024));
     await expect(dlg).toContainText(buf.length < 1e6 ? `${kb} KB` : 'MB');

@@ -7,7 +7,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { jpg, png, sudut } from '../contoh/gambar';
 import { berlapis, bertaut, formulir, pdf, polos } from '../contoh/pdf';
-import { at, guard, keepSample, openEditor } from './helpers';
+import { at, guard, keepSample, openEditor, pemilihFile } from './helpers';
 
 const req = createRequire(__filename);
 const PDFJS = readFileSync(req.resolve('pdfjs-dist/build/pdf.min.mjs'), 'utf8');
@@ -305,16 +305,16 @@ test('Hapus semua bisa diurungkan, daftar dan pilihan halaman bertahan saat berp
   ok();
 });
 
-test('Urungkan yang ditekan di halaman lain: file kembali dan selesai diperiksa saat halamannya dibuka lagi', async ({ page }) => {
+test('Urungkan ditutup saat halamannya ditinggalkan; daftar yang tersisa tetap ada saat dibuka lagi', async ({ page }) => {
   await buka(page);
   await pilih(page, [f('a.pdf', polos('A')), f('b.pdf', polos('B'))]);
   await page.getByRole('button', { name: 'Hapus a.pdf' }).click();
   await page.locator('.crumb').getByRole('link', { name: 'Tools' }).click();
   await expect(page).toHaveURL(at('/tools/'));
-  await page.locator('#toasts').getByRole('button', { name: 'Urungkan' }).click();
+  await expect(page.locator('#toasts .toast')).toHaveCount(0, { timeout: 1500 }); // jauh sebelum waktunya habis (7 detik)
   await page.locator('#tgrid').getByRole('link', { name: /Gabung PDF/ }).click();
-  await expect(utama(page)).toHaveText('Gabung 2 File');
-  await expect(utama(page)).toBeEnabled();
+  await expect(baris(page).locator('b')).toHaveText(['b.pdf']);
+  await expect(page.locator('#toasts .toast')).toHaveCount(0);
 });
 
 /* ---------- sambungan dari dokumen ---------- */
@@ -322,7 +322,7 @@ test('Urungkan yang ditekan di halaman lain: file kembali dan selesai diperiksa 
 const dialog = (page: Page) => page.locator('#ddone');
 const unduhDokumen = async (page: Page) => {
   const [d] = await Promise.all([page.waitForEvent('download'), (async () => {
-    await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click();
+    await page.locator('.etop, .mbar').getByRole('button', { name: 'Unduh PDF' }).filter({ visible: true }).click();
     await keepSample(page);
   })()]);
   await expect(dialog(page)).toBeVisible();
@@ -393,6 +393,26 @@ test('dialog sukses: tombol gabung hanya untuk PDF, dan semua tindakan lama teta
   await expect(dialog(page).getByRole('button', { name: 'Gabung dengan PDF Lain' })).toHaveCount(0);
 });
 
+for (const tinggi of [844, 664])
+  test(`pesan Urungkan tidak menutupi tombol dialog sukses di 390 x ${tinggi}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: tinggi });
+    await openEditor(page, 'cv');
+    await page.getByRole('button', { name: 'Atur Ulang Formulir' }).click();
+    await page.getByRole('button', { name: 'Isi Data Contoh' }).click();
+    const pesan = page.locator('#toasts .toast', { has: page.getByRole('button', { name: 'Urungkan' }) });
+    await expect(pesan).toBeVisible();
+    await unduhDokumen(page);
+    await expect(pesan).toBeVisible();
+    await dialog(page).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+    const t = (await pesan.boundingBox())!;
+    for (const b of await dialog(page).getByRole('button').all()) {
+      const k = (await b.boundingBox())!, kena = k.x < t.x + t.width && t.x < k.x + k.width && k.y < t.y + t.height && t.y < k.y + k.height;
+      expect(kena, await b.innerText() || 'Tutup').toBe(false);
+    }
+    await pesan.getByRole('button', { name: 'Urungkan' }).click();
+    await expect(pesan).toHaveCount(0);
+  });
+
 test('draf yang belum disimpan tetap ada sesudah pergi ke Gabung PDF dan kembali', async ({ page }) => {
   await openEditor(page, 'cv');
   await page.locator('#f-name').fill('Nama Percobaan');
@@ -413,7 +433,7 @@ test('keyboard: memilih, membuka sandi, mengurutkan, menggabung, dan mengunduh t
   };
   await buka(page);
   await page.locator('#gb-file').focus();
-  const [pemilih] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press(browserName === 'webkit' ? 'Space' : 'Enter')]);
+  const pemilih = await pemilihFile(page, () => page.keyboard.press(browserName === 'webkit' ? 'Space' : 'Enter'));
   await pemilih.setFiles([f('a.pdf', kunci('aes-128')), f('b.pdf', polos('B', 2))]);
   const sandi = page.getByLabel('Sandi untuk membuka file ini');
   await expect(sandi).toBeVisible();

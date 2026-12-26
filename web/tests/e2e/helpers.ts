@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib';
-import { expect, type Page } from '@playwright/test';
+import { expect, type FileChooser, type Page } from '@playwright/test';
 
 /** Subpath situs saat diuji (sama dengan NEXT_PUBLIC_BASE_PATH saat build), mis. /praktisin. */
 export const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
@@ -11,7 +11,7 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.E2E_URL ? 
 export const PAGES = ['/', '/dokumen/', '/dokumen/bisnis/', '/dokumen/pekerjaan/', '/dokumen/pendidikan/', '/dokumen/administrasi/', '/template/', '/tentang/', '/privasi/', '/syarat/', '/cookie/', '/draf/', '/tools/'];
 export const SLUGS = ['invoice', 'kuitansi', 'surat-penawaran', 'surat-jalan', 'nota-penjualan', 'cv', 'surat-lamaran-kerja', 'sertifikat', 'surat-resmi'];
 /** Tools di /tools/<slug>/. */
-export const TOOL_SLUGS = ['terbilang-rupiah', 'link-whatsapp', 'qr-code', 'png-ke-jpg', 'jpg-ke-png', 'gambar-ke-pdf', 'gabung-pdf'];
+export const TOOL_SLUGS = ['gabung-pdf', 'gambar-ke-pdf', 'png-ke-jpg', 'jpg-ke-png', 'qr-code', 'link-whatsapp', 'terbilang-rupiah'];
 export const TOOL_PAGES = TOOL_SLUGS.map((s) => `/tools/${s}/`);
 
 /** Host situs yang diuji: localhost, atau host dari E2E_URL saat menguji situs live (playwright.live.config.ts). */
@@ -78,3 +78,21 @@ export const savedDrafts = (page: Page): Promise<DraftRow[]> => page.evaluate(()
     q.onerror = () => no(q.error);
   };
 }));
+
+/** Pemilih file yang dibuka oleh `buka`, mis. menekan tombol di keyboard. Playwright menyalakan pencegatannya tanpa menunggu,
+    sehingga tombol yang langsung ditekan bisa mendahuluinya di mesin lambat. Karena itu pencegatan dicoba dulu dengan kolom
+    percobaan di luar halaman sampai terbukti aktif. */
+export const pemilihFile = async (page: Page, buka: () => Promise<unknown>): Promise<FileChooser> => {
+  const asli: FileChooser[] = [];
+  let aktif = false;
+  const terima = async (c: FileChooser) => { if (await c.element().evaluate((e) => e.isConnected)) asli.push(c); else aktif = true; };
+  page.on('filechooser', terima);
+  await expect.poll(async () => {
+    await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.click(); });
+    return aktif;
+  }, { message: 'pencegatan pemilih file aktif' }).toBe(true);
+  await buka();
+  await expect.poll(() => asli.length, { message: 'pemilih file terbuka' }).toBe(1);
+  page.off('filechooser', terima);
+  return asli[0];
+};
