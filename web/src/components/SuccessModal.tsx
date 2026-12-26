@@ -8,6 +8,7 @@ import { usedNumbers } from '@/lib/drafts';
 import type { DocState } from '@/lib/documents/types';
 import { getState, setState, whenReady } from '@/lib/store';
 import { IMAGE, type Fmt } from '@/lib/export/formats';
+import { titipPdf } from '@/lib/tools/titipan';
 import { useAsk } from './AskDialog';
 import { Icon } from './Icon';
 import { useToast } from './Toaster';
@@ -106,6 +107,13 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
     go(id);
   };
 
+  /** PDF dibawa lewat memori; daftar Gabung PDF menyimpannya selama tab terbuka. */
+  const merge = (l: LastFile) => {
+    titipPdf({ file: l.files[0], contoh: !!l.sample });
+    close();
+    router.push('/tools/gabung-pdf/');
+  };
+
   return (
     <Dialog open={open && !!last} onOpenChange={onOpenChange}>
       {last && X ? (
@@ -129,6 +137,7 @@ export function SuccessModal({ open, onOpenChange, last, busy, onAgain, onReplac
                 </button>
                 <button type="button" className="btn out" onClick={() => { close(); go(last.id); }}>Edit Dokumen</button>
                 <button type="button" className="btn out" onClick={() => void another(last.id)}>Buat Dokumen Baru</button>
+                {last.fmt === 'pdf' ? <button type="button" className="btn out" style={{ gridColumn: '1/-1' }} onClick={() => merge(last)}><Icon name="files" /> Gabung dengan PDF Lain</button> : null}
               </div>
             </div>
             <div className="rel">

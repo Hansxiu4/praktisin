@@ -15,6 +15,7 @@ import { bukaPdf, gabungan, periksaPdf } from '@/lib/tools/gabung/pdf';
 import { md5 } from '@/lib/tools/gabung/sandi';
 import { bacaGambar } from '@/lib/tools/gambar/periksa';
 import { sidikPdf } from '@/lib/tools/gabung/sidik';
+import { TOOLS } from '@/lib/tools/registry';
 import { fresh, layout } from '@/lib/documents/state';
 import { renderPdfBuffer } from '@/lib/engine/pdf';
 
@@ -85,6 +86,10 @@ describe('jenis dan batas', () => {
     const zip = (n: string) => B(Buffer.from('PK\x03\x04' + '\0'.repeat(26) + '[Content_Types].xml' + n, 'latin1')), ole = (n: string) => B(Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(600), Buffer.from(n, 'utf16le')]));
     for (const [b, m] of [[zip('word/document.xml'), /Word.*PDF/], [ole('WordDocument'), /Word.*PDF/], [B(Buffer.from('{\\rtf1')), /Word.*PDF/], [zip('xl/workbook.xml'), /Excel.*PDF/], [ole('Workbook'), /Excel.*PDF/], [zip('ppt/slides'), /PowerPoint.*PDF/], [zip('foto.txt'), /ZIP/], [B(Buffer.from('halo')), /bukan PDF atau gambar/], [B(Buffer.from('\0\0\0\x18ftypheic', 'latin1')), /HEIC/], [new Uint8Array(), /0 byte/]] as const)
       expect(() => jenisGabung(b)).toThrow(m);
+  });
+  it('batas di registry sama dengan yang dipakai', () => {
+    const { file, perFile, total } = BATAS_GABUNG;
+    expect(TOOLS.find((t) => t.id === 'gabungpdf')!.accept).toEqual({ kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: file, maxFileBytes: perFile, maxTotalBytes: total });
   });
   it('20 file, 50 MB per file, dan 100 MB total', () => {
     const f = (mb: number, name = 'a') => ({ name, size: mb * 1024 ** 2 });

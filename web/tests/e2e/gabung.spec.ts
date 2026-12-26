@@ -1,4 +1,4 @@
-/* Gabung PDF. Semua file dibuat tests/contoh/, tanpa data orang sungguhan. */
+/* Gabung PDF dan sambungannya dari dialog sukses dokumen. Semua file dibuat tests/contoh/, tanpa data orang sungguhan. */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -7,12 +7,12 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { jpg, png, sudut } from '../contoh/gambar';
 import { berlapis, bertaut, formulir, pdf, polos } from '../contoh/pdf';
-import { at, guard } from './helpers';
+import { at, guard, keepSample, openEditor } from './helpers';
 
 const req = createRequire(__filename);
 const PDFJS = readFileSync(req.resolve('pdfjs-dist/build/pdf.min.mjs'), 'utf8');
 const PDFJS_WORKER = readFileSync(req.resolve('pdfjs-dist/build/pdf.worker.min.mjs'), 'utf8');
-const URL_G = '/tools/gabung-pdf/';
+const URL_G = '/tools/gabung-pdf/', LAMARAN = 'surat-lamaran-kerja';
 
 type F = { name: string; mimeType: string; buffer: Buffer };
 const f = (name: string, buffer: Buffer): F => ({ name, buffer, mimeType: name.endsWith('.pdf') ? 'application/pdf' : name.endsWith('.png') ? 'image/png' : 'image/jpeg' });
@@ -314,6 +314,92 @@ test('Urungkan yang ditekan di halaman lain: file kembali dan selesai diperiksa 
   await page.locator('#tgrid').getByRole('link', { name: /Gabung PDF/ }).click();
   await expect(utama(page)).toHaveText('Gabung 2 File');
   await expect(utama(page)).toBeEnabled();
+});
+
+/* ---------- sambungan dari dokumen ---------- */
+
+const dialog = (page: Page) => page.locator('#ddone');
+const unduhDokumen = async (page: Page) => {
+  const [d] = await Promise.all([page.waitForEvent('download'), (async () => {
+    await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click();
+    await keepSample(page);
+  })()]);
+  await expect(dialog(page)).toBeVisible();
+  return { nama: d.suggestedFilename(), isi: readFileSync(await d.path()) };
+};
+const keGabung = async (page: Page) => {
+  await dialog(page).getByRole('button', { name: 'Gabung dengan PDF Lain' }).click();
+  await expect(page).toHaveURL(at(URL_G));
+};
+
+test('alur lamaran: CV, gabung, surat lamaran, gabung, tambah ijazah, ubah urutan, lalu unduh', async ({ page }) => {
+  const ok = guard(page);
+  await openEditor(page, 'cv');
+  const cv = await unduhDokumen(page);
+  await keGabung(page);
+  await expect(baris(page)).toHaveCount(1);
+  await expect(baris(page)).toContainText('Masih memuat data contoh.');
+  await page.locator('.tb').getByRole('link', { name: 'surat lamaran' }).click();
+  await expect(page).toHaveURL(at(`/buat/${LAMARAN}/`));
+  await expect(page.locator('#form')).toBeVisible();
+  const surat = await unduhDokumen(page);
+  await keGabung(page);
+  await expect(baris(page)).toHaveCount(2);
+  expect(await nama(page)).toEqual([cv.nama, surat.nama]);
+  await pilih(page, [f('ijazah.jpg', ijazah())]);
+  await page.getByRole('button', { name: `Naik: ${surat.nama}` }).click();
+  expect(await nama(page)).toEqual([surat.nama, cv.nama, 'ijazah.jpg']);
+  await proses(page);
+  const { isi } = await unduh(page), hal = async (b: Buffer) => Array.from({ length: await jumlah(b) }, (_, i) => i + 1);
+  const b = await bandingkan(page, [[surat.isi, await hal(surat.isi)], [cv.isi, await hal(cv.isi)]], isi);
+  expect(b.halaman).toBe(b.L.length + 1);
+  for (const h of b.L) expect([h.sama, h.teks, h.selisih <= 2]).toEqual([true, h.asal, true]);
+  ok();
+});
+
+test('dokumen yang sama tidak masuk dua kali, juga sesudah diunduh ulang; yang sudah dihapus bisa masuk lagi', async ({ page }) => {
+  await openEditor(page, 'cv');
+  await unduhDokumen(page);
+  await keGabung(page);
+  await expect(baris(page)).toHaveCount(1);
+  await page.locator('.tb').getByRole('link', { name: 'membuat CV' }).click();
+  await expect(page.locator('#form')).toBeVisible();
+  await unduhDokumen(page);
+  await keGabung(page);
+  await expect(page.locator('#toasts')).toContainText('sudah ada di daftar');
+  await expect(baris(page)).toHaveCount(1);
+  await page.getByRole('button', { name: /^Hapus CV|^Hapus cv/ }).click();
+  await expect(baris(page)).toHaveCount(0);
+  await page.locator('.tb').getByRole('link', { name: 'membuat CV' }).click();
+  await expect(page.locator('#form')).toBeVisible();
+  await unduhDokumen(page);
+  await keGabung(page);
+  await expect(baris(page)).toHaveCount(1);
+});
+
+test('dialog sukses: tombol gabung hanya untuk PDF, dan semua tindakan lama tetap ada', async ({ page }) => {
+  await openEditor(page, 'cv');
+  await unduhDokumen(page);
+  await expect(dialog(page).locator('.ac button')).toHaveText(['Unduh Ulang', 'Edit Dokumen', 'Buat Dokumen Baru', 'Gabung dengan PDF Lain']);
+  await expect(dialog(page).locator('.chips button').first()).toBeVisible();
+  const [ulang] = await Promise.all([page.waitForEvent('download'), dialog(page).getByRole('button', { name: 'Unduh Ulang' }).click()]);
+  expect(ulang.suggestedFilename()).toMatch(/\.pdf$/);
+  await dialog(page).getByRole('button', { name: 'Edit Dokumen' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await page.locator('.etop').getByRole('button', { name: 'Pilihan format unduhan' }).click();
+  await Promise.all([page.waitForEvent('download'), (async () => { await page.getByRole('menuitem', { name: /JPG/ }).first().click(); await keepSample(page); })()]);
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page).getByRole('button', { name: 'Gabung dengan PDF Lain' })).toHaveCount(0);
+});
+
+test('draf yang belum disimpan tetap ada sesudah pergi ke Gabung PDF dan kembali', async ({ page }) => {
+  await openEditor(page, 'cv');
+  await page.locator('#f-name').fill('Nama Percobaan');
+  await unduhDokumen(page);
+  await keGabung(page);
+  await expect(baris(page)).toHaveCount(1);
+  await page.locator('.tb').getByRole('link', { name: 'membuat CV' }).click();
+  await expect(page.locator('#f-name')).toHaveValue('Nama Percobaan');
 });
 
 /* ---------- akses ---------- */
