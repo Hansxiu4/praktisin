@@ -8,16 +8,17 @@ const noScrollX = async (page: Page, what: string) => {
   expect(r.sw, `${what}: lebar ${r.sw} > ${r.cw}`).toBeLessThanOrEqual(r.cw);
 };
 
-for (const w of [360, 390, 768, 1280, 1440])
-  test(`tanpa gulir horizontal pada ${w}px`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: 900 });
-    for (const p of ALL) {
+/* Satu uji per halaman, supaya waktu tiap uji tidak bertambah saat halaman atau tool baru ditambahkan. */
+for (const p of ALL)
+  test(`tanpa gulir horizontal: ${p}`, async ({ page }) => {
+    for (const w of [360, 390, 768, 1280, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
       await page.goto(at(p));
       await page.waitForLoadState('networkidle');
-      await noScrollX(page, p);
+      await noScrollX(page, `${p} pada ${w}px`);
       if (p.startsWith('/buat/') && w <= 1020) {
         await page.getByRole('tab', { name: 'Pratinjau' }).click();
-        await noScrollX(page, p + ' (pratinjau)');
+        await noScrollX(page, `${p} pada ${w}px (pratinjau)`);
       }
     }
   });
@@ -56,16 +57,15 @@ test('seluler: tab Isi Data/Pratinjau, bilah bawah, menu lembar bawah, ketuk unt
 const axe = (page: Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
 const report = (v: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) => v.map((x) => `${x.id}: ${x.help}\n  ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('\n  ')}`).join('\n');
 
-for (const w of [1440, 390])
-  test(`axe WCAG 2.2 AA tanpa pelanggaran (${w}px)`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: 900 });
-    for (const p of ALL) {
+for (const p of ALL)
+  for (const w of [1440, 390])
+    test(`axe WCAG 2.2 AA tanpa pelanggaran: ${p} (${w}px)`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
       await page.goto(at(p));
       await page.waitForLoadState('networkidle');
       const r = await axe(page).analyze();
       expect(r.violations, `${p}\n${report(r.violations)}`).toEqual([]);
-    }
-  });
+    });
 
 test('axe: dialog, editor dengan kesalahan, dan menu terbuka', async ({ page }) => {
   page.on('dialog', (d) => void d.accept());

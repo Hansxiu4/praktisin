@@ -139,6 +139,9 @@ npm start              # sajikan out/ di http://localhost:3000
 - Lint: perbaiki akar masalahnya. Jangan menambah `eslint-disable`, mematikan aturan, atau mengubah konfigurasi lint.
 - Jangan melewati, menghapus, atau melonggarkan uji. Uji E2E memakai `guard(page)`: galat konsol,
   permintaan ke domain luar, atau pengiriman data (POST, PUT, `sendBeacon`) ke mana pun membuat uji gagal.
+- Uji yang berulang untuk semua halaman dibuat satu uji per halaman (`for (const p of ALL) test(...)`), bukan satu uji yang
+  membuka semua halaman: waktunya bertambah setiap kali halaman atau tool ditambahkan. Uji yang melewati 30 detik di CI harus
+  dibagi (batasnya 60 detik); jangan menaikkan batas waktunya.
 - Unduhan PDF tetap format dan tombol utama; validasi berjalan sebelum format apa pun diunduh atau dibagikan.
 - Perilaku yang wajib tetap: pratinjau langsung, posisi kursor di kolom angka (`editor/inputs.tsx`),
   Urungkan (hapus item, atur ulang), draf, hero berbagi data invoice, ganti template tanpa kehilangan data.
