@@ -1,25 +1,29 @@
-/* Batas file gambar. Nilainya sama dengan `accept` di lib/tools/registry.ts (dijaga tests/unit/gambar.test.ts). */
+/* Batas file gambar dan Gabung PDF. Nilainya sama dengan `accept` di lib/tools/registry.ts (dijaga tests/unit/gambar.test.ts
+   dan tests/unit/gabung.test.ts). */
 const MB = 1024 ** 2;
 export const BATAS = { file: 20, perFile: 25 * MB, total: 100 * MB, piksel: 50e6 };
+/** Gambar di Gabung PDF tetap mengikuti BATAS per file dan piksel. */
+export const BATAS_GABUNG = { file: 20, perFile: 50 * MB, total: 100 * MB, halaman: 500 };
+export type Batas = Pick<typeof BATAS, 'file' | 'perFile' | 'total'>;
 
 type F = { name: string; size: number };
-export const masalahFile = (ukuran: number): string => (ukuran > BATAS.perFile ? 'Ukuran file melebihi 25 MB. Pakai file yang lebih kecil.' : '');
+export const masalahFile = (ukuran: number, batas: Batas = BATAS): string => (ukuran > batas.perFile ? `Ukuran file melebihi ${batas.perFile / MB} MB. Pakai file yang lebih kecil.` : '');
 
 const sebut = (L: F[]) => L.slice(0, 3).map((f) => f.name).join(', ') + (L.length > 3 ? `, dan ${L.length - 3} lainnya` : '');
 
 /** Pilih file baru yang masih muat. File yang terlalu besar tetap masuk daftar agar alasannya tampil di barisnya,
     tetapi tidak dihitung ke total karena tidak pernah diproses. */
-export const terima = <T extends F>(ada: F[], baru: T[]): { masuk: T[]; pesan: string } => {
+export const terima = <T extends F>(ada: F[], baru: T[], batas: Batas = BATAS): { masuk: T[]; pesan: string } => {
   const masuk: T[] = [], lebih: T[] = [], berat: T[] = [];
-  const hitung = (f: F) => (masalahFile(f.size) ? 0 : f.size);
+  const hitung = (f: F) => (masalahFile(f.size, batas) ? 0 : f.size);
   let total = ada.reduce((s, f) => s + hitung(f), 0);
   for (const f of baru) {
-    if (ada.length + masuk.length >= BATAS.file) lebih.push(f);
-    else if (total + hitung(f) > BATAS.total) berat.push(f);
+    if (ada.length + masuk.length >= batas.file) lebih.push(f);
+    else if (total + hitung(f) > batas.total) berat.push(f);
     else { masuk.push(f); total += hitung(f); }
   }
   return {
     masuk,
-    pesan: [lebih.length && `Maksimal ${BATAS.file} file. Tidak ditambahkan: ${sebut(lebih)}.`, berat.length && `Total maksimal 100 MB. Tidak ditambahkan: ${sebut(berat)}.`].filter(Boolean).join(' '),
+    pesan: [lebih.length && `Maksimal ${batas.file} file. Tidak ditambahkan: ${sebut(lebih)}.`, berat.length && `Total maksimal ${batas.total / MB} MB. Tidak ditambahkan: ${sebut(berat)}.`].filter(Boolean).join(' '),
   };
 };

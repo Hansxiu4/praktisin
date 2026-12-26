@@ -66,6 +66,8 @@ export const susunPdf = async (o: OpsiPdf) => {
   };
 
   return {
+    /** dokumen yang sedang disusun, untuk Gabung PDF */
+    L, doc: doc as PDFDocument,
     tambah(g: Gambar) {
       const t = tataHalaman(g.w, g.h, o), hal = doc.addPage([t.lebar, t.tinggi]), [a, b, c, d, e, f] = MATRIKS[g.orient];
       const nama = hal.node.newXObject('Gambar', daftar(g));
@@ -73,6 +75,6 @@ export const susunPdf = async (o: OpsiPdf) => {
       hal.pushOperators(L.pushGraphicsState(), L.concatTransformationMatrix(t.w * a, -t.h * b, -t.w * c, t.h * d, t.x + t.w * (c + e), t.y + t.h * (1 - d - f)), L.drawObject(nama), L.popGraphicsState());
     },
     halaman: () => (doc as PDFDocument).getPageCount(),
-    selesai: async () => (await doc.save()) as Byte,
+    selesai: async () => (await doc.save({ addDefaultPage: false, objectsPerTick: 1500 })) as Byte,
   };
 };

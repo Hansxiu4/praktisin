@@ -7,7 +7,11 @@ export class Batal extends Error {}
 export const MEMORI = 'Perangkat kehabisan memori. Kurangi jumlah file.';
 const GAGAL_MUAT = 'Alat ini gagal dimuat. Periksa koneksi internetmu, lalu coba lagi.';
 
-type Tunggu = { ok: (v: never) => void; no: (e: Error) => void; maju?: Maju; berat: boolean };
+type Tunggu = { p: Perintah; ok: (v: never) => void; no: (e: Error) => void; maju?: Maju };
+
+/** Gabung PDF dihentikan bila tidak ada kabar selama ini: PDF yang rusak bisa membuat pembacanya berputar tanpa akhir. */
+const MACET = 60, DETAK = 5;
+const dijaga = (p: Perintah) => p.apa === 'gabung' || p.apa === 'periksaGabung';
 
 export class Pekerja {
   private w: Worker | null = null;
@@ -18,6 +22,10 @@ export class Pekerja {
   private giliran = 0;
   private rantai: Promise<unknown> = Promise.resolve();
   private hidup = true;
+  /** penjaga proses macet: jumlah detak tanpa kabar, dan file yang sedang dikerjakan */
+  private jam?: ReturnType<typeof setInterval>;
+  private diam = 0;
+  private sedang = '';
 
   /** Untuk useEffect: selama halaman tool terpasang. Sesudahnya semua perintah ditolak, mis. Urungkan dari toast yang masih
       tampil di halaman lain. Ditunda satu giliran karena mode ketat React melepas lalu memasang lagi seketika. */
@@ -34,16 +42,38 @@ export class Pekerja {
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return this.diHalaman(p, maju) as Promise<Jawaban[A]>;
     return new Promise<Jawaban[A]>((ok, no) => {
       const id = ++this.n;
-      this.antre.set(id, { ok, no, maju, berat: p.apa !== 'periksa' });
+      this.antre.set(id, { p, ok, no, maju });
       (this.w ??= this.buat()).postMessage({ id, p });
+      this.jaga();
     });
   }
+
+  /** Dihitung per detak, bukan dari jam, supaya layar yang tertidur tidak dianggap macet. */
+  private jaga() {
+    if (this.jam || ![...this.antre.values()].some((t) => dijaga(t.p))) return;
+    this.diam = 0;
+    this.jam = setInterval(() => {
+      const [id, t] = this.antre.entries().next().value!;
+      if (!dijaga(t.p) || (this.diam += DETAK) < MACET) return;
+      // Worker mengerjakan satu per satu, jadi yang macet selalu yang terdepan. Sisanya dilanjutkan di Worker baru.
+      const nama = t.p.apa === 'periksaGabung' ? t.p.file.name : this.sedang, sisa = [...this.antre].filter(([i]) => i !== id);
+      this.antre.clear();
+      this.hentikan();
+      t.no(new Error(`${nama ? `${nama} membuat proses macet` : 'Proses macet'} lebih dari ${MACET} detik, jadi dihentikan. ${nama ? 'Hapus file itu, atau cetak ulang ke PDF lalu pilih hasilnya.' : 'Coba lagi dengan lebih sedikit file.'}`));
+      if (!sisa.length) return;
+      this.w = this.buat();
+      for (const [i, x] of sisa) { this.antre.set(i, x); this.w.postMessage({ id: i, p: x.p }); }
+      this.jaga();
+    }, DETAK * 1000);
+  }
+  private lepasJaga() { clearInterval(this.jam); this.jam = undefined; this.sedang = ''; }
 
   hentikan(e: Error = new Batal()) {
     this.w?.terminate();
     this.w = null;
     this.siap = false;
     this.giliran++;
+    this.lepasJaga();
     const L = [...this.antre.values()];
     this.antre.clear();
     for (const t of L) t.no(e);
@@ -55,9 +85,12 @@ export class Pekerja {
       if (e.data === 'siap') { this.siap = true; return; }
       const { id, maju, galat, hasil } = e.data, t = this.antre.get(id);
       if (!t) return;
+      this.diam = 0;
+      if (maju) this.sedang = maju[2]; // kosong saat menyusun file akhir: tidak ada satu file yang bisa disalahkan
       if (maju) { t.maju?.(...(maju as Parameters<Maju>)); return; }
       this.antre.delete(id);
-      if (t.berat && !this.antre.size) this.hentikan(); // lepaskan memori pekerjaan besar
+      if (!this.antre.size) this.lepasJaga();
+      if (t.p.apa !== 'periksa' && !this.antre.size) this.hentikan(); // lepaskan memori pekerjaan besar, termasuk membaca PDF
       if (galat === undefined) t.ok(hasil as never);
       else t.no(galat ? new GalatFile(galat) : new Error(MEMORI));
     };

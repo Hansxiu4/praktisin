@@ -1,6 +1,8 @@
 /* Pekerjaan berat tool gambar. Dijalankan di Web Worker (gambar.worker.ts), atau di halaman bila OffscreenCanvas tidak
    tersedia (klien.ts). Satu gambar pada satu waktu; canvas dan ImageBitmap dilepas segera. Resolusi tidak pernah
    diturunkan: bila perangkat tidak sanggup, file itu dinyatakan gagal. */
+import type { InfoPdf } from '../gabung/pdf';
+import { masalahFile } from './batas';
 import { MATRIKS } from './exif';
 import { GalatFile, latin, type Byte } from './jenis';
 import { namaHasil } from './nama';
@@ -17,11 +19,16 @@ export type Perintah =
   | { apa: 'periksa'; file: File; tujuan: Tujuan }
   | { apa: 'ubah'; files: File[]; opsi: OpsiUbah }
   | { apa: 'pdf'; files: File[]; opsi: OpsiPdf }
+  | { apa: 'periksaGabung'; file: File; sandi?: string }
+  /** `halaman`: nomor halaman terpilih mulai dari 0, untuk PDF */
+  | { apa: 'gabung'; files: { nama: string; isi: Blob; halaman?: number[] }[] }
   | { apa: 'zip'; files: { nama: string; blob: Blob }[] };
 export interface Jawaban {
   periksa: Info;
   ubah: { hasil: HasilUbah[]; gagal: Gagal[] };
   pdf: { blob: Blob | null; halaman: number; gagal: Gagal[] };
+  periksaGabung: Info | InfoPdf;
+  gabung: Jawaban['pdf'];
   zip: Blob;
 }
 
@@ -31,10 +38,8 @@ const TIDAK_SANGGUP = 'Perangkat ini tidak sanggup membuka gambar pada resolusi 
 type Kanvas = OffscreenCanvas | HTMLCanvasElement;
 type Konteks = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
-const baca = async (f: File): Promise<Gambar> => {
-  const b = await f.arrayBuffer().catch(() => { throw new GalatFile('File tidak bisa dibaca. Mungkin sudah dipindah atau dihapus; pilih ulang.'); });
-  return bacaGambar(new Uint8Array(b));
-};
+const bacaByte = async (f: Blob): Promise<Byte> => new Uint8Array(await f.arrayBuffer().catch(() => { throw new GalatFile('File tidak bisa dibaca. Mungkin sudah dipindah atau dihapus; pilih ulang.'); }));
+const baca = async (f: Blob): Promise<Gambar> => bacaGambar(await bacaByte(f));
 
 /** Gambar pada ukuran penuh dengan orientasi diterapkan. `latar` mengisi bagian yang tembus. */
 const lukis = async (g: Gambar, p3: boolean, latar?: string): Promise<Kanvas> => {
@@ -123,12 +128,12 @@ const periksa = (g: Gambar, tujuan: Tujuan): Info => {
 
 export type Maju = (selesai: number, total: number, nama: string) => void;
 /** Jalankan f untuk tiap file; file yang bermasalah dicatat dan yang lain dilanjutkan. */
-const tiap = async (files: File[], maju: Maju, f: (g: Gambar, file: File) => Promise<void>): Promise<Gagal[]> => {
+const tiap = async <T extends { name: string }>(files: T[], maju: Maju, f: (file: T) => Promise<void>): Promise<Gagal[]> => {
   const gagal: Gagal[] = [];
   for (const [i, file] of files.entries()) {
     maju(i, files.length, file.name);
     try {
-      await f(await baca(file), file);
+      await f(file);
     } catch (e) {
       if (!(e instanceof GalatFile)) throw e;
       gagal.push({ nama: file.name, pesan: e.message });
@@ -138,28 +143,53 @@ const tiap = async (files: File[], maju: Maju, f: (g: Gambar, file: File) => Pro
   return gagal;
 };
 
+/** Gambar yang siap ditulis ke PDF. */
+const untukPdf = async (g: Gambar): Promise<Gambar> => {
+  if (lewatKanvas(g)) {
+    const { blob } = await ubahSatu(g, { ke: 'png', kualitas: 1, latar: '' });
+    return bacaGambar(new Uint8Array(await blob.arrayBuffer()));
+  }
+  // JPG tidak digambar ulang, tetapi dicoba dibuka supaya file rusak tidak menjadi halaman kosong
+  if (g.jpg) (await createImageBitmap(new Blob(g.bersih(), { type: TIPE.jpg })).catch(() => { throw new GalatFile('Gambar ini tidak bisa dibuka. Filenya rusak, atau terlalu besar untuk perangkat ini.'); })).close();
+  return g;
+};
+
+/** Gabung PDF. Mesinnya dimuat hanya saat dibutuhkan, supaya tool gambar tidak ikut membawanya. */
+const periksaGabung = async (file: File, sandi?: string): Promise<Info | InfoPdf> => {
+  const [{ jenisGabung }, { periksaPdf }] = await Promise.all([import('../gabung/jenis'), import('../gabung/pdf')]);
+  const b = await bacaByte(file);
+  if (jenisGabung(b) === 'pdf') return periksaPdf(b, sandi);
+  const besar = masalahFile(file.size);
+  if (besar) throw new GalatFile(besar.replace('file melebihi', 'gambar melebihi'));
+  return periksa(bacaGambar(b), 'pdf');
+};
+const gabung = async (files: Extract<Perintah, { apa: 'gabung' }>['files'], maju: Maju): Promise<Jawaban['gabung']> => {
+  const [{ jenisGabung }, { bukaPdf, gabungan }] = await Promise.all([import('../gabung/jenis'), import('../gabung/pdf')]);
+  const s = await gabungan(), L = files.map((f, i) => ({ ...f, name: f.nama, i }));
+  const gagal = await tiap(L, maju, async (f) => {
+    const b = await bacaByte(f.isi);
+    if (jenisGabung(b) === 'pdf') await s.pdf(await bukaPdf(b), f.halaman, () => maju(f.i, L.length, f.nama));
+    else s.gambar(await untukPdf(bacaGambar(b)));
+  });
+  const halaman = s.halaman();
+  return { blob: halaman ? new Blob([await s.selesai()], { type: 'application/pdf' }) : null, halaman, gagal };
+};
+
 export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perintah['apa']]> => {
   if (p.apa === 'periksa') return periksa(await baca(p.file), p.tujuan);
+  if (p.apa === 'periksaGabung') return periksaGabung(p.file, p.sandi);
+  if (p.apa === 'gabung') return gabung(p.files, maju);
   if (p.apa === 'ubah') {
     const hasil: HasilUbah[] = [], nama = new Set<string>();
-    const gagal = await tiap(p.files, maju, async (g, f) => {
-      const r = await ubahSatu(g, p.opsi);
+    const gagal = await tiap(p.files, maju, async (f) => {
+      const g = await baca(f), r = await ubahSatu(g, p.opsi);
       hasil.push({ nama: namaHasil(f.name, p.opsi.ke, nama), blob: r.blob, w: g.w, h: g.h, asal: f.name, sebelum: f.size, catatan: r.catatan });
     });
     return { hasil, gagal };
   }
   if (p.apa === 'pdf') {
     const s = await susunPdf(p.opsi);
-    const gagal = await tiap(p.files, maju, async (g) => {
-      if (lewatKanvas(g)) {
-        const { blob } = await ubahSatu(g, { ke: 'png', kualitas: 1, latar: '' });
-        s.tambah(bacaGambar(new Uint8Array(await blob.arrayBuffer())));
-      } else {
-        // JPG tidak digambar ulang, tetapi dicoba dibuka supaya file rusak tidak menjadi halaman kosong
-        if (g.jpg) (await createImageBitmap(new Blob(g.bersih(), { type: TIPE.jpg })).catch(() => { throw new GalatFile('Gambar ini tidak bisa dibuka. Filenya rusak, atau terlalu besar untuk perangkat ini.'); })).close();
-        s.tambah(g);
-      }
-    });
+    const gagal = await tiap(p.files, maju, async (f) => { s.tambah(await untukPdf(await baca(f))); });
     const halaman = s.halaman();
     if (!halaman) return { blob: null, halaman, gagal };
     const b = await s.selesai();
