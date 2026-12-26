@@ -1,14 +1,14 @@
 /* Pencarian dokumen dan tools: nama, singkatan, sinonim (keys), deskripsi, dan kategori. Murni, tanpa registry:
    entrinya disiapkan server (lib/search-index.ts) lalu diteruskan sebagai prop. */
 import type { IconKey } from '@/components/Icon';
-import type { ColorKey } from '@/lib/documents/types';
+import type { WarnaTool } from '@/lib/documents/types';
 
 interface Searchable { name: string; short: string; keys: string; desc: string; cat?: string[] }
 export interface Entry extends Searchable {
   kind: 'doc' | 'tool';
   id: string;
   href: string;
-  col: ColorKey;
+  col: WarnaTool;
   /** hanya tool; dokumen memakai DocIcon */
   icon?: IconKey;
 }

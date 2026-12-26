@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   poweredByHeader: false,
   turbopack: {
+    // libheif.js menyebut modul Node di cabang yang tidak pernah berjalan di browser
+    resolveAlias: Object.fromEntries(['fs', 'path', 'crypto'].map((m) => [m, { browser: './src/lib/tools/gambar/kosong.ts' }])),
     rules: {
       '*.css': {
         loaders: ['@tailwindcss/turbopack'],

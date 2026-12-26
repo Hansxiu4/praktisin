@@ -1,5 +1,5 @@
 /* Jenis file untuk Gabung PDF, ditentukan dari isinya. File yang belum bisa digabung ditolak dengan saran. */
-import { GalatFile, kenali, latin, tolakan } from '../gambar/jenis';
+import { GalatFile, kenali, latin, tolak } from '../gambar/jenis';
 
 const SIMPAN = (apa: string) => `File ${apa} belum bisa digabung. Buka di ${apa}, pilih Simpan Sebagai PDF, lalu pilih PDF-nya di sini.`;
 /** Cari teks di seluruh file tanpa mengubah semuanya menjadi string sekaligus. */
@@ -23,5 +23,5 @@ export const jenisGabung = (b: Uint8Array): 'pdf' | 'gambar' => {
     if (memuat(b, [zip ? 'ppt/' : utf16('PowerPoint')])) throw new GalatFile(SIMPAN('PowerPoint'));
     throw new GalatFile(zip ? 'File ZIP atau dokumen lain belum bisa digabung. Buka dulu isinya, lalu simpan sebagai PDF.' : 'Dokumen ini belum bisa digabung. Simpan dulu sebagai PDF dari aplikasi asalnya.');
   }
-  throw new GalatFile(j === 'lain' ? 'File ini bukan PDF atau gambar yang dikenali. Simpan sebagai PDF dari aplikasi asalnya.' : tolakan(j));
+  throw j === 'lain' ? new GalatFile('File ini bukan PDF atau gambar yang dikenali. Simpan sebagai PDF dari aplikasi asalnya.') : tolak(j);
 };

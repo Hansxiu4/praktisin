@@ -83,7 +83,7 @@ export class Pekerja {
     const w = new Worker(new URL('./gambar.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e) => {
       if (e.data === 'siap') { this.siap = true; return; }
-      const { id, maju, galat, hasil } = e.data, t = this.antre.get(id);
+      const { id, maju, galat, pindah, hasil } = e.data, t = this.antre.get(id);
       if (!t) return;
       this.diam = 0;
       if (maju) this.sedang = maju[2]; // kosong saat menyusun file akhir: tidak ada satu file yang bisa disalahkan
@@ -92,7 +92,7 @@ export class Pekerja {
       if (!this.antre.size) this.lepasJaga();
       if (t.p.apa !== 'periksa' && !this.antre.size) this.hentikan(); // lepaskan memori pekerjaan besar, termasuk membaca PDF
       if (galat === undefined) t.ok(hasil as never);
-      else t.no(galat ? new GalatFile(galat) : new Error(MEMORI));
+      else t.no(galat ? new GalatFile(galat, pindah) : new Error(MEMORI));
     };
     const mati = (e: Event) => { e.preventDefault(); this.hentikan(new Error(this.siap ? MEMORI : GAGAL_MUAT)); };
     w.onerror = mati;

@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, ArrowUp, Award, Briefcase, Building2, Calculator, Calendar, Check, ChevronDown, ChevronRight,
   CircleAlert, CircleCheck, Copy, Download, EllipsisVertical, Expand, Eye, FileBadge, FileCheck, FileDown, FileImage, FileText, FileUp, Files, FolderOpen, GraduationCap, IdCard, Image, Info,
   Landmark, LayoutTemplate, Link, List, LoaderCircle, Menu, Minus, MonitorSmartphone, Palette, PenLine, Pencil, Plus, QrCode, Receipt,
-  ReceiptText, RotateCcw, Save, Search, Share2, ShieldCheck, ShoppingBag, Shrink, SpellCheck, Trash2, Truck, Upload, UserRound, X, ZoomIn, ZoomOut,
+  ReceiptText, RotateCcw, Save, Search, Share2, ShieldCheck, ShoppingBag, Shrink, Smartphone, SpellCheck, Trash2, Truck, Upload, UserRound, X, ZoomIn, ZoomOut,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -15,7 +15,7 @@ const MAP = {
   landmark: Landmark, 'layout-template': LayoutTemplate, link: Link, list: List, 'loader-circle': LoaderCircle, menu: Menu, minus: Minus,
   'monitor-smartphone': MonitorSmartphone, palette: Palette, 'pen-line': PenLine, pencil: Pencil, plus: Plus, 'qr-code': QrCode, receipt: Receipt,
   'receipt-text': ReceiptText, 'rotate-ccw': RotateCcw, save: Save, search: Search, 'share-2': Share2, 'shield-check': ShieldCheck,
-  'shopping-bag': ShoppingBag, shrink: Shrink, 'spell-check': SpellCheck, 'trash-2': Trash2, truck: Truck, upload: Upload, 'user-round': UserRound, x: X,
+  'shopping-bag': ShoppingBag, shrink: Shrink, smartphone: Smartphone, 'spell-check': SpellCheck, 'trash-2': Trash2, truck: Truck, upload: Upload, 'user-round': UserRound, x: X,
   'zoom-in': ZoomIn, 'zoom-out': ZoomOut,
 } satisfies Record<string, LucideIcon>;
 

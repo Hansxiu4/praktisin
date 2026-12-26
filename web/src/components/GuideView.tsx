@@ -2,11 +2,11 @@
    JavaScript klien. Datanya disiapkan DocumentGuide (dokumen) dan ToolGuide (tools). */
 import Link from 'next/link';
 import type { Guide } from '@/lib/documents/guides';
-import type { ColorKey } from '@/lib/documents/types';
+import type { WarnaTool } from '@/lib/documents/types';
 
 export interface RelGroup { id: string; title: string; links: { href: string; label: string; icon: React.ReactNode }[] }
 
-interface Props { col: ColorKey; heading: string; partsTitle: string; g: Guide; rel: RelGroup[] }
+interface Props { col: WarnaTool; heading: string; partsTitle: string; g: Guide; rel: RelGroup[] }
 
 export function GuideView({ col, heading, partsTitle, g, rel }: Props) {
   return (

@@ -4,15 +4,17 @@
 import type { InfoPdf } from '../gabung/pdf';
 import { masalahFile } from './batas';
 import { MATRIKS } from './exif';
-import { GalatFile, latin, type Byte } from './jenis';
+import { GalatFile, kenali, latin, tolak, type Byte, type Pindah } from './jenis';
 import { namaHasil } from './nama';
 import { susunPdf, type OpsiPdf } from './pdf';
 import { bacaGambar, type Gambar } from './periksa';
 import { adaTransparan } from './png';
+import { gambarHeic } from './sumber';
 
-export type Tujuan = 'jpg' | 'png' | 'pdf';
+/** Untuk apa file diperiksa: menjadi JPG, PNG, atau PDF, atau tool pengubah jenis tertentu. */
+export type Tujuan = 'jpg' | 'png' | 'pdf' | Pindah;
 export interface OpsiUbah { ke: 'jpg' | 'png'; kualitas: number; latar: string }
-export interface Info { jenis: 'jpg' | 'png' | 'webp'; w: number; h: number; transparan: boolean; catatan: string[] }
+export interface Info { jenis: Gambar['jenis']; w: number; h: number; transparan: boolean; catatan: string[] }
 export interface HasilUbah { nama: string; blob: Blob; w: number; h: number; asal: string; sebelum: number; catatan: string }
 export interface Gagal { nama: string; pesan: string }
 export type Perintah =
@@ -32,23 +34,30 @@ export interface Jawaban {
   zip: Blob;
 }
 
-const TIPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const TIPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' };
 const MAKS_SISI_JPG = 65535;
 const TIDAK_SANGGUP = 'Perangkat ini tidak sanggup membuka gambar pada resolusi penuh. Gambar tidak diperkecil diam-diam; coba di komputer.';
 type Kanvas = OffscreenCanvas | HTMLCanvasElement;
 type Konteks = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
 const bacaByte = async (f: Blob): Promise<Byte> => new Uint8Array(await f.arrayBuffer().catch(() => { throw new GalatFile('File tidak bisa dibaca. Mungkin sudah dipindah atau dihapus; pilih ulang.'); }));
-const baca = async (f: Blob): Promise<Gambar> => bacaGambar(await bacaByte(f));
+/** `tujuan` diisi saat memeriksa: HEIC untuk tool lain langsung ditolak dengan ajakan pindah, tanpa membaca headernya. */
+const baca = async (f: Blob, tujuan?: Tujuan): Promise<Gambar> => {
+  const b = await bacaByte(f);
+  if (kenali(b) !== 'heic') return bacaGambar(b);
+  if (tujuan && tujuan !== 'heic') throw tolak('heic');
+  return gambarHeic(b);
+};
 
 /** Gambar pada ukuran penuh dengan orientasi diterapkan. `latar` mengisi bagian yang tembus. */
 const lukis = async (g: Gambar, p3: boolean, latar?: string): Promise<Kanvas> => {
-  const bmp = await createImageBitmap(new Blob(g.bersih(), { type: TIPE[g.jenis] })).catch(() => {
-    throw new GalatFile('Gambar ini tidak bisa dibuka. Filenya rusak, atau terlalu besar untuk perangkat ini.');
+  const s = await (g.buka?.() ?? createImageBitmap(new Blob(g.bersih(), { type: TIPE[g.jenis] }))).catch((e: Error) => {
+    throw e instanceof GalatFile ? e : new GalatFile('Gambar ini tidak bisa dibuka. Filenya rusak, atau terlalu besar untuk perangkat ini.');
   });
+  const tegak = s instanceof ImageData;
   const k: Kanvas = typeof OffscreenCanvas === 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
   try {
-    if (bmp.width !== g.w0 || bmp.height !== g.h0) throw new GalatFile(TIDAK_SANGGUP);
+    if (s.width !== (tegak ? g.w : g.w0) || s.height !== (tegak ? g.h : g.h0)) throw new GalatFile(TIDAK_SANGGUP);
     k.width = g.w;
     k.height = g.h;
     // willReadFrequently: digambar di CPU, sehingga piksel tidak melewati pembulatan atau batas tekstur GPU
@@ -58,12 +67,15 @@ const lukis = async (g: Gambar, p3: boolean, latar?: string): Promise<Kanvas> =>
     c?.fillRect(g.w - 1, g.h - 1, 1, 1);
     if (!c || alfa(g.w - 1, g.h - 1) !== 255) throw new GalatFile(TIDAK_SANGGUP);
     c.clearRect(0, 0, g.w, g.h);
-    const [a, b, d, e, x, y] = MATRIKS[g.orient];
-    c.imageSmoothingEnabled = false;
-    c.setTransform(a, b, d, e, x * g.w, y * g.h);
-    c.drawImage(bmp, 0, 0);
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    if (g.jenis === 'jpg' && [[0, 0], [g.w - 1, 0], [0, g.h - 1], [g.w - 1, g.h - 1], [g.w >> 1, g.h >> 1]].some(([u, v]) => alfa(u, v) !== 255)) throw new GalatFile(TIDAK_SANGGUP);
+    if (tegak) c.putImageData(s, 0, 0);
+    else {
+      const [a, b, d, e, x, y] = MATRIKS[g.orient];
+      c.imageSmoothingEnabled = false;
+      c.setTransform(a, b, d, e, x * g.w, y * g.h);
+      c.drawImage(s, 0, 0);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    if ((g.jenis === 'jpg' || g.alfa === false) && [[0, 0], [g.w - 1, 0], [0, g.h - 1], [g.w - 1, g.h - 1], [g.w >> 1, g.h >> 1]].some(([u, v]) => alfa(u, v) !== 255)) throw new GalatFile(TIDAK_SANGGUP);
     if (latar) {
       c.globalCompositeOperation = 'destination-over';
       c.fillStyle = latar;
@@ -74,7 +86,7 @@ const lukis = async (g: Gambar, p3: boolean, latar?: string): Promise<Kanvas> =>
     lepas(k);
     throw e instanceof GalatFile ? e : new GalatFile(TIDAK_SANGGUP);
   } finally {
-    bmp.close();
+    if (!tegak) s.close();
   }
 };
 const lepas = (k: Kanvas) => { k.width = k.height = 0; };
@@ -116,13 +128,14 @@ const SATU_BINGKAI = 'Gambar bergerak: hanya gambar pertama yang dipakai.';
 const lewatKanvas = (g: Gambar) => g.jenis === 'webp' || !!g.png?.gamaLain;
 
 const periksa = (g: Gambar, tujuan: Tujuan): Info => {
+  if (tujuan === 'heic' && g.jenis !== 'heic') throw new GalatFile(`File ini sudah berformat ${{ jpg: 'JPG', png: 'PNG', webp: 'WebP' }[g.jenis]}, jadi tidak perlu diubah. Pilih foto HEIC.`);
   if (g.jenis === 'webp' && tujuan !== 'pdf') throw new GalatFile('Gambar WebP belum bisa dipakai di sini. Pilih file PNG atau JPG.');
   if (tujuan === 'jpg' && Math.max(g.w, g.h) > MAKS_SISI_JPG) throw new GalatFile('Sisi gambar melebihi 65.535 px, batas format JPG. Biarkan sebagai PNG atau potong dulu gambarnya.');
   const enamBelas = g.png?.bit === 16 && (tujuan !== 'pdf' || lewatKanvas(g));
   return {
     jenis: g.jenis, w: g.w, h: g.h,
     transparan: tujuan === 'jpg' && !!g.png && adaTransparan(g.png),
-    catatan: [g.animasi && SATU_BINGKAI, enamBelas && 'Warna 16 bit menjadi 8 bit.', g.jpg?.komp === 4 && tujuan === 'png' && 'Warna cetak CMYK diubah ke RGB, jadi bisa sedikit berbeda.'].filter((s) => !!s) as string[],
+    catatan: [...(g.catatan ?? []), g.animasi && SATU_BINGKAI, enamBelas && 'Warna 16 bit menjadi 8 bit.', g.jpg?.komp === 4 && tujuan === 'png' && 'Warna cetak CMYK diubah ke RGB, jadi bisa sedikit berbeda.'].filter((s) => !!s) as string[],
   };
 };
 
@@ -176,7 +189,7 @@ const gabung = async (files: Extract<Perintah, { apa: 'gabung' }>['files'], maju
 };
 
 export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perintah['apa']]> => {
-  if (p.apa === 'periksa') return periksa(await baca(p.file), p.tujuan);
+  if (p.apa === 'periksa') return periksa(await baca(p.file, p.tujuan), p.tujuan);
   if (p.apa === 'periksaGabung') return periksaGabung(p.file, p.sandi);
   if (p.apa === 'gabung') return gabung(p.files, maju);
   if (p.apa === 'ubah') {

@@ -32,5 +32,9 @@ dijual tersendiri. Kunci internal `lora` dan `playfair` di kode dan draf hanyala
 - Semua dependensi npm produksi (React, Next.js, fflate, Zod, React Hook Form, Radix UI, Lucide, dan
   turunannya) beserta teks lisensinya tercantum di
   [`web/public/licenses/THIRD_PARTY_LICENSES.txt`](web/public/licenses/THIRD_PARTY_LICENSES.txt),
-  yang dibuat oleh `web/scripts/licenses.mjs`. Semuanya berlisensi permisif (MIT, ISC, Apache-2.0, BSD,
-  0BSD, MPL-2.0/Apache-2.0).
+  yang dibuat oleh `web/scripts/licenses.mjs`. Selain libheif di bawah ini, semuanya berlisensi permisif (MIT, ISC,
+  Apache-2.0, BSD, 0BSD, MPL-2.0/Apache-2.0).
+- **libheif** 1.23.7 dengan **libde265** (LGPL-3.0), lewat paket `libheif-js`: membuka foto HEIC di `/tools/heic-ke-jpg/`.
+  Berkas `.wasm`-nya terbit apa adanya, terpisah dari kode aplikasi, dan bisa diganti dengan mengganti paketnya lalu membangun
+  ulang. Pemberitahuan serta teks LGPL v3 dan GPL v3 ada di
+  [`LGPL-libheif.txt`](web/public/licenses/LGPL-libheif.txt), yang juga terbit di `/licenses/`.

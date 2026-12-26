@@ -2,6 +2,7 @@
    selama tab terbuka, sehingga daftarnya tetap ada saat pengguna membuat dokumen lain. Hanya di memori: tidak lewat URL atau
    penyimpanan browser, dan kosong lagi saat halaman dimuat ulang. */
 import type { InfoPdf } from './gabung/pdf';
+import type { Pindah } from './gambar/jenis';
 import type { Info } from './gambar/proses';
 
 export interface Berkas<I = Info> {
@@ -9,6 +10,8 @@ export interface Berkas<I = Info> {
   /** terisi setelah file diperiksa */
   info?: I;
   galat?: string;
+  /** file ini bisa dibuka di tool lain */
+  pindah?: Pindah;
   /** Gabung PDF: pilihan halaman seperti yang diketik */
   rentang?: string;
   /** Gabung PDF: dokumen Praktisin yang masih memuat data contoh */

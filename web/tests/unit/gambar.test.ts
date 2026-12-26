@@ -4,7 +4,7 @@ import { apng, chunk, icc, iccp, jpg, png, segmen, sudut, tiff, webpExif, type O
 import { BATAS, masalahFile, terima } from '@/lib/tools/gambar/batas';
 import { MATRIKS, orientasi, ukuranTegak } from '@/lib/tools/gambar/exif';
 import { lebar, ruangIcc } from '@/lib/tools/gambar/icc';
-import { kenali, tolakan, type Jenis } from '@/lib/tools/gambar/jenis';
+import { kenali, tolak, tolakan, type Jenis } from '@/lib/tools/gambar/jenis';
 import { bacaJpg } from '@/lib/tools/gambar/jpg';
 import { namaHasil, ukuranFile } from '@/lib/tools/gambar/nama';
 import { adaTransparan, bacaBaris, bacaPng, bersihPng } from '@/lib/tools/gambar/png';
@@ -28,13 +28,16 @@ describe('jenis file dari isinya', () => {
     ['heic', ftyp('heic'), 'heic'], ['heif mif1', ftyp('mif1'), 'heic'], ['avif', ftyp('avif'), 'avif'], ['mp4', ftyp('isom'), 'video'], ['gif', B('GIF89a...'), 'gif'],
     ['svg', B('<?xml version="1.0"?>\n<svg xmlns="x"/>'), 'svg'], ['svg BOM', B('\xef\xbb\xbf  <svg/>'), 'svg'], ['pdf', B('%PDF-1.7'), 'pdf'], ['bmp', B('BM\0\0\0\0\0\0\0\0'), 'bmp'],
     ['tiff', B([0x49, 0x49, 42, 0, 8, 0, 0, 0, 0, 0]), 'tiff'], ['dng', B([0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 0xc6, 0x12, 0, 1, 0, 0, 0, 4, 1, 4, 0, 0]), 'dng'],
+    ['raw CR2', B('II*\0\x10\0\0\0CR\x02\0'), 'raw'], ['raw CR3', ftyp('crx '), 'raw'], ['raw RAF', B('FUJIFILMCCD-RAW 0201'), 'raw'], ['raw RW2', B('IIU\0\x18\0\0\0'), 'raw'], ['raw ORF', B('IIRO\x08\0\0\0'), 'raw'],
+    ['raw NEF dan ARW', B([0x49, 0x49, 42, 0, 8, 0, 0, 0, 2, 0, 0x0f, 1, 2, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0x4a, 1, 4, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 'raw'],
     ['kosong', B(''), 'kosong'], ['teks', B('halo dunia'), 'lain'],
   ];
   for (const [n, b, j] of T) it(n, () => expect(kenali(b)).toBe(j));
   it('setiap jenis yang ditolak punya pesan dengan nama jenis dan saran, tanpa menjanjikan tool yang belum ada', () => {
-    for (const [j, k] of [['heic', 'HEIC'], ['dng', 'DNG'], ['gif', 'GIF'], ['svg', 'SVG'], ['pdf', 'PDF'], ['bmp', 'BMP'], ['tiff', 'TIFF'], ['avif', 'AVIF'], ['video', 'Video'], ['kosong', '0 byte'], ['lain', 'bukan gambar']] as [Jenis, string][]) {
+    for (const [j, k] of [['heic', 'HEIC'], ['dng', 'DNG'], ['gif', 'GIF'], ['svg', 'SVG'], ['pdf', 'PDF'], ['bmp', 'BMP'], ['tiff', 'TIFF'], ['raw', 'RAW'], ['avif', 'AVIF'], ['video', 'Video'], ['kosong', '0 byte'], ['lain', 'bukan gambar']] as [Jenis, string][]) {
       expect(tolakan(j)).toContain(k);
       expect(tolakan(j)).not.toMatch(/segera|Praktisin/i);
+      expect(tolak(j).pindah, j).toBe(j === 'heic' ? j : undefined);
       expect(tolakan(j).split('. ').length, j).toBeGreaterThan(1);
     }
   });
@@ -193,7 +196,7 @@ describe('pemeriksaan gambar', () => {
   });
   it('batas di registry sama dengan yang dipakai tool', () => {
     const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf'); // Gabung PDF punya batas sendiri (gabung.test.ts)
-    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'pngjpg', 'jpgpng']);
+    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'pngjpg', 'jpgpng', 'heicjpg']);
     for (const t of L) expect(t.accept).toMatchObject({ maxFiles: BATAS.file, maxFileBytes: BATAS.perFile, maxTotalBytes: BATAS.total });
   });
 });

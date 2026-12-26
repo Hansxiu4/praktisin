@@ -2,9 +2,9 @@
    Komponen tool dipetakan di components/tools/ToolView.tsx dan panduannya di lib/tools/guides.ts, jadi berkas ini hanya
    boleh memakai `import type`. Tool yang belum ada tidak didaftarkan, juga tidak sebagai "segera hadir". */
 import type { IconKey } from '@/components/Icon';
-import type { ColorKey } from '@/lib/documents/types';
+import type { WarnaTool } from '@/lib/documents/types';
 
-export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv';
+export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic';
 
 export interface ToolDef {
   /** tetap, tidak ikut berubah bila slug berubah */
@@ -20,7 +20,7 @@ export interface ToolDef {
   /** sinonim pencarian */
   keys: string;
   icon: IconKey;
-  col: ColorKey;
+  col: WarnaTool;
   group: 'gambar' | 'pdf' | 'teks' | 'qr' | 'massal';
   /** docs juga menampilkan tautan ke tool ini di panduan dokumennya */
   rel: { tools: string[]; docs: string[] };
@@ -43,13 +43,13 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
     desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
     keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
-    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
   {
     id: 'pngjpg', slug: 'png-ke-jpg', live: true, name: 'PNG ke JPG', short: 'PNG ke JPG', icon: 'file-image', col: 'emerald', group: 'gambar',
     desc: 'Ubah PNG menjadi JPG kualitas tertinggi dengan resolusi tetap, satu atau banyak sekaligus.',
     keys: 'convert konversi ubah gambar foto jpeg png to jpg screenshot tangkapan layar zip',
-    rel: { tools: ['jpgpng', 'gambarpdf'], docs: ['cv'] }, accept: { kinds: ['png'], ...GAMBAR },
+    rel: { tools: ['jpgpng', 'gambarpdf', 'heicjpg'], docs: ['cv'] }, accept: { kinds: ['png'], ...GAMBAR },
   },
   {
     id: 'jpgpng', slug: 'jpg-ke-png', live: true, name: 'JPG ke PNG', short: 'JPG ke PNG', icon: 'image', col: 'indigo', group: 'gambar',
@@ -74,6 +74,12 @@ const ALL_TOOLS: ToolDef[] = [
     desc: 'Ubah angka menjadi tulisan huruf untuk kuitansi, invoice, dan cek.',
     keys: 'angka huruf kata ejaan nominal uang konversi pengubah sen',
     rel: { tools: [], docs: ['kuitansi'] },
+  },
+  {
+    id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
+    desc: 'Buka foto HEIC dari iPhone dan ubah menjadi JPG atau PNG dengan resolusi tetap.',
+    keys: 'convert konversi ubah foto iphone ipad heif hif live photo apple heic to jpg jpeg png',
+    rel: { tools: ['pngjpg', 'gambarpdf'], docs: ['lamaran'] }, accept: { kinds: ['heic'], ...GAMBAR },
   },
 ];
 

@@ -9,7 +9,7 @@ self.onmessage = (e: MessageEvent<{ id: number; p: Perintah }>) => {
     try {
       self.postMessage({ id, hasil: await kerjakan(p, (...maju) => self.postMessage({ id, maju })) });
     } catch (x) {
-      self.postMessage({ id, galat: x instanceof GalatFile ? x.message : '' });
+      self.postMessage({ id, ...(x instanceof GalatFile ? { galat: x.message, pindah: x.pindah } : { galat: '' }) });
     }
   });
 };

@@ -19,7 +19,7 @@ import { wadahGabung, type Berkas } from '@/lib/tools/wadah';
 import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
 import { useTenang } from './bersama';
-import { FileDrop, FileList, Galat, Progress, ResultPanel, rinciGambar, useBerkas, useKerja, usePekerja } from './berkas';
+import { FileDrop, FileList, Galat, PindahTool, Progress, ResultPanel, rinciGambar, useBerkas, useKerja, usePekerja } from './berkas';
 
 type I = Info | InfoPdf;
 type B = Berkas<I>;
@@ -134,6 +134,7 @@ export function GabungTool() {
               );
             }}
           />
+          <PindahTool daftar={L} sibuk={sibuk} />
           <p className="gb-t" role="status">{D.memeriksa ? 'Memeriksa file...' : <><b>Total {total} halaman</b> dari {ikut.length} file yang siap{tidak.length ? `, ${tidak.length} file tidak ikut` : ''}.</>}</p>
           {bersandi ? <p className="bk-i"><b>Hasilnya tidak bersandi.</b> Ada file bersandi di daftar ini, dan siapa pun bisa membuka hasil gabungannya.</p> : null}
         </>

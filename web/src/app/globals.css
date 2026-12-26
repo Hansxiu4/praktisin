@@ -96,8 +96,8 @@ img,svg{max-width:100%}[hidden]{display:none!important}
 /* Ikon jenis dokumen */
 .di{width:46px;height:46px;flex:none;color:var(--c);--c:var(--indigo);overflow:visible}.di.s{width:36px;height:36px}.di.l{width:60px;height:60px;margin-left:-8px}
 .di .b{fill:color-mix(in srgb,var(--c) 11%,#fff);stroke:var(--c);stroke-width:1.6;stroke-linejoin:round}.di .f{fill:color-mix(in srgb,var(--c) 42%,#fff);stroke:var(--c);stroke-width:1.6;stroke-linejoin:round}.di .l{fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.62}.di .s{fill:var(--c)}.di .w{fill:#fff}.di .h{fill:#fff;stroke:var(--c);stroke-width:1.8}.di .k{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.c-indigo{--c:#4F46E5}.c-emerald{--c:#047857}.c-violet{--c:#6D28D9}.c-orange{--c:#C2410C}.c-maroon{--c:#9F1239}.c-navy{--c:#1E3A8A}.c-teal{--c:#0F766E}.c-black{--c:#0F172A}
-.di.c-indigo,.di.c-emerald,.di.c-violet,.di.c-orange,.di.c-maroon,.di.c-navy,.di.c-teal,.di.c-black{color:var(--c)}
+.c-indigo{--c:#4F46E5}.c-emerald{--c:#047857}.c-violet{--c:#6D28D9}.c-orange{--c:#C2410C}.c-maroon{--c:#9F1239}.c-navy{--c:#1E3A8A}.c-teal{--c:#0F766E}.c-black{--c:#0F172A}.c-pink{--c:#BE185D}.c-amber{--c:#854D0E}.c-sky{--c:#0369A1}
+.di.c-indigo,.di.c-emerald,.di.c-violet,.di.c-orange,.di.c-maroon,.di.c-navy,.di.c-teal,.di.c-black,.di.c-pink,.di.c-amber,.di.c-sky{color:var(--c)}
 
 /* Kertas */
 .page{display:block;width:100%;height:auto;background:#fff}

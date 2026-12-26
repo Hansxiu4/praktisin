@@ -5,7 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { PDFDict, PDFDocument, PDFName, PDFNumber, type PDFRawStream } from '@cantoo/pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
-import { apng, chunk, icc, jpg, png, sudut, webpExif, type OpsiJpg } from '../contoh/gambar';
+import { apng, chunk, icc, jpg, png, webpExif } from '../contoh/gambar';
+import { baris, buka, f, foto, gambar, gambarPng, H, hasil, jejak, piksel, pilih, proses, selisih, tahanWorker, tanpaOffscreen, unduh, utama, W, warna } from './gambar.bantu';
 import { at, guard, pemilihFile } from './helpers';
 
 const req = createRequire(__filename);
@@ -13,88 +14,6 @@ const PDFJS = readFileSync(req.resolve('pdfjs-dist/build/pdf.min.mjs'), 'utf8');
 const PDFJS_WORKER = readFileSync(req.resolve('pdfjs-dist/build/pdf.worker.min.mjs'), 'utf8');
 const JPG = '/tools/png-ke-jpg/', PNG = '/tools/jpg-ke-png/', PDF = '/tools/gambar-ke-pdf/';
 const SEMUA = [JPG, PNG, PDF];
-
-type F = { name: string; mimeType: string; buffer: Buffer };
-const f = (name: string, buffer: Buffer): F => ({ name, buffer, mimeType: name.endsWith('.png') ? 'image/png' : 'image/jpeg' });
-const W = 40, H = 24, warna = sudut(W, H);
-const foto = (o: Partial<OpsiJpg> = {}) => jpg({ w: W, h: H, warna, ...o });
-const gambarPng = (w = W, h = H) => png({ w, h, titik: sudut(w, h) });
-
-const buka = async (page: Page, url: string) => { await page.goto(at(url)); await page.waitForLoadState('networkidle'); };
-const pilih = (page: Page, L: F[]) => page.locator('.tb input[type=file]').setInputFiles(L);
-const baris = (page: Page) => page.locator('.bk-h + .bk-l > li');
-const hasil = (page: Page) => page.locator('.bk-r');
-const utama = (page: Page) => page.locator('.tb > .tb-act .btn.pri');
-/** Pilih file, tunggu pemeriksaan selesai, jalankan, dan tunggu panel hasil. */
-const proses = async (page: Page, L?: F[]) => {
-  if (L) await pilih(page, L);
-  await expect(utama(page)).toBeEnabled();
-  await utama(page).click();
-  await expect(hasil(page)).toBeVisible();
-};
-const unduh = async (page: Page, nama: string | RegExp) => {
-  const [d] = await Promise.all([page.waitForEvent('download'), hasil(page).getByRole('button', { name: nama }).click()]);
-  return { nama: d.suggestedFilename(), isi: readFileSync(await d.path()) };
-};
-
-/** Piksel RGBA seperti yang ditampilkan browser. */
-const piksel = async (page: Page, b: Buffer, p3 = false) => {
-  const r = await page.evaluate(async ([s, ruang]) => {
-    const img = new Image();
-    img.src = 'data:;base64,' + s;
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    const g = c.getContext('2d', { willReadFrequently: true, colorSpace: ruang as PredefinedColorSpace })!;
-    g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, c.width, c.height, { colorSpace: ruang as PredefinedColorSpace }).data;
-    let t = '';
-    for (let i = 0; i < d.length; i += 32768) t += String.fromCharCode(...d.subarray(i, i + 32768));
-    return { w: c.width, h: c.height, d: btoa(t) };
-  }, [b.toString('base64'), p3 ? 'display-p3' : 'srgb'] as const);
-  return { w: r.w, h: r.h, d: Buffer.from(r.d, 'base64') };
-};
-const selisih = (a: Buffer, b: Buffer) => {
-  expect(a.length).toBe(b.length);
-  let maks = 0, jumlah = 0;
-  for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); jumlah += d; if (d > maks) maks = d; }
-  return { maks, rata: jumlah / (a.length * 0.75) };
-};
-/** PNG dari gambar yang digambar di canvas halaman uji. */
-const gambar = async (page: Page, apa: 'foto' | 'teks' | 'garis', w = 1200, h = 900) => Buffer.from(await page.evaluate(async ([apa, w, h]) => {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#fff';
-  g.fillRect(0, 0, w, h);
-  if (apa === 'foto') {
-    const d = g.createImageData(w, h);
-    let s = 7;
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
-      s = s * 1103515245 + 12345 & 0x7fffffff;
-      const n = (s >> 16) % 13 - 6, v = 40 * Math.sin(x / 23) * Math.cos(y / 31);
-      d.data.set([60 + 150 * x / w + v + n, 90 + 100 * y / h - v + n, 170 - 90 * x / w + v / 2 + n, 255], i);
-    }
-    g.putImageData(d, 0, 0);
-  } else if (apa === 'teks') {
-    g.fillStyle = '#111';
-    g.font = '11px sans-serif';
-    for (let y = 14; y < h; y += 15) g.fillText('Total tagihan Rp1.250.000 jatuh tempo 30 hari sejak tanggal invoice diterima. '.repeat(3), 6, y);
-  } else {
-    g.strokeStyle = '#f00';
-    for (let i = 5; i < w; i += 17) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 60, h); g.stroke(); g.strokeRect(i + 0.5, i % h + 0.5, 40, 25); }
-  }
-  const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
-  let t = '';
-  const u = new Uint8Array(await b!.arrayBuffer());
-  for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode(...u.subarray(i, i + 32768));
-  return btoa(t);
-}, [apa, w, h] as const), 'base64');
-
-const jejak = (page: Page) => page.evaluate(async () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, history.state, location.href, (await indexedDB.databases()).map((d) => d.name)]));
-const tanpaOffscreen = (page: Page) => page.addInitScript(() => { delete (window as { OffscreenCanvas?: unknown }).OffscreenCanvas; });
 
 /* ---------- PNG ke JPG ---------- */
 
@@ -297,20 +216,6 @@ test('jenis terbalik: pindah ke tool yang tepat dengan membawa filenya lewat mem
 
 /* ---------- batal, memori, dan perangkat yang tidak sanggup ---------- */
 
-/** Tahan perintah berat di pintu Worker agar uji tidak bergantung pada kecepatan mesin. */
-const tahanWorker = (page: Page) => page.addInitScript(() => {
-  const w = window as unknown as { __tahan: boolean; __henti: number; __pekerja: Worker[] };
-  w.__tahan = true;
-  w.__henti = 0;
-  w.__pekerja = [];
-  const kirim = Worker.prototype.postMessage, henti = Worker.prototype.terminate;
-  Worker.prototype.postMessage = function (this: Worker, m: { p: { apa: string } }) {
-    if (!w.__pekerja.includes(this)) w.__pekerja.push(this);
-    if (m.p.apa === 'periksa' || !w.__tahan) kirim.call(this, m);
-  } as typeof kirim;
-  Worker.prototype.terminate = function () { w.__henti++; henti.call(this); };
-});
-
 test('Batal: Worker diakhiri, tidak ada hasil sebagian, daftar tetap ada, dan bisa dijalankan lagi', async ({ page }) => {
   await tahanWorker(page);
   await buka(page, JPG);
@@ -333,7 +238,7 @@ test('Batal: Worker diakhiri, tidak ada hasil sebagian, daftar tetap ada, dan bi
   await expect(hasil(page)).toContainText('2 JPG siap diunduh');
 });
 
-test('Urungkan saat proses berjalan membatalkannya, dan sesudah pindah halaman tidak menyalakan Worker lagi', async ({ page }) => {
+test('Urungkan saat proses berjalan membatalkannya, dan sesudah pindah halaman tombolnya ditutup tanpa menyalakan Worker', async ({ page }) => {
   await tahanWorker(page);
   const ok = guard(page);
   await buka(page, PDF);
@@ -353,7 +258,7 @@ test('Urungkan saat proses berjalan membatalkannya, dan sesudah pindah halaman t
   await page.getByRole('button', { name: 'Hapus b.png' }).click();
   await page.locator('.crumb').getByRole('link', { name: 'Tools' }).click();
   await expect(page).toHaveURL(at('/tools/'));
-  await urungkan.click();
+  await expect(urungkan).toHaveCount(0);
   await page.waitForTimeout(300);
   expect(page.workers()).toHaveLength(0);
   ok();

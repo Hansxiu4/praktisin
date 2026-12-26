@@ -1,5 +1,5 @@
 /* Ikon jenis dokumen: tiap ikon meniru bentuk dokumennya, dengan lipatan sudut dari logo. */
-import type { DocDef } from '@/lib/documents/types';
+import type { WarnaTool } from '@/lib/documents/types';
 
 const pg = <><path className="b" d="M13 4h16l9 9v28a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" /><path className="f" d="M29 4v7a2 2 0 0 0 2 2h7Z" /></>;
 const wide = <><path className="b" d="M6 9h29l8 8v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V11a2 2 0 0 1 1-2Z" /><path className="f" d="M35 9v6a2 2 0 0 0 2 2h6Z" /></>;
@@ -16,7 +16,7 @@ const A: Record<string, React.ReactNode> = {
   resmi: <>{pg}<rect className="s" x="15" y="10" width="9" height="5" rx="1.5" /><path className="l" d="M15 20h18M15 25.500h18M15 31h7" /><circle className="h" cx="31" cy="36" r="5.6" /><circle className="s" cx="31" cy="36" r="2.3" /></>,
 };
 
-export function DocIcon({ doc, size = '' }: { doc: Pick<DocDef, 'id' | 'col'>; size?: '' | 's' | 'l' }) {
+export function DocIcon({ doc, size = '' }: { doc: { id: string; col: WarnaTool }; size?: '' | 's' | 'l' }) {
   return (
     <svg className={`di ${size} c-${doc.col}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       {A[doc.id]}

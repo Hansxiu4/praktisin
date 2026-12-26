@@ -2,13 +2,13 @@
 import { BATAS } from './batas';
 import { ukuranTegak } from './exif';
 import { lebar } from './icc';
-import { GalatFile, kenali, tolakan, type Byte, type JenisGambar } from './jenis';
+import { GalatFile, kenali, tolak, type Byte, type JenisGambar } from './jenis';
 import { bacaJpg, type Jpg } from './jpg';
 import { bacaPng, bersihPng, type Png } from './png';
 import { bacaWebp } from './webp';
 
 export interface Gambar {
-  jenis: JenisGambar;
+  jenis: JenisGambar | 'heic';
   /** ukuran setelah orientasi EXIF diterapkan */
   w: number; h: number;
   /** ukuran tersimpan */
@@ -19,14 +19,21 @@ export interface Gambar {
   /** isi file tanpa metadata dan tanpa bingkai animasi (kecuali WebP) */
   bersih: () => Byte[];
   jpg?: Jpg; png?: Png;
+  /** Pembuka untuk jenis yang tidak dikenal semua browser: bitmap yang masih perlu `orient`, atau piksel yang sudah tegak. */
+  buka?: () => Promise<ImageBitmap | ImageData>;
+  /** ada bagian tembus pandang (HEIC) */
+  alfa?: boolean;
+  catatan?: string[];
 }
+
+export const batasPiksel = (n: number) => { if (n > BATAS.piksel) throw new GalatFile(`Resolusinya ${Math.ceil(n / 1e6)} MP, melebihi batas 50 MP. Pakai gambar yang lebih kecil.`); };
 
 export const bacaGambar = (b: Byte): Gambar => {
   const jenis = kenali(b);
-  if (jenis !== 'jpg' && jenis !== 'png' && jenis !== 'webp') throw new GalatFile(tolakan(jenis));
+  if (jenis !== 'jpg' && jenis !== 'png' && jenis !== 'webp') throw tolak(jenis);
   const jpg = jenis === 'jpg' ? bacaJpg(b) : undefined, png = jenis === 'png' ? bacaPng(b) : undefined;
   const x = jpg ? { ...jpg, animasi: false } : png ?? bacaWebp(b);
-  if (x.w * x.h > BATAS.piksel) throw new GalatFile(`Resolusinya ${Math.ceil(x.w * x.h / 1e6)} MP, melebihi batas 50 MP. Pakai gambar yang lebih kecil.`);
+  batasPiksel(x.w * x.h);
   const [w, h] = ukuranTegak(x.w, x.h, x.orient);
   return {
     jenis, w, h, w0: x.w, h0: x.h, orient: x.orient, animasi: x.animasi,

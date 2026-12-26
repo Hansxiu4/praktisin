@@ -183,7 +183,36 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
     faq: [
       ['Apakah foto saya diperkecil?', 'Tidak. Data JPG dimasukkan apa adanya, dan PNG disimpan tanpa membuang detail. Akibatnya ukuran PDF kira-kira sama dengan jumlah semua fotonya.'],
       ['Apakah lokasi foto ikut terbagikan?', 'Tidak. Lokasi GPS, info kamera, dan komentar di dalam foto dibuang sebelum masuk PDF. Isi yang terlihat di gambar tentu tetap ada.'],
-      ['Kenapa foto iPhone saya ditolak?', 'Kemungkinan formatnya HEIC. Simpan dulu sebagai JPG, atau ubah pengaturan kamera ke Paling Kompatibel untuk foto berikutnya.'],
+      ['Kenapa foto iPhone saya ditolak?', 'Kemungkinan formatnya HEIC. Tekan Buka di HEIC ke JPG di bawah daftar, ubah, lalu pilih hasilnya di sini.'],
+    ],
+  },
+  heicjpg: {
+    title: 'HEIC ke JPG: Foto iPhone, Gratis',
+    desc: 'Ubah foto HEIC dari iPhone menjadi JPG atau PNG dengan resolusi tetap. Bisa banyak foto sekaligus, lokasi GPS dibuang, dan foto tidak dikirim ke server.',
+    lead: 'Resolusi tetap dan arah foto benar. Pilih foto HEIC dari iPhone, lalu unduh sebagai JPG.',
+    heading: 'Cara mengubah foto HEIC menjadi JPG',
+    partsTitle: 'Memilih hasil yang tepat',
+    privasi: 'Diolah di browsermu. Foto tidak dikirim dan tidak disimpan.',
+    when: [
+      'iPhone dan iPad menyimpan foto sebagai HEIC supaya hemat tempat. Banyak komputer Windows, formulir online, dan aplikasi kantor belum bisa membukanya.',
+      'Dengan alat ini, foto KTP, ijazah, atau produk dari iPhone bisa langsung diunggah ke tempat yang meminta JPG.',
+    ],
+    parts: [
+      ['JPG kualitas tertinggi', 'Pilihan awal untuk dicetak atau diarsipkan. Filenya biasanya lebih besar daripada HEIC, karena HEIC memang lebih padat.'],
+      ['JPG lebih kecil', 'Pas untuk dikirim lewat chat atau email. Bedanya baru terlihat bila foto diperbesar.'],
+      ['PNG', 'Gunakan bila foto akan disunting berulang kali. Siapkan ruang, sebab satu foto bisa mencapai puluhan megabita.'],
+      ['Live Photo dan HDR', 'Live Photo menghasilkan foto diamnya saja. Foto HDR disesuaikan ke layar biasa, sehingga bagian terangnya bisa tampak lain.'],
+    ],
+    steps: [
+      'Pindahkan foto dari iPhone tanpa mengubah formatnya, misalnya lewat kabel atau AirDrop.',
+      'Masukkan satu foto atau sampai 20 foto sekaligus.',
+      'Tentukan hasilnya, kemudian tekan tombol Ubah.',
+      'Simpan satu per satu, atau ambil semuanya dalam satu ZIP.',
+    ],
+    faq: [
+      ['Mengapa proses pertama agak lama?', 'Sebagian browser belum mengenal HEIC, jadi pembukanya diunduh dulu dari situs ini. Foto berikutnya lebih cepat.'],
+      ['Apakah warna fotonya berubah?', 'Warna luas dari kamera iPhone dipertahankan bila browsermu bisa menyimpan profilnya. Bila tidak, warnanya disesuaikan dan kamu diberi tahu.'],
+      ['Bisakah iPhone langsung memotret dalam JPG?', 'Bisa. Buka Pengaturan, Kamera, Format, lalu pilih Paling Kompatibel. Foto lama tetap HEIC.'],
     ],
   },
   gabungpdf: {

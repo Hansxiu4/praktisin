@@ -10,6 +10,7 @@ const VIEWS: Record<string, React.ComponentType> = {
   qr: dynamic(() => import('./QrTool').then((m) => m.QrTool)),
   pngjpg: dynamic(() => import('./KonversiTool').then((m) => m.PngKeJpg)),
   jpgpng: dynamic(() => import('./KonversiTool').then((m) => m.JpgKePng)),
+  heicjpg: dynamic(() => import('./HeicTool').then((m) => m.HeicTool)),
   gambarpdf: dynamic(() => import('./GambarPdfTool').then((m) => m.GambarPdfTool)),
   gabungpdf: dynamic(() => import('./GabungTool').then((m) => m.GabungTool)),
 };

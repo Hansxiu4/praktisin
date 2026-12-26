@@ -15,7 +15,7 @@ const fake = (n: number): ToolDef[] => Array.from({ length: n }, (_, i) => ({ ..
 
 describe('registry tools', () => {
   it('hanya tool yang benar-benar ada yang terdaftar', () => {
-    expect(TOOLS.map((t) => t.slug)).toEqual(['gabung-pdf', 'gambar-ke-pdf', 'png-ke-jpg', 'jpg-ke-png', 'qr-code', 'link-whatsapp', 'terbilang-rupiah']);
+    expect(TOOLS.map((t) => t.slug)).toEqual(['gabung-pdf', 'gambar-ke-pdf', 'png-ke-jpg', 'jpg-ke-png', 'qr-code', 'link-whatsapp', 'terbilang-rupiah', 'heic-ke-jpg']);
     expect(getToolBySlug('terbilang-rupiah')?.id).toBe('terbilang');
     expect(getToolBySlug('pisah-pdf')).toBeUndefined();
   });
@@ -43,11 +43,11 @@ describe('registry tools', () => {
     expect(indexedToolPaths(fake(2))).toEqual(['/tools/tool-0/', '/tools/tool-1/']);
     expect(indexedToolPaths(fake(3))).toEqual(['/tools/', '/tools/tool-0/', '/tools/tool-1/', '/tools/tool-2/']);
     expect(toolsPublic()).toBe(true);
-    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/gabung-pdf/', '/tools/gambar-ke-pdf/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/qr-code/', '/tools/link-whatsapp/', '/tools/terbilang-rupiah/']);
+    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/gabung-pdf/', '/tools/gambar-ke-pdf/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/qr-code/', '/tools/link-whatsapp/', '/tools/terbilang-rupiah/', '/tools/heic-ke-jpg/']);
   });
 
   it('kelompok di /tools/ memuat setiap tool sekali, tanpa kelompok kosong', () => {
-    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['pngjpg', 'jpgpng']], ['PDF', ['gabungpdf', 'gambarpdf']], ['Teks dan QR', ['qr', 'whatsapp', 'terbilang']]]);
+    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['pngjpg', 'jpgpng', 'heicjpg']], ['PDF', ['gabungpdf', 'gambarpdf']], ['Teks dan QR', ['qr', 'whatsapp', 'terbilang']]]);
     expect(toolGroups(TOOLS.filter((t) => t.group === 'teks')).map(([n]) => n)).toEqual(['Teks dan QR']);
   });
 
@@ -88,6 +88,10 @@ describe('panduan tools', () => {
     for (const k of [/kuitansi/i, /invoice/i, /\bcek\b/i]) expect(s).toMatch(k);
   });
 
+  it('tautan antartool selalu dua arah', () => {
+    for (const t of TOOLS) for (const r of t.rel.tools) expect(TOOLS.find((x) => x.id === r)!.rel.tools, `${r} -> ${t.id}`).toContain(t.id);
+  });
+
   it('WhatsApp dan QR saling ditautkan, dan QR membahas keempat jenis isi', () => {
     const rel = (id: string) => TOOLS.find((t) => t.id === id)!.rel.tools;
     expect(rel('whatsapp')).toContain('qr');
@@ -99,7 +103,7 @@ describe('panduan tools', () => {
     const G = ['pngjpg', 'jpgpng', 'gambarpdf'];
     for (const id of G) {
       const t = TOOLS.find((x) => x.id === id)!, g = toolGuideOf(id);
-      expect([...t.rel.tools].sort()).toEqual([...G.filter((x) => x !== id), ...(id === 'gambarpdf' ? ['gabungpdf'] : [])].sort());
+      expect(t.rel.tools).toEqual(expect.arrayContaining(G.filter((x) => x !== id)));
       expect(t.rel.docs.length).toBeGreaterThan(0);
       expect(g.lead).toMatch(/resolusi tetap/i);
     }

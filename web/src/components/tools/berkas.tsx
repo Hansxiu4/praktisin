@@ -2,12 +2,15 @@
 /* Bagian bersama tool yang mengolah file: memilih, daftar, progres, dan hasil. File hanya ada di memori: tidak dikirim dan
    tidak disimpan. Nama file selalu tampil sebagai teks biasa. */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useRouter } from 'next/navigation';
 import { flushSync } from 'react-dom';
+import { saveBlob } from '@/lib/export/save';
 import { BATAS, masalahFile, terima, type Batas } from '@/lib/tools/gambar/batas';
+import type { GalatFile, Pindah } from '@/lib/tools/gambar/jenis';
 import { Batal, Pekerja } from '@/lib/tools/gambar/klien';
 import { ukuranFile, ukuranPiksel } from '@/lib/tools/gambar/nama';
-import type { Gagal, Info, Jawaban, Perintah } from '@/lib/tools/gambar/proses';
-import { ambilBerkas } from '@/lib/tools/titipan';
+import type { Gagal, HasilUbah, Info, Jawaban, Perintah, Tujuan } from '@/lib/tools/gambar/proses';
+import { ambilBerkas, titipBerkas } from '@/lib/tools/titipan';
 import { Wadah, type Berkas } from '@/lib/tools/wadah';
 import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
@@ -32,7 +35,7 @@ export function useBerkas<I = Info>(pekerja: Pekerja, periksaSatu: (p: Pekerja, 
 
   const ubah = useCallback((id: number, x: Partial<Berkas<I>>) => wadah.pasang((D) => D.map((d) => (d.id === id ? { ...d, ...x } : d))), [wadah]);
   const periksa = useCallback((L: Berkas<I>[]) => {
-    for (const b of L) periksaSatu(pekerja, b.file).then((info) => ubah(b.id, { info }), (e: Error) => { if (!(e instanceof Batal)) ubah(b.id, { galat: e.message }); });
+    for (const b of L) periksaSatu(pekerja, b.file).then((info) => ubah(b.id, { info }), (e: Error) => { if (!(e instanceof Batal)) ubah(b.id, { galat: e.message, pindah: (e as GalatFile).pindah }); });
   }, [pekerja, periksaSatu, ubah]);
   useEffect(() => {
     const lepas = wadah.pakai({ periksa, berubah });
@@ -92,7 +95,7 @@ export function useBerkas<I = Info>(pekerja: Pekerja, periksaSatu: (p: Pekerja, 
 
 export interface Maju { n: number; total: number; nama: string }
 /** Pemeriksaan dan rincian baris untuk tool gambar. */
-export const periksaUntuk = (tujuan: 'jpg' | 'png' | 'pdf') => (p: Pekerja, file: File): Promise<Info> => p.minta({ apa: 'periksa', file, tujuan });
+export const periksaUntuk = (tujuan: Tujuan) => (p: Pekerja, file: File): Promise<Info> => p.minta({ apa: 'periksa', file, tujuan });
 export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
 
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
@@ -228,6 +231,21 @@ export function FileList<I extends { catatan: string[] }>({ daftar, sibuk, rinci
   );
 }
 
+const TOOL: Record<Pindah, [nama: string, tujuan: string, jenis: string]> = { heic: ['HEIC ke JPG', '/tools/heic-ke-jpg/', 'foto HEIC'] };
+/** Ajakan membuka file yang ditolak di tool yang tepat. Filenya dibawa lewat memori, jadi tidak perlu dipilih ulang. */
+export function PindahTool({ daftar, sibuk }: { daftar: Berkas<unknown>[]; sibuk: boolean }) {
+  const router = useRouter();
+  return Object.entries(TOOL).map(([jenis, [nama, tujuan, apa]]) => {
+    const L = daftar.filter((b) => b.pindah === jenis);
+    return L.length ? (
+      <div key={jenis} className="wa-g">
+        <p>Ada {L.length} {apa} di daftar. Ubah dulu di {nama}; filenya ikut dibawa, jadi tidak perlu dipilih ulang.</p>
+        <button type="button" className="btn out" disabled={sibuk} onClick={() => { titipBerkas(L.map((b) => b.file)); router.push(tujuan); }}>Buka di {nama} <Icon name="arrow-right" /></button>
+      </div>
+    ) : null;
+  });
+}
+
 export function Progress({ maju: { n, total, nama }, onBatal }: { maju: Maju; onBatal: () => void }) {
   const batal = useRef<HTMLButtonElement>(null);
   useEffect(() => { batal.current?.focus(); }, []);
@@ -253,6 +271,39 @@ export function ResultPanel({ judul, gagal, children }: { judul: string; gagal: 
       {gagal.map((g, i) => <p key={i} className="bk-e"><Icon name="circle-alert" /><span><b><bdi>{g.nama}</bdi></b> tidak ikut. {g.pesan}</span></p>)}
       {children}
     </section>
+  );
+}
+
+/** Daftar gambar jadi: unduh satu per satu, atau semuanya dalam ZIP. */
+export function HasilGambar({ pekerja, hasil, gagal, ke, ket }: { pekerja: Pekerja; hasil: HasilUbah[]; gagal: Gagal[]; ke: 'jpg' | 'png'; ket?: (h: HasilUbah) => string }) {
+  const toast = useToast();
+  const [mengemas, setMengemas] = useState(false);
+  const zip = async () => {
+    setMengemas(true);
+    try {
+      saveBlob(`gambar-${ke}.zip`, await pekerja.minta({ apa: 'zip', files: hasil.map(({ nama, blob }) => ({ nama, blob })) }));
+      toast('ZIP diunduh.');
+    } catch {
+      toast('ZIP gagal dibuat. Unduh gambarnya satu per satu.', 'err');
+    }
+    setMengemas(false);
+  };
+  return (
+    <ResultPanel judul={hasil.length ? `${hasil.length} ${ke.toUpperCase()} siap diunduh` : 'Tidak ada gambar yang berhasil diubah'} gagal={gagal}>
+      {hasil.length > 1 ? <div className="tb-act"><button type="button" className="btn pri" disabled={mengemas} aria-busy={mengemas} onClick={() => void zip()}><Icon name="download" /> Unduh Semua (ZIP)</button></div> : null}
+      <ul className="bk-l">
+        {hasil.map((h) => (
+          <li key={h.nama}>
+            <div>
+              <b><bdi>{h.nama}</bdi></b>
+              <small>{ukuranFile(h.sebelum)} menjadi {ukuranFile(h.blob.size)}, {ukuranPiksel(h.w, h.h)}</small>
+              {[h.catatan, ket?.(h)].map((s) => (s ? <small key={s} className="bk-n">{s}</small> : null))}
+            </div>
+            <button type="button" className={hasil.length > 1 ? 'btn out' : 'btn pri'} aria-label={`Unduh ${h.nama}`} onClick={() => saveBlob(h.nama, h.blob)}><Icon name="download" /> Unduh</button>
+          </li>
+        ))}
+      </ul>
+    </ResultPanel>
   );
 }
 

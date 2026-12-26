@@ -17,7 +17,7 @@ export const bersihkanNama = (asli: string, ext: RegExp): string => {
 
 /** Nama hasil dari nama asli dengan ekstensi baru. `dipakai` mencatat nama yang sudah ada (tanpa beda huruf besar). */
 export const namaHasil = (asli: string, ext: string, dipakai: Set<string>): string => {
-  const dasar = bersihkanNama(asli, /\.(png|jpe?g|jfif|jpe|webp)$/i) || 'gambar';
+  const dasar = bersihkanNama(asli, /\.(png|jpe?g|jfif|jpe|webp|hei[cf]s?|hif)$/i) || 'gambar';
   for (let i = 1; ; i++) {
     const nama = `${dasar}${i > 1 ? ` (${i})` : ''}.${ext}`;
     if (dipakai.has(nama.toLowerCase())) continue;

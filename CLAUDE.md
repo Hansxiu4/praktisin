@@ -102,6 +102,10 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     `@cantoo/pdf-lib` hanya penulis objek, jangan memakai `embedJpg`/`embedPng`: profil warna dan 16 bit hilang), `proses.ts` (canvas;
     canvas kosong atau tidak sanggup menjadi galat file, tidak pernah diperkecil), `gambar.worker.ts`, dan `klien.ts` (`Pekerja`: Batal
     = `terminate`; tanpa OffscreenCanvas proses yang sama berjalan di halaman).
+  - HEIC ke JPG (`heic.ts`, `sumber.ts`, `libheif.ts`): header dibaca sendiri; pembuka bawaan browser dicoba dulu pada salinan yang
+    putarannya dinetralkan (`netral`), jadi orientasi diterapkan tepat sekali; bila gagal, ukurannya salah, atau fotonya dicerminkan/dipotong,
+    libheif membuka file aslinya. libheif (LGPL-3.0) dan `.wasm`-nya terbit apa adanya; `public/licenses/LGPL-libheif.txt` wajib ikut.
+    `GalatFile.pindah` memberi tombol pindah ke tool yang tepat (`PindahTool`). Contoh HEIC dibuat `tests/contoh/heic/buat.swift` (macOS).
   - `lib/tools/gabung/`: Gabung PDF. Halaman disalin sebagai objek PDF, tidak digambar atau dikompres ulang; tampilannya harus sama persis
     (`tests/e2e/gabung.spec.ts` membandingkan piksel). `pdf.ts` (`periksaPdf`, `bukaPdf`, `gabungan`: formulir dan tanda tangan menjadi
     bagian halaman, isian yang tidak pasti terlihat ditolak, tautan antarhalaman diarahkan ulang, lapisan tersembunyi dijaga, skrip
