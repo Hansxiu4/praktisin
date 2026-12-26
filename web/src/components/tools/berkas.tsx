@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useRouter } from 'next/navigation';
 import { flushSync } from 'react-dom';
 import { saveBlob } from '@/lib/export/save';
+import { canShareFiles, shareFiles } from '@/lib/export/share';
 import { BATAS, masalahFile, terima, type Batas } from '@/lib/tools/gambar/batas';
 import type { GalatFile, Pindah } from '@/lib/tools/gambar/jenis';
 import { Batal, Pekerja } from '@/lib/tools/gambar/klien';
@@ -231,7 +232,7 @@ export function FileList<I extends { catatan: string[] }>({ daftar, sibuk, rinci
   );
 }
 
-const TOOL: Record<Pindah, [nama: string, tujuan: string, jenis: string]> = { heic: ['HEIC ke JPG', '/tools/heic-ke-jpg/', 'foto HEIC'] };
+const TOOL: Record<Pindah, [nama: string, tujuan: string, jenis: string]> = { heic: ['HEIC ke JPG', '/tools/heic-ke-jpg/', 'foto HEIC'], dng: ['DNG ke JPG', '/tools/dng-ke-jpg/', 'foto DNG'] };
 /** Ajakan membuka file yang ditolak di tool yang tepat. Filenya dibawa lewat memori, jadi tidak perlu dipilih ulang. */
 export function PindahTool({ daftar, sibuk }: { daftar: Berkas<unknown>[]; sibuk: boolean }) {
   const router = useRouter();
@@ -303,6 +304,30 @@ export function HasilGambar({ pekerja, hasil, gagal, ke, ket }: { pekerja: Peker
           </li>
         ))}
       </ul>
+    </ResultPanel>
+  );
+}
+
+/** PDF jadi: unduh atau bagikan. */
+export function HasilPdf({ hasil: H, nama }: { hasil: Jawaban['pdf']; nama: string }) {
+  const toast = useToast();
+  const pdf = H.blob ? new File([H.blob], nama, { type: 'application/pdf' }) : null;
+  const bagikan = async () => {
+    const r = await shareFiles([pdf!], pdf!.name);
+    if (r === 'gesture') toast('PDF sudah siap. Tekan Bagikan sekali lagi.', 'info');
+    if (r === 'fail') toast('Tidak bisa membagikan dari perangkat ini. Unduh PDF saja.', 'err');
+  };
+  return (
+    <ResultPanel judul={pdf ? 'PDF siap' : 'Tidak ada gambar yang berhasil dimasukkan'} gagal={H.gagal}>
+      {pdf ? (
+        <>
+          <p><b><bdi>{pdf.name}</bdi></b><br />{H.halaman} halaman, {ukuranFile(pdf.size)}</p>
+          <div className="tb-act">
+            <button type="button" className="btn pri" onClick={() => { saveBlob(pdf.name, pdf); toast('PDF diunduh.'); }}><Icon name="download" /> Unduh PDF</button>
+            {canShareFiles([pdf]) ? <button type="button" className="btn out" onClick={() => void bagikan()}><Icon name="share-2" /> Bagikan</button> : null}
+          </div>
+        </>
+      ) : null}
     </ResultPanel>
   );
 }

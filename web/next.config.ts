@@ -29,8 +29,12 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   poweredByHeader: false,
   turbopack: {
-    // libheif.js menyebut modul Node di cabang yang tidak pernah berjalan di browser
-    resolveAlias: Object.fromEntries(['fs', 'path', 'crypto'].map((m) => [m, { browser: './src/lib/tools/gambar/kosong.ts' }])),
+    resolveAlias: {
+      // libheif.js menyebut modul Node di cabang yang tidak pernah berjalan di browser
+      ...Object.fromEntries(['fs', 'path', 'crypto'].map((m) => [m, { browser: './src/lib/tools/gambar/kosong.ts' }])),
+      // flashraw hanya berjalan di browser; pintu masuk Node-nya tidak bisa dibundel untuk render HTML
+      flashraw: './node_modules/flashraw/dist/browser.js',
+    },
     rules: {
       '*.css': {
         loaders: ['@tailwindcss/turbopack'],

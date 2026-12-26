@@ -215,6 +215,35 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Bisakah iPhone langsung memotret dalam JPG?', 'Bisa. Buka Pengaturan, Kamera, Format, lalu pilih Paling Kompatibel. Foto lama tetap HEIC.'],
     ],
   },
+  dngjpg: {
+    title: 'DNG ke JPG, PNG, dan PDF: Foto RAW',
+    desc: 'Ubah foto RAW berformat DNG dari HP atau kamera menjadi JPG, PNG, atau PDF pada resolusi penuh. Diolah di browser, tanpa mengirim fotonya.',
+    lead: 'Foto RAW diolah pada resolusi penuh. Pilih file DNG, lalu simpan sebagai JPG, PNG, atau PDF.',
+    heading: 'Cara membuka dan mengubah file DNG',
+    partsTitle: 'Pilihan yang memengaruhi hasil',
+    privasi: 'Diolah di browsermu. Foto RAW tidak dikirim dan tidak disimpan.',
+    when: [
+      'DNG menyimpan data mentah dari sensor. Mode RAW di banyak HP Android, ProRAW di iPhone, dan aplikasi kamera profesional memakainya.',
+      'File ini jarang bisa dilihat di chat, situs cetak foto, atau aplikasi kantor. Ubah dulu supaya bisa dibuka siapa saja.',
+    ],
+    parts: [
+      ['Olah dari RAW', 'Warna dibentuk ulang dari data sensor memakai keterangan di dalam file. Hasilnya bisa lebih polos atau lebih terang dibanding aplikasi kamera.'],
+      ['Pakai warna kamera', 'Pilihan ini muncul bila DNG menyimpan JPG buatan kamera yang resolusinya setara. JPG itulah yang diambil.'],
+      ['JPG, PNG, atau PDF', 'JPG cocok untuk dibagikan. PNG untuk disunting lagi. PDF menaruh tiap foto di satu halaman A4.'],
+      ['Batas ukuran', 'Sampai 10 foto, masing-masing 100 MB dan 50 MP. Semuanya diproses bergiliran supaya hemat memori.'],
+    ],
+    steps: [
+      'Salin file DNG asli dari HP atau kartu memori, bukan dari chat.',
+      'Tambahkan filenya, lalu tunggu resolusinya terbaca.',
+      'Tentukan format hasil dan sumber warnanya.',
+      'Tekan Ubah, lalu cek hasilnya sebelum menghapus foto RAW.',
+    ],
+    faq: [
+      ['Kenapa warnanya berbeda dari di HP?', 'Aplikasi kamera menambahkan racikan warna, penghalus, dan penajamnya sendiri. Racikan itu tidak tersimpan di data RAW.'],
+      ['Apakah CR2, NEF, atau ARW bisa dibuka?', 'Belum. Ubah dulu ke DNG dengan Adobe DNG Converter, atau ekspor JPG dari aplikasi kameranya.'],
+      ['Mengapa HP saya gagal memproses?', 'Foto RAW besar butuh banyak memori. Kerjakan satu foto dulu, tutup tab lain, atau pindah ke komputer.'],
+    ],
+  },
   gabungpdf: {
     title: 'Gabung PDF: Satukan PDF dan Gambar',
     desc: 'Satukan beberapa PDF, JPG, dan PNG menjadi satu file. Pilih halamannya, atur urutannya, dan buka PDF bersandi. Semua diolah di browsermu.',

@@ -1,8 +1,10 @@
 /* Foto HP yang tidak dikenal semua browser, menjadi `Gambar` seperti jenis lain. */
+import { denganDng, pratinjauPenuh } from './dng';
+import { ukuranTegak } from './exif';
 import { bacaHeic, sdr } from './heic';
-import type { Byte } from './jenis';
+import { GalatFile, kenali, TERPOTONG, type Byte } from './jenis';
 import { bukaLibheif } from './libheif';
-import { batasPiksel, type Gambar } from './periksa';
+import { bacaGambar, batasPiksel, type Gambar } from './periksa';
 
 /** HEIC dibuka browser bila bisa (Safari) dan resolusinya cocok; selain itu oleh libheif. */
 export const gambarHeic = (b: Byte): Gambar => {
@@ -26,3 +28,28 @@ export const gambarHeic = (b: Byte): Gambar => {
     },
   };
 };
+
+/** DNG diolah flashraw pada resolusi penuh. `kamera`: pakai JPG buatan kamera di dalamnya bila resolusinya penuh. */
+export const gambarDng = (b: Byte, kamera = false): Promise<Gambar> => denganDng(b, (r) => {
+  const m = r.metadata, p = pratinjauPenuh(m);
+  batasPiksel(m.width * m.height);
+  if (r.tiles.some((t) => t.offset + t.byteLength > b.length)) throw new GalatFile(TERPOTONG);
+  if (kamera && p) {
+    const isi = b.slice(p.offset, p.offset + p.byteLength);
+    if (kenali(isi) === 'jpg') {
+      const g = bacaGambar(isi), [w, h] = ukuranTegak(g.w0, g.h0, p.orientation);
+      return { ...g, w, h, orient: p.orientation };
+    }
+  }
+  const [w, h] = ukuranTegak(m.width, m.height, m.orientation);
+  return {
+    jenis: 'dng', w, h, w0: w, h0: h, orient: 1, animasi: false, lebar: false, alfa: false, bersih: () => [b],
+    kamera: p ? ukuranTegak(p.width, p.height, p.orientation) as [number, number] : undefined,
+    catatan: kamera ? ['DNG ini tidak punya JPG kamera beresolusi penuh, jadi diolah dari RAW.'] : [],
+    buka: () => denganDng(b, async (f) => {
+      const x = await f.decode({ output: 'rgba8', corruptionPolicy: 'strict' });
+      if (x.width !== w || x.height !== h) throw new GalatFile('Resolusi hasilnya tidak sama dengan DNG aslinya, jadi tidak disimpan. Ekspor sebagai JPG dari aplikasi kamera.');
+      return new ImageData(x.data, w, h);
+    }),
+  };
+});

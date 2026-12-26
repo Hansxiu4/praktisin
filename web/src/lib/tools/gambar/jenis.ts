@@ -6,7 +6,7 @@ export type JenisGambar = 'jpg' | 'png' | 'webp';
 export type Jenis = JenisGambar | 'heic' | 'avif' | 'video' | 'gif' | 'svg' | 'pdf' | 'bmp' | 'tiff' | 'dng' | 'raw' | 'kosong' | 'lain';
 
 /** Jenis yang punya tool pengubahnya sendiri. */
-export type Pindah = 'heic';
+export type Pindah = 'heic' | 'dng';
 
 /** Masalah pada satu file. Pesannya untuk pengguna; file lain tetap diproses. `pindah`: file ini bisa dibuka di tool lain. */
 export class GalatFile extends Error { constructor(pesan: string, readonly pindah?: Pindah) { super(pesan); } }
@@ -53,13 +53,13 @@ const TOLAK: Record<Exclude<Jenis, JenisGambar>, string> = {
   pdf: 'Ini file PDF, bukan gambar. Pilih file JPG atau PNG.',
   bmp: `Gambar BMP belum bisa dipakai. ${SIMPAN}`,
   tiff: `Gambar TIFF belum bisa dipakai. ${SIMPAN}`,
-  raw: 'Foto RAW dari kamera ini belum bisa dipakai. Ekspor dulu sebagai JPG dari aplikasi kameranya.',
-  dng: 'Foto mentah DNG belum bisa dipakai. Ekspor dulu sebagai JPG dari aplikasi fotomu.',
+  raw: 'Foto RAW dari kamera ini belum bisa dipakai. Ubah dulu ke DNG dengan Adobe DNG Converter, atau ekspor sebagai JPG.',
+  dng: 'Foto DNG perlu diolah dulu. Pakai DNG ke JPG, lalu pilih hasilnya di sini.',
   kosong: 'File ini kosong (0 byte). Salin ulang dari sumbernya.',
   lain: 'File ini bukan gambar yang dikenali. Pilih file lain.',
 };
 export const tolakan = (j: Jenis): string => TOLAK[j as keyof typeof TOLAK] ?? '';
-export const tolak = (j: Jenis): GalatFile => new GalatFile(tolakan(j), j === 'heic' ? j : undefined);
+export const tolak = (j: Jenis): GalatFile => new GalatFile(tolakan(j), j === 'heic' || j === 'dng' ? j : undefined);
 
 export const TERPOTONG = 'File ini terpotong atau belum selesai disalin. Salin ulang dari sumbernya.';
 export const RUSAK = 'File ini rusak dan tidak bisa dibaca. Coba salin ulang dari sumbernya.';

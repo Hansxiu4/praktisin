@@ -15,7 +15,7 @@ const fake = (n: number): ToolDef[] => Array.from({ length: n }, (_, i) => ({ ..
 
 describe('registry tools', () => {
   it('hanya tool yang benar-benar ada yang terdaftar', () => {
-    expect(TOOLS.map((t) => t.slug)).toEqual(['gabung-pdf', 'gambar-ke-pdf', 'png-ke-jpg', 'jpg-ke-png', 'qr-code', 'link-whatsapp', 'terbilang-rupiah', 'heic-ke-jpg']);
+    expect(TOOLS.map((t) => t.slug)).toEqual(['gabung-pdf', 'gambar-ke-pdf', 'png-ke-jpg', 'jpg-ke-png', 'qr-code', 'link-whatsapp', 'terbilang-rupiah', 'heic-ke-jpg', 'dng-ke-jpg']);
     expect(getToolBySlug('terbilang-rupiah')?.id).toBe('terbilang');
     expect(getToolBySlug('pisah-pdf')).toBeUndefined();
   });
@@ -43,11 +43,11 @@ describe('registry tools', () => {
     expect(indexedToolPaths(fake(2))).toEqual(['/tools/tool-0/', '/tools/tool-1/']);
     expect(indexedToolPaths(fake(3))).toEqual(['/tools/', '/tools/tool-0/', '/tools/tool-1/', '/tools/tool-2/']);
     expect(toolsPublic()).toBe(true);
-    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/gabung-pdf/', '/tools/gambar-ke-pdf/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/qr-code/', '/tools/link-whatsapp/', '/tools/terbilang-rupiah/', '/tools/heic-ke-jpg/']);
+    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/gabung-pdf/', '/tools/gambar-ke-pdf/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/qr-code/', '/tools/link-whatsapp/', '/tools/terbilang-rupiah/', '/tools/heic-ke-jpg/', '/tools/dng-ke-jpg/']);
   });
 
   it('kelompok di /tools/ memuat setiap tool sekali, tanpa kelompok kosong', () => {
-    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['pngjpg', 'jpgpng', 'heicjpg']], ['PDF', ['gabungpdf', 'gambarpdf']], ['Teks dan QR', ['qr', 'whatsapp', 'terbilang']]]);
+    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['pngjpg', 'jpgpng', 'heicjpg', 'dngjpg']], ['PDF', ['gabungpdf', 'gambarpdf']], ['Teks dan QR', ['qr', 'whatsapp', 'terbilang']]]);
     expect(toolGroups(TOOLS.filter((t) => t.group === 'teks')).map(([n]) => n)).toEqual(['Teks dan QR']);
   });
 

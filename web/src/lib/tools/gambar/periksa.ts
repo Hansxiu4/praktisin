@@ -8,7 +8,7 @@ import { bacaPng, bersihPng, type Png } from './png';
 import { bacaWebp } from './webp';
 
 export interface Gambar {
-  jenis: JenisGambar | 'heic';
+  jenis: JenisGambar | 'heic' | 'dng';
   /** ukuran setelah orientasi EXIF diterapkan */
   w: number; h: number;
   /** ukuran tersimpan */
@@ -24,6 +24,8 @@ export interface Gambar {
   /** ada bagian tembus pandang (HEIC) */
   alfa?: boolean;
   catatan?: string[];
+  /** ukuran JPG kamera beresolusi penuh di dalam DNG */
+  kamera?: [number, number];
 }
 
 export const batasPiksel = (n: number) => { if (n > BATAS.piksel) throw new GalatFile(`Resolusinya ${Math.ceil(n / 1e6)} MP, melebihi batas 50 MP. Pakai gambar yang lebih kecil.`); };

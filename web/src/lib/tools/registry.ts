@@ -4,7 +4,7 @@
 import type { IconKey } from '@/components/Icon';
 import type { WarnaTool } from '@/lib/documents/types';
 
-export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic';
+export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic' | 'dng';
 
 export interface ToolDef {
   /** tetap, tidak ikut berubah bila slug berubah */
@@ -43,7 +43,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
     desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
     keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
-    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg', 'dngjpg'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
   {
     id: 'pngjpg', slug: 'png-ke-jpg', live: true, name: 'PNG ke JPG', short: 'PNG ke JPG', icon: 'file-image', col: 'emerald', group: 'gambar',
@@ -79,7 +79,13 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
     desc: 'Buka foto HEIC dari iPhone dan ubah menjadi JPG atau PNG dengan resolusi tetap.',
     keys: 'convert konversi ubah foto iphone ipad heif hif live photo apple heic to jpg jpeg png',
-    rel: { tools: ['pngjpg', 'gambarpdf'], docs: ['lamaran'] }, accept: { kinds: ['heic'], ...GAMBAR },
+    rel: { tools: ['pngjpg', 'gambarpdf', 'dngjpg'], docs: ['lamaran'] }, accept: { kinds: ['heic'], ...GAMBAR },
+  },
+  {
+    id: 'dngjpg', slug: 'dng-ke-jpg', live: true, name: 'DNG ke JPG', short: 'DNG ke JPG', icon: 'aperture', col: 'amber', group: 'gambar',
+    desc: 'Olah foto RAW berformat DNG menjadi JPG, PNG, atau PDF pada resolusi penuh.',
+    keys: 'convert konversi ubah raw foto mentah kamera hp android proraw adobe dng to jpg jpeg png pdf',
+    rel: { tools: ['heicjpg', 'gambarpdf'], docs: ['penawaran'] }, accept: { kinds: ['dng'], maxFiles: 10, maxFileBytes: 100 * 1024 ** 2, maxTotalBytes: 1000 * 1024 ** 2 },
   },
 ];
 

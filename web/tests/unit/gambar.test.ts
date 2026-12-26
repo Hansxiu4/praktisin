@@ -37,7 +37,7 @@ describe('jenis file dari isinya', () => {
     for (const [j, k] of [['heic', 'HEIC'], ['dng', 'DNG'], ['gif', 'GIF'], ['svg', 'SVG'], ['pdf', 'PDF'], ['bmp', 'BMP'], ['tiff', 'TIFF'], ['raw', 'RAW'], ['avif', 'AVIF'], ['video', 'Video'], ['kosong', '0 byte'], ['lain', 'bukan gambar']] as [Jenis, string][]) {
       expect(tolakan(j)).toContain(k);
       expect(tolakan(j)).not.toMatch(/segera|Praktisin/i);
-      expect(tolak(j).pindah, j).toBe(j === 'heic' ? j : undefined);
+      expect(tolak(j).pindah, j).toBe(j === 'heic' || j === 'dng' ? j : undefined);
       expect(tolakan(j).split('. ').length, j).toBeGreaterThan(1);
     }
   });
@@ -195,7 +195,7 @@ describe('pemeriksaan gambar', () => {
     expect(t.pesan).toMatch(/100 MB.*besar/);
   });
   it('batas di registry sama dengan yang dipakai tool', () => {
-    const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf'); // Gabung PDF punya batas sendiri (gabung.test.ts)
+    const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf' && t.id !== 'dngjpg'); // punya batas sendiri (gabung.test.ts dan dng.test.ts)
     expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'pngjpg', 'jpgpng', 'heicjpg']);
     for (const t of L) expect(t.accept).toMatchObject({ maxFiles: BATAS.file, maxFileBytes: BATAS.perFile, maxTotalBytes: BATAS.total });
   });

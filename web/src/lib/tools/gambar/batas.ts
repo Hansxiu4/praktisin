@@ -4,6 +4,8 @@ const MB = 1024 ** 2;
 export const BATAS = { file: 20, perFile: 25 * MB, total: 100 * MB, piksel: 50e6 };
 /** Gambar di Gabung PDF tetap mengikuti BATAS per file dan piksel. */
 export const BATAS_GABUNG = { file: 20, perFile: 50 * MB, total: 100 * MB, halaman: 500 };
+/** Foto RAW jauh lebih besar; diproses satu per satu. Piksel tetap mengikuti BATAS. */
+export const BATAS_DNG = { file: 10, perFile: 100 * MB, total: 1000 * MB };
 export type Batas = Pick<typeof BATAS, 'file' | 'perFile' | 'total'>;
 
 type F = { name: string; size: number };

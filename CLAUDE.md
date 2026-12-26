@@ -106,6 +106,9 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     putarannya dinetralkan (`netral`), jadi orientasi diterapkan tepat sekali; bila gagal, ukurannya salah, atau fotonya dicerminkan/dipotong,
     libheif membuka file aslinya. libheif (LGPL-3.0) dan `.wasm`-nya terbit apa adanya; `public/licenses/LGPL-libheif.txt` wajib ikut.
     `GalatFile.pindah` memberi tombol pindah ke tool yang tepat (`PindahTool`). Contoh HEIC dibuat `tests/contoh/heic/buat.swift` (macOS).
+  - DNG ke JPG (`dng.ts`, `gambarDng` di `sumber.ts`): flashraw dikunci persis, `init({ threads: false })`; varian JPEG XL dimuat flashraw sendiri
+    bila perlu. `next.config.ts` mengarahkannya ke pintu masuk browser. `pratinjauPenuh` menentukan "Pakai warna kamera" (JPG kamera apa adanya
+    bila tegak). Batasnya `BATAS_DNG`; satu foto 48 MP memuncak sekitar 1 GB. DNG contoh: `tests/contoh/dng.ts`.
   - `lib/tools/gabung/`: Gabung PDF. Halaman disalin sebagai objek PDF, tidak digambar atau dikompres ulang; tampilannya harus sama persis
     (`tests/e2e/gabung.spec.ts` membandingkan piksel). `pdf.ts` (`periksaPdf`, `bukaPdf`, `gabungan`: formulir dan tanda tangan menjadi
     bagian halaman, isian yang tidak pasti terlihat ditolak, tautan antarhalaman diarahkan ulang, lapisan tersembunyi dijaga, skrip
