@@ -139,6 +139,18 @@ test('PNG ke JPG: selisih warna pada foto, teks kecil, dan garis merah; pilihan 
   for (const [i, x] of L.entries()) expect((await unduh(page, `Unduh ${x.name.replace('png', 'jpg')}`)).isi.length).toBeLessThan(ukuran[i]);
 });
 
+test('PNG ke JPG: saran muncul hanya bila JPG lebih besar dari PNG, tanpa mengganti pilihan', async ({ page }) => {
+  await buka(page, JPG);
+  await proses(page, [f('garis.png', await gambar(page, 'garis')), f('foto.png', await gambar(page, 'foto', 400, 300))]);
+  const saran = (i: number) => hasil(page).locator('.bk-l > li').nth(i).locator('.bk-n');
+  await expect(saran(0)).toHaveText('JPG ini lebih besar dari PNG aslinya. Coba pilih "File lebih kecil", atau tetap pakai PNG-nya.');
+  await expect(saran(1)).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Kualitas tertinggi' })).toBeChecked();
+  await page.getByRole('radio', { name: 'File lebih kecil' }).check({ force: true });
+  await proses(page);
+  await expect(saran(0)).toHaveText('JPG ini lebih besar dari PNG aslinya. Lebih baik tetap pakai PNG-nya.');
+});
+
 test('PNG ke JPG: warna latar hanya ditawarkan bila ada bagian transparan', async ({ page }) => {
   await buka(page, JPG);
   await pilih(page, [f('pekat.png', png({ w: 9, h: 9, tipe: 6, titik: () => [1, 2, 3, 255] }))]);

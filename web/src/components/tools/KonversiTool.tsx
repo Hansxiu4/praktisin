@@ -19,6 +19,7 @@ function Konversi({ ke }: { ke: 'jpg' | 'png' }) {
   const A = ARAH[ke], router = useRouter(), toast = useToast();
   const kotak = useRef<HTMLDivElement | null>(null);
   const [mengemas, setMengemas] = useState(false);
+  const [kecil, setKecil] = useState(false);
   const pekerja = usePekerja();
   const { maju, hasil: H, galat, utama, jalankan, batal, bersihkan } = useKerja<'ubah'>(pekerja);
   const B = useBerkas(pekerja, PERIKSA[ke], bersihkan), isiAwal = B.kotak;
@@ -29,6 +30,7 @@ function Konversi({ ke }: { ke: 'jpg' | 'png' }) {
 
   const mulai = () => {
     const el = kotak.current!, mutu = Number(el.querySelector<HTMLInputElement>('[name=k-mutu]:checked')?.value ?? 1);
+    setKecil(mutu < 1);
     void jalankan({ apa: 'ubah', files: siap.map((b) => b.file), opsi: {
       ke, kualitas: mutu,
       latar: el.querySelector<HTMLInputElement>('#k-latar')?.value ?? '#ffffff',
@@ -92,6 +94,7 @@ function Konversi({ ke }: { ke: 'jpg' | 'png' }) {
                   <b><bdi>{h.nama}</bdi></b>
                   <small>{ukuranFile(h.sebelum)} menjadi {ukuranFile(h.blob.size)}, {ukuranPiksel(h.w, h.h)}</small>
                   {h.catatan ? <small className="bk-n">{h.catatan}</small> : null}
+                  {ke === 'jpg' && h.blob.size > h.sebelum ? <small className="bk-n">JPG ini lebih besar dari PNG aslinya. {kecil ? 'Lebih baik tetap pakai PNG-nya.' : 'Coba pilih "File lebih kecil", atau tetap pakai PNG-nya.'}</small> : null}
                 </div>
                 <button type="button" className={hasil.length > 1 ? 'btn out' : 'btn pri'} aria-label={`Unduh ${h.nama}`} onClick={() => saveBlob(h.nama, h.blob)}><Icon name="download" /> Unduh</button>
               </li>
