@@ -2,4 +2,4 @@
 import { defineConfig, devices } from '@playwright/test';
 import dasar from './playwright.config';
 
-export default defineConfig({ ...dasar, testMatch: ['gambar.spec.ts', 'gabung.spec.ts', 'foto.spec.ts', 'dng.spec.ts'], projects: [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }] });
+export default defineConfig({ ...dasar, testMatch: ['gambar.spec.ts', 'gabung.spec.ts', 'foto.spec.ts', 'dng.spec.ts', 'kompres.spec.ts'], projects: [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }] });

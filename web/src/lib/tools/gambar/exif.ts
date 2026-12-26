@@ -10,6 +10,9 @@ export const letakOrientasi = (b: Uint8Array): number => {
   return 0;
 };
 
+/** Blok TIFF yang hanya berisi orientasi. */
+export const tiffOrientasi = (o: number) => Uint8Array.of(0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, o, 0, 0, 0, 0, 0, 0);
+
 /** Orientasi 1 sampai 8 dari blok TIFF; 1 bila tidak ada atau tidak terbaca. */
 export const orientasi = (b: Uint8Array): number => {
   const p = letakOrientasi(b), o = p ? (b[0] === 0x49 ? b[p] | b[p + 1] << 8 : b[p] << 8 | b[p + 1]) : 1;

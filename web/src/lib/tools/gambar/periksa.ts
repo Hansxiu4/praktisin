@@ -34,13 +34,13 @@ export const bacaGambar = (b: Byte): Gambar => {
   const jenis = kenali(b);
   if (jenis !== 'jpg' && jenis !== 'png' && jenis !== 'webp') throw tolak(jenis);
   const jpg = jenis === 'jpg' ? bacaJpg(b) : undefined, png = jenis === 'png' ? bacaPng(b) : undefined;
-  const x = jpg ? { ...jpg, animasi: false } : png ?? bacaWebp(b);
+  const webp = jenis === 'webp' ? bacaWebp(b) : undefined, x = jpg ? { ...jpg, animasi: false } : png ?? webp!;
   batasPiksel(x.w * x.h);
   const [w, h] = ukuranTegak(x.w, x.h, x.orient);
   return {
     jenis, w, h, w0: x.w, h0: x.h, orient: x.orient, animasi: x.animasi,
     lebar: (!!x.icc && lebar(x.icc)) || (!!png && png.cicp !== null && png.cicp !== 1),
     bersih: () => (png ? bersihPng(png) : (x as { bagian: Byte[] }).bagian),
-    jpg, png,
+    jpg, png, alfa: webp?.alfa || undefined,
   };
 };

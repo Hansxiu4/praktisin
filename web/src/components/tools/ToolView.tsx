@@ -12,6 +12,7 @@ const VIEWS: Record<string, React.ComponentType> = {
   jpgpng: dynamic(() => import('./KonversiTool').then((m) => m.JpgKePng)),
   heicjpg: dynamic(() => import('./HeicTool').then((m) => m.HeicTool)),
   dngjpg: dynamic(() => import('./DngTool').then((m) => m.DngTool)),
+  kompres: dynamic(() => import('./KompresTool').then((m) => m.KompresTool)),
   gambarpdf: dynamic(() => import('./GambarPdfTool').then((m) => m.GambarPdfTool)),
   gabungpdf: dynamic(() => import('./GabungTool').then((m) => m.GabungTool)),
 };

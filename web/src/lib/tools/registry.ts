@@ -43,19 +43,19 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
     desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
     keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
-    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg', 'dngjpg'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg', 'dngjpg', 'kompres'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
   {
     id: 'pngjpg', slug: 'png-ke-jpg', live: true, name: 'PNG ke JPG', short: 'PNG ke JPG', icon: 'file-image', col: 'emerald', group: 'gambar',
     desc: 'Ubah PNG menjadi JPG kualitas tertinggi dengan resolusi tetap, satu atau banyak sekaligus.',
     keys: 'convert konversi ubah gambar foto jpeg png to jpg screenshot tangkapan layar zip',
-    rel: { tools: ['jpgpng', 'gambarpdf', 'heicjpg'], docs: ['cv'] }, accept: { kinds: ['png'], ...GAMBAR },
+    rel: { tools: ['jpgpng', 'gambarpdf', 'heicjpg', 'kompres'], docs: ['cv'] }, accept: { kinds: ['png'], ...GAMBAR },
   },
   {
     id: 'jpgpng', slug: 'jpg-ke-png', live: true, name: 'JPG ke PNG', short: 'JPG ke PNG', icon: 'image', col: 'indigo', group: 'gambar',
     desc: 'Ubah JPG menjadi PNG tanpa kehilangan detail tambahan. Resolusi tetap sama dengan aslinya.',
     keys: 'convert konversi ubah gambar foto jpeg jpg to png zip',
-    rel: { tools: ['pngjpg', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg'], ...GAMBAR },
+    rel: { tools: ['pngjpg', 'gambarpdf', 'kompres'], docs: ['sertifikat'] }, accept: { kinds: ['jpg'], ...GAMBAR },
   },
   {
     id: 'qr', slug: 'qr-code', live: true, name: 'QR Code Generator', short: 'QR Code', icon: 'qr-code', col: 'violet', group: 'qr',
@@ -86,6 +86,12 @@ const ALL_TOOLS: ToolDef[] = [
     desc: 'Olah foto RAW berformat DNG menjadi JPG, PNG, atau PDF pada resolusi penuh.',
     keys: 'convert konversi ubah raw foto mentah kamera hp android proraw adobe dng to jpg jpeg png pdf',
     rel: { tools: ['heicjpg', 'gambarpdf'], docs: ['penawaran'] }, accept: { kinds: ['dng'], maxFiles: 10, maxFileBytes: 100 * 1024 ** 2, maxTotalBytes: 1000 * 1024 ** 2 },
+  },
+  {
+    id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
+    desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
+    keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
+    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
 ];
 

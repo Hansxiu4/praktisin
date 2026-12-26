@@ -100,7 +100,7 @@ export const periksaUntuk = (tujuan: Tujuan) => (p: Pekerja, file: File): Promis
 export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
 
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
-export function useKerja<A extends 'ubah' | 'pdf' | 'gabung'>(pekerja: Pekerja) {
+export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres'>(pekerja: Pekerja) {
   const toast = useToast();
   const [maju, setMaju] = useState<Maju | null>(null);
   const [hasil, setHasil] = useState<Jawaban[A] | null>(null);
@@ -276,13 +276,23 @@ export function ResultPanel({ judul, gagal, children }: { judul: string; gagal: 
 }
 
 /** Daftar gambar jadi: unduh satu per satu, atau semuanya dalam ZIP. */
-export function HasilGambar({ pekerja, hasil, gagal, ke, ket }: { pekerja: Pekerja; hasil: HasilUbah[]; gagal: Gagal[]; ke: 'jpg' | 'png'; ket?: (h: HasilUbah) => string }) {
+interface PropHasil<T extends HasilUbah> {
+  pekerja: Pekerja; hasil: T[]; gagal: Gagal[];
+  ke?: 'jpg' | 'png';
+  /** pengganti judul dan nama ZIP bawaan, yang memakai `ke` */
+  judul?: string; zipNama?: string;
+  ket?: (h: T) => string;
+  /** tambahan di keterangan satu gambar, dan di bawah barisnya */
+  isi?: (h: T, i: number) => React.ReactNode; bawah?: (h: T, i: number) => React.ReactNode;
+  children?: React.ReactNode;
+}
+export function HasilGambar<T extends HasilUbah>({ pekerja, hasil, gagal, ke = 'jpg', judul, zipNama, ket, isi, bawah, children }: PropHasil<T>) {
   const toast = useToast();
   const [mengemas, setMengemas] = useState(false);
   const zip = async () => {
     setMengemas(true);
     try {
-      saveBlob(`gambar-${ke}.zip`, await pekerja.minta({ apa: 'zip', files: hasil.map(({ nama, blob }) => ({ nama, blob })) }));
+      saveBlob(zipNama ?? `gambar-${ke}.zip`, await pekerja.minta({ apa: 'zip', files: hasil.map(({ nama, blob }) => ({ nama, blob })) }));
       toast('ZIP diunduh.');
     } catch {
       toast('ZIP gagal dibuat. Unduh gambarnya satu per satu.', 'err');
@@ -290,20 +300,23 @@ export function HasilGambar({ pekerja, hasil, gagal, ke, ket }: { pekerja: Peker
     setMengemas(false);
   };
   return (
-    <ResultPanel judul={hasil.length ? `${hasil.length} ${ke.toUpperCase()} siap diunduh` : 'Tidak ada gambar yang berhasil diubah'} gagal={gagal}>
+    <ResultPanel judul={judul ?? (hasil.length ? `${hasil.length} ${ke.toUpperCase()} siap diunduh` : 'Tidak ada gambar yang berhasil diubah')} gagal={gagal}>
       {hasil.length > 1 ? <div className="tb-act"><button type="button" className="btn pri" disabled={mengemas} aria-busy={mengemas} onClick={() => void zip()}><Icon name="download" /> Unduh Semua (ZIP)</button></div> : null}
       <ul className="bk-l">
-        {hasil.map((h) => (
+        {hasil.map((h, i) => (
           <li key={h.nama}>
             <div>
               <b><bdi>{h.nama}</bdi></b>
               <small>{ukuranFile(h.sebelum)} menjadi {ukuranFile(h.blob.size)}, {ukuranPiksel(h.w, h.h)}</small>
               {[h.catatan, ket?.(h)].map((s) => (s ? <small key={s} className="bk-n">{s}</small> : null))}
+              {isi?.(h, i)}
             </div>
             <button type="button" className={hasil.length > 1 ? 'btn out' : 'btn pri'} aria-label={`Unduh ${h.nama}`} onClick={() => saveBlob(h.nama, h.blob)}><Icon name="download" /> Unduh</button>
+            {bawah?.(h, i)}
           </li>
         ))}
       </ul>
+      {children}
     </ResultPanel>
   );
 }

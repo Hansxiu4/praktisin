@@ -175,7 +175,7 @@ test('mulai 3 tool: /tools/ diindeks, ditautkan dari navbar, menu HP, beranda, d
   await expect(page.locator('#nav nav [aria-current=page]')).toHaveText('Tools');
   await expect(page.locator('meta[name=robots]')).toHaveCount(0);
   await expect(page.locator('#tgrid h2')).toHaveText(['Gambar', 'PDF', 'Teks dan QR']);
-  await expect(page.locator('#tgrid .dc h3')).toHaveText(['PNG ke JPG', 'JPG ke PNG', 'HEIC ke JPG', 'DNG ke JPG', 'Gabung PDF', 'Gambar ke PDF', 'QR Code Generator', 'Link WhatsApp', 'Terbilang Rupiah']);
+  await expect(page.locator('#tgrid .dc h3')).toHaveText(['PNG ke JPG', 'JPG ke PNG', 'HEIC ke JPG', 'DNG ke JPG', 'Kompres Gambar', 'Gabung PDF', 'Gambar ke PDF', 'QR Code Generator', 'Link WhatsApp', 'Terbilang Rupiah']);
   await expect(page.locator('main')).not.toContainText(/segera/i);
   await page.locator('#tgrid').getByRole('link', { name: /Terbilang Rupiah/ }).click();
   await expect(page).toHaveURL(at('/tools/terbilang-rupiah/'));
@@ -191,7 +191,7 @@ test('mulai 3 tool: /tools/ diindeks, ditautkan dari navbar, menu HP, beranda, d
   await page.locator('#dnav').locator(daftar).click();
   await expect(page).toHaveURL(at('/tools/'));
   const map = await (await request.get(at('/sitemap.xml'))).text();
-  for (const p of ['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/gambar-ke-pdf/', '/tools/gabung-pdf/', '/tools/heic-ke-jpg/', '/tools/dng-ke-jpg/']) expect(map).toContain(p + '</loc>');
+  for (const p of ['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/gambar-ke-pdf/', '/tools/gabung-pdf/', '/tools/heic-ke-jpg/', '/tools/dng-ke-jpg/', '/tools/kompres-gambar/']) expect(map).toContain(p + '</loc>');
 });
 
 /* ---------- navbar di laptop: menu tidak menimpa logo atau ikon pencarian ---------- */

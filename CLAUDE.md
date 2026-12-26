@@ -109,6 +109,10 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
   - DNG ke JPG (`dng.ts`, `gambarDng` di `sumber.ts`): flashraw dikunci persis, `init({ threads: false })`; varian JPEG XL dimuat flashraw sendiri
     bila perlu. `next.config.ts` mengarahkannya ke pintu masuk browser. `pratinjauPenuh` menentukan "Pakai warna kamera" (JPG kamera apa adanya
     bila tegak). Batasnya `BATAS_DNG`; satu foto 48 MP memuncak sekitar 1 GB. DNG contoh: `tests/contoh/dng.ts`.
+  - Kompres Gambar: `target.ts` (isian target, 1 KB = 1.000 byte; satu-satunya yang dimuat halaman), `kompres.ts` (pencarian kualitas, `TERENDAH` 0,5
+    tidak boleh diturunkan, saran resolusi yang terbukti mencapai target, orientasi file yang dipertahankan), `png-kecil.ts` (menulis PNG sendiri:
+    tanpa `warna` pikselnya sama persis), `kompres-proses.ts`, dan `kanvas.ts` (canvas bersama semua tool gambar). Resolusi hanya berkurang bila `skala`
+    diisi, yaitu setelah pengguna menekan tombolnya.
   - `lib/tools/gabung/`: Gabung PDF. Halaman disalin sebagai objek PDF, tidak digambar atau dikompres ulang; tampilannya harus sama persis
     (`tests/e2e/gabung.spec.ts` membandingkan piksel). `pdf.ts` (`periksaPdf`, `bukaPdf`, `gabungan`: formulir dan tanda tangan menjadi
     bagian halaman, isian yang tidak pasti terlihat ditolak, tautan antarhalaman diarahkan ulang, lapisan tersembunyi dijaga, skrip

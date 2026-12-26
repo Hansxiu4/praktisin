@@ -244,6 +244,35 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Mengapa HP saya gagal memproses?', 'Foto RAW besar butuh banyak memori. Kerjakan satu foto dulu, tutup tab lain, atau pindah ke komputer.'],
     ],
   },
+  kompres: {
+    title: 'Kompres Gambar ke 100 KB atau 200 KB',
+    desc: 'Perkecil ukuran file JPG, PNG, dan WebP dengan resolusi tetap. Pilih kualitas atau target ukuran, lalu bandingkan sebelum dan sesudah. Gratis.',
+    lead: 'File jadi lebih kecil, resolusinya tetap. Pilih kualitasnya atau tentukan target ukurannya.',
+    heading: 'Cara memperkecil ukuran file gambar',
+    partsTitle: 'Memahami pilihannya',
+    privasi: 'Diolah di browsermu. Gambar tidak dikirim dan tidak disimpan.',
+    when: [
+      'Formulir pendaftaran sering membatasi pas foto dan scan ijazah sampai ukuran tertentu. Foto langsung dari HP biasanya jauh di atasnya, sehingga perlu diperkecil dulu.',
+      'Gambar yang ringan juga lebih cepat terkirim lewat email dan lebih cepat terbuka di toko online.',
+    ],
+    parts: [
+      ['Tingkat kualitas', 'Tinggi untuk dicetak, Seimbang untuk dipakai sehari-hari, Kecil bila yang penting hemat kuota.'],
+      ['Target ukuran', 'Praktisin mencari kualitas terbaik yang masih muat. Target 200 KB berarti hasilnya tidak lebih dari 200.000 byte.'],
+      ['PNG dan transparansi', 'Bagian tembus pandang dipertahankan. Pada pilihan Tinggi, semua piksel sama persis; pilihan lain mengurangi jumlah warna.'],
+      ['Format WebP', 'Muncul bila browsermu bisa membuatnya. Cocok untuk situs web, tetapi sebagian formulir hanya menerima JPG.'],
+    ],
+    steps: [
+      'Pilih gambar JPG, PNG, atau WebP yang mau diperkecil.',
+      'Tentukan caranya: lewat kualitas atau target ukuran.',
+      'Tekan Kompres, lalu geser garis di gambar untuk membandingkan.',
+      'Bila targetnya belum tercapai, putuskan apakah resolusinya boleh dikurangi.',
+    ],
+    faq: [
+      ['Mengapa target saya tidak tercapai?', 'Gambar beresolusi besar butuh ruang. Daripada merusak gambarnya, alat ini memberi tahu dan menawarkan resolusi yang muat.'],
+      ['Kenapa ada file yang tidak mengecil?', 'Mungkin gambarnya sudah pernah dikompres. Isi aslinya dipertahankan supaya tidak rusak percuma.'],
+      ['Bolehkah mengompres berkali-kali?', 'Sebaiknya tidak. Detail yang hilang menumpuk, jadi mulailah selalu dari file asli, bukan dari hasil sebelumnya.'],
+    ],
+  },
   gabungpdf: {
     title: 'Gabung PDF: Satukan PDF dan Gambar',
     desc: 'Satukan beberapa PDF, JPG, dan PNG menjadi satu file. Pilih halamannya, atur urutannya, dan buka PDF bersandi. Semua diolah di browsermu.',

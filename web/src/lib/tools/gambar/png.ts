@@ -22,7 +22,15 @@ export interface Png {
 
 const TABEL = /* @__PURE__ */ Uint32Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
 const crc = (b: Uint8Array) => { let c = -1; for (let i = 0; i < b.length; i++) c = TABEL[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
-const SALURAN: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
+export const chunkPng = (tipe: string, d: Uint8Array): Byte => {
+  const b = new Uint8Array(d.length + 12), v = new DataView(b.buffer);
+  v.setUint32(0, d.length);
+  for (let i = 0; i < 4; i++) b[4 + i] = tipe.charCodeAt(i);
+  b.set(d, 8);
+  v.setUint32(d.length + 8, crc(b.subarray(4, d.length + 8)));
+  return b;
+};
+export const SALURAN: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 const BIT: Record<number, number[]> = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
 const CHRM_SRGB = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
 
@@ -84,7 +92,8 @@ export const bacaPng = (b: Byte): Png => {
 
 /** Yang menentukan gambar dan warnanya. Bingkai animasi, EXIF, teks, dan tanggal tidak ikut. */
 const PAKAI = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'sBIT']);
-export const bersihPng = (p: Png): Byte[] => [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), ...p.chunk.filter((c) => PAKAI.has(c.tipe)).map((c) => c.utuh)];
+export const TANDA_PNG: Byte = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
+export const bersihPng = (p: Png): Byte[] => [TANDA_PNG, ...p.chunk.filter((c) => PAKAI.has(c.tipe)).map((c) => c.utuh)];
 
 const ADAM7 = [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]];
 
