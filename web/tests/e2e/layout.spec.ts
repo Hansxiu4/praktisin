@@ -67,13 +67,16 @@ for (const p of ALL)
       expect(r.violations, `${p}\n${report(r.violations)}`).toEqual([]);
     });
 
-test('axe: dialog, editor dengan kesalahan, dan menu terbuka', async ({ page }) => {
+/* Dibagi tiga: satu uji untuk semuanya hampir 30 detik di CI. */
+const periksaAxe = (page: Page) => async (what: string) => {
+  await page.waitForTimeout(400); // tunggu animasi dialog selesai
+  const r = await axe(page).analyze();
+  expect(r.violations, `${what}\n${report(r.violations)}`).toEqual([]);
+};
+
+test('axe: editor dengan kesalahan, kustomisasi, layar penuh, dan dialog tanya', async ({ page }) => {
   page.on('dialog', (d) => void d.accept());
-  const check = async (what: string) => {
-    await page.waitForTimeout(400); // tunggu animasi dialog selesai
-    const r = await axe(page).analyze();
-    expect(r.violations, `${what}\n${report(r.violations)}`).toEqual([]);
-  };
+  const check = periksaAxe(page);
   await openEditor(page, 'invoice');
   await page.getByRole('button', { name: 'Kosongkan' }).click();
   await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click();
@@ -85,11 +88,21 @@ test('axe: dialog, editor dengan kesalahan, dan menu terbuka', async ({ page }) 
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Atur Ulang Formulir' }).click();
   await check('dialog tanya');
+});
+
+test('axe: dialog sukses sesudah Isi Data Contoh', async ({ page }) => {
+  page.on('dialog', (d) => void d.accept());
+  await openEditor(page, 'invoice');
+  await page.getByRole('button', { name: 'Atur Ulang Formulir' }).click();
   await page.getByRole('button', { name: 'Isi Data Contoh' }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.locator('.etop').getByRole('button', { name: 'Unduh PDF' }).click(); await keepSample(page); })()]);
   void dl;
   await expect(page.locator('#ddone')).toBeVisible();
-  await check('dialog sukses');
+  await periksaAxe(page)('dialog sukses');
+});
+
+test('axe: pratinjau template, saran pencarian, dan dialog pencarian', async ({ page }) => {
+  const check = periksaAxe(page);
   await page.goto(at('/template/'));
   await page.locator('#ggrid .tc').first().getByRole('button', { name: 'Pratinjau' }).last().click();
   await check('pratinjau template');

@@ -38,6 +38,7 @@ const unduh = async (page: Page) => {
 const jejak = (page: Page) => page.evaluate(async () => {
   const L: unknown[] = [{ ...localStorage }, { ...sessionStorage }, document.cookie, history.state, location.href];
   for (const { name } of await indexedDB.databases()) {
+    L.push(`basis:${name}`);
     const db = await new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(name!); r.onsuccess = () => ok(r.result); r.onerror = no; });
     for (const s of db.objectStoreNames) L.push(await new Promise((ok) => { const r = db.transaction(s).objectStore(s).getAll(); r.onsuccess = () => ok(r.result); }));
     db.close();
@@ -117,7 +118,7 @@ test('PDF dan gambar: total halaman, rentang, urutan, nama hasil, dan tanpa jeja
   expect(b.halaman).toBe(6);
   expect(b.L.map((h) => h.teks)).toEqual(['B 1', 'B 2', 'A 1', 'A 2', 'A 5']);
   expect(r.isi.includes(ijazah()), 'JPG masuk apa adanya').toBe(true);
-  expect(await jejak(page)).not.toMatch(/Rahasia|ijazah|praktisin/i);
+  expect(await jejak(page)).not.toMatch(/Rahasia|ijazah|praktisin\.|basis:praktisin/i);
   ok();
 });
 
