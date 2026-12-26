@@ -186,6 +186,35 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Kenapa foto iPhone saya ditolak?', 'Kemungkinan formatnya HEIC. Simpan dulu sebagai JPG, atau ubah pengaturan kamera ke Paling Kompatibel untuk foto berikutnya.'],
     ],
   },
+  gabungpdf: {
+    title: 'Gabung PDF: Satukan PDF dan Gambar',
+    desc: 'Satukan beberapa PDF, JPG, dan PNG menjadi satu file. Pilih halamannya, atur urutannya, dan buka PDF bersandi. Semua diolah di browsermu.',
+    lead: 'Satukan CV, surat lamaran, dan hasil scan menjadi satu file dengan urutan yang kamu tentukan.',
+    heading: 'Cara menggabungkan file PDF',
+    partsTitle: 'Contoh susunan berkas lamaran',
+    privasi: 'Diolah di browsermu. File dan sandinya tidak dikirim dan tidak disimpan.',
+    when: [
+      'Banyak lowongan hanya menyediakan satu kolom unggah. Dengan satu file, perekrut membuka berkasmu sesuai urutan yang kamu mau.',
+      'Cocok juga untuk menyatukan penawaran dengan brosur, atau laporan bulanan dengan bukti transaksinya.',
+    ],
+    parts: [
+      ['1. Surat lamaran', 'Taruh paling depan karena menjelaskan posisi yang kamu tuju.'],
+      ['2. CV', 'Buat di Praktisin, lalu tekan Gabung dengan PDF Lain di dialog setelah mengunduh. Filenya langsung masuk daftar.'],
+      ['3. Ijazah dan transkrip', 'Boleh berupa foto JPG. Setiap gambar menjadi satu halaman A4.'],
+      ['4. Sertifikat pendukung', 'Bila filenya panjang, tulis halaman yang perlu saja, misalnya 1-3, 5.'],
+    ],
+    steps: [
+      'Masukkan file PDF dan gambar, minimal dua.',
+      'Isi sandi pada baris yang memintanya, dan pilih halaman bila tidak semuanya diperlukan.',
+      'Pindahkan baris ke atas atau ke bawah, kemudian beri nama hasilnya.',
+      'Klik Gabung. Cek setiap halaman sebelum mengirimnya.',
+    ],
+    faq: [
+      ['Apakah tulisan dan gambarnya menjadi buram?', 'Tidak. Halaman disalin utuh, sehingga teks masih bisa dicari dan foto di dalamnya tidak dikompres lagi.'],
+      ['Bagaimana dengan formulir dan tanda tangan digital?', 'Isian formulir tetap terlihat tetapi tidak bisa diubah lagi. Tanda tangan digital hanya tersisa gambarnya, jadi sertakan file asli bila penerima perlu memeriksanya.'],
+      ['Mengapa PDF saya ditolak?', 'Biasanya karena filenya rusak atau pemiliknya membatasi penggunaannya. Praktisin tidak membuka batasan itu; mintalah versi yang bebas dari pembuatnya.'],
+    ],
+  },
 };
 
 export const toolGuideOf = (id: string): ToolGuideText => {

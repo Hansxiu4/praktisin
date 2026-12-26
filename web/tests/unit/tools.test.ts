@@ -15,9 +15,9 @@ const fake = (n: number): ToolDef[] => Array.from({ length: n }, (_, i) => ({ ..
 
 describe('registry tools', () => {
   it('hanya tool yang benar-benar ada yang terdaftar', () => {
-    expect(TOOLS.map((t) => t.slug)).toEqual(['terbilang-rupiah', 'link-whatsapp', 'qr-code', 'png-ke-jpg', 'jpg-ke-png', 'gambar-ke-pdf']);
+    expect(TOOLS.map((t) => t.slug)).toEqual(['terbilang-rupiah', 'link-whatsapp', 'qr-code', 'png-ke-jpg', 'jpg-ke-png', 'gambar-ke-pdf', 'gabung-pdf']);
     expect(getToolBySlug('terbilang-rupiah')?.id).toBe('terbilang');
-    expect(getToolBySlug('gabung-pdf')).toBeUndefined();
+    expect(getToolBySlug('pisah-pdf')).toBeUndefined();
   });
 
   it('id dan slug unik, tidak bentrok dengan dokumen, dan rel menunjuk yang benar-benar ada', () => {
@@ -42,11 +42,11 @@ describe('registry tools', () => {
     expect(indexedToolPaths(fake(2))).toEqual(['/tools/tool-0/', '/tools/tool-1/']);
     expect(indexedToolPaths(fake(3))).toEqual(['/tools/', '/tools/tool-0/', '/tools/tool-1/', '/tools/tool-2/']);
     expect(toolsPublic()).toBe(true);
-    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/gambar-ke-pdf/']);
+    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/terbilang-rupiah/', '/tools/link-whatsapp/', '/tools/qr-code/', '/tools/png-ke-jpg/', '/tools/jpg-ke-png/', '/tools/gambar-ke-pdf/', '/tools/gabung-pdf/']);
   });
 
   it('kelompok di /tools/ memuat setiap tool sekali, tanpa kelompok kosong', () => {
-    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['pngjpg', 'jpgpng']], ['PDF', ['gambarpdf']], ['Teks dan QR', ['terbilang', 'whatsapp', 'qr']]]);
+    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['pngjpg', 'jpgpng']], ['PDF', ['gambarpdf', 'gabungpdf']], ['Teks dan QR', ['terbilang', 'whatsapp', 'qr']]]);
     expect(toolGroups(TOOLS.filter((t) => t.group === 'teks')).map(([n]) => n)).toEqual(['Teks dan QR']);
   });
 
@@ -98,7 +98,7 @@ describe('panduan tools', () => {
     const G = ['pngjpg', 'jpgpng', 'gambarpdf'];
     for (const id of G) {
       const t = TOOLS.find((x) => x.id === id)!, g = toolGuideOf(id);
-      expect([...t.rel.tools].sort()).toEqual(G.filter((x) => x !== id).sort());
+      expect([...t.rel.tools].sort()).toEqual([...G.filter((x) => x !== id), ...(id === 'gambarpdf' ? ['gabungpdf'] : [])].sort());
       expect(t.rel.docs.length).toBeGreaterThan(0);
       expect(g.lead).toMatch(/resolusi tetap/i);
     }
@@ -106,6 +106,14 @@ describe('panduan tools', () => {
     expect(toolGuideOf('pngjpg').lead).toMatch(/kualitas tertinggi/i);
     expect(j).toMatch(/JPG selalu membuang sedikit data/);
     expect(j).not.toMatch(/tanpa penurunan/i);
+  });
+
+  it('Gabung PDF ditautkan dua arah dengan Gambar ke PDF, CV, dan surat lamaran, dengan contoh berkas lamaran', () => {
+    const t = TOOLS.find((x) => x.id === 'gabungpdf')!, s = parts(toolGuideOf('gabungpdf')).join(' ');
+    expect(t.rel).toEqual({ tools: ['gambarpdf'], docs: ['cv', 'lamaran'] });
+    expect(TOOLS.find((x) => x.id === 'gambarpdf')!.rel.tools).toContain('gabungpdf');
+    for (const d of t.rel.docs) expect(toolsForDoc(d).map((x) => x.id)).toContain('gabungpdf');
+    for (const k of [/surat lamaran/i, /\bCV\b/, /ijazah/i, /tanda tangan digital/i]) expect(s).toMatch(k);
   });
 
   it('tidak ada kalimat yang sama antar panduan tool', () => {

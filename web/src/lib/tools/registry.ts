@@ -28,7 +28,7 @@ export interface ToolDef {
   accept?: { kinds: FileKind[]; maxFiles: number; maxFileBytes: number; maxTotalBytes: number };
 }
 
-/** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts). */
+/** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts); Gabung PDF sama dengan BATAS_GABUNG. */
 const GAMBAR = { maxFiles: 20, maxFileBytes: 25 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 };
 
 const ALL_TOOLS: ToolDef[] = [
@@ -66,7 +66,13 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
     desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
     keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
-    rel: { tools: ['pngjpg', 'jpgpng'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+  },
+  {
+    id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
+    desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
+    keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
+    rel: { tools: ['gambarpdf'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
   },
 ];
 

@@ -20,6 +20,7 @@ export default function Page() {
       <p>Coba buka link WhatsApp sebelum membagikannya. Praktisin memeriksa penulisan nomor, bukan apakah nomor itu terdaftar atau milik siapa. Praktisin tidak berafiliasi dengan WhatsApp. Jangan memakai link untuk mengirim pesan massal yang tidak diminta atau menyamar sebagai pihak lain.</p>
       <p>Pindai QR dengan HP sebelum mencetaknya, dan pastikan tujuannya benar. Bagikan sandi WiFi dan pasang logo hanya bila kamu berhak melakukannya. Jangan membuat QR yang mengarahkan orang ke halaman penipuan atau berkas berbahaya.</p>
       <p>Pilih hanya gambar yang berhak kamu pakai. Periksa hasil PNG ke JPG, JPG ke PNG, dan Gambar ke PDF sebelum mengirim atau mencetaknya, lalu simpan file aslinya: Praktisin tidak punya salinannya. Lokasi dan info kamera dibuang dari hasil, tetapi kamu tetap perlu memeriksa apa yang terlihat di gambar.</p>
+      <p>Di Gabung PDF, pakai hanya file yang boleh kamu gabungkan dan sandi yang memang diberikan kepadamu. PDF yang dibatasi pemiliknya ditolak, dan batasannya tidak dibuka. Tanda tangan digital tidak berlaku lagi di hasil gabungan, isian formulir tidak bisa diubah lagi, dan hasilnya tidak bersandi. Periksa jumlah serta urutan halamannya sebelum dikirim, dan simpan file aslinya.</p>
       <h2>Penggunaan yang tidak diperbolehkan</h2>
       <ul>
         <li>Membuat dokumen palsu atau dokumen yang mengatasnamakan pihak lain tanpa izin.</li>

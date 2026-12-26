@@ -1,7 +1,7 @@
 /* Ikon Lucide dengan ukuran dan ketebalan garis prototipe (kelas .i). */
 import {
   ArrowLeft, ArrowRight, ArrowUp, Award, Briefcase, Building2, Calculator, Calendar, Check, ChevronDown, ChevronRight,
-  CircleAlert, CircleCheck, Copy, Download, EllipsisVertical, Expand, Eye, FileBadge, FileCheck, FileDown, FileImage, FileText, FileUp, FolderOpen, GraduationCap, IdCard, Image, Info,
+  CircleAlert, CircleCheck, Copy, Download, EllipsisVertical, Expand, Eye, FileBadge, FileCheck, FileDown, FileImage, FileText, FileUp, Files, FolderOpen, GraduationCap, IdCard, Image, Info,
   Landmark, LayoutTemplate, Link, List, LoaderCircle, Menu, Minus, MonitorSmartphone, Palette, PenLine, Pencil, Plus, QrCode, Receipt,
   ReceiptText, RotateCcw, Save, Search, Share2, ShieldCheck, ShoppingBag, Shrink, SpellCheck, Trash2, Truck, Upload, UserRound, X, ZoomIn, ZoomOut,
   type LucideIcon,
@@ -11,7 +11,7 @@ const MAP = {
   'arrow-left': ArrowLeft, 'arrow-right': ArrowRight, 'arrow-up': ArrowUp, award: Award, briefcase: Briefcase, 'building-2': Building2,
   calculator: Calculator, calendar: Calendar, check: Check, 'chevron-down': ChevronDown, 'chevron-right': ChevronRight,
   'circle-alert': CircleAlert, 'circle-check': CircleCheck, copy: Copy, download: Download, 'ellipsis-vertical': EllipsisVertical, expand: Expand, eye: Eye, 'file-badge': FileBadge,
-  'file-check': FileCheck, 'file-down': FileDown, 'file-image': FileImage, 'file-text': FileText, 'file-up': FileUp, 'folder-open': FolderOpen, 'graduation-cap': GraduationCap, 'id-card': IdCard, image: Image, info: Info,
+  'file-check': FileCheck, 'file-down': FileDown, 'file-image': FileImage, 'file-text': FileText, 'file-up': FileUp, files: Files, 'folder-open': FolderOpen, 'graduation-cap': GraduationCap, 'id-card': IdCard, image: Image, info: Info,
   landmark: Landmark, 'layout-template': LayoutTemplate, link: Link, list: List, 'loader-circle': LoaderCircle, menu: Menu, minus: Minus,
   'monitor-smartphone': MonitorSmartphone, palette: Palette, 'pen-line': PenLine, pencil: Pencil, plus: Plus, 'qr-code': QrCode, receipt: Receipt,
   'receipt-text': ReceiptText, 'rotate-ccw': RotateCcw, save: Save, search: Search, 'share-2': Share2, 'shield-check': ShieldCheck,

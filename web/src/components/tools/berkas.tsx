@@ -1,22 +1,16 @@
 'use client';
 /* Bagian bersama tool yang mengolah file: memilih, daftar, progres, dan hasil. File hanya ada di memori: tidak dikirim dan
    tidak disimpan. Nama file selalu tampil sebagai teks biasa. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { masalahFile, terima } from '@/lib/tools/gambar/batas';
+import { BATAS, masalahFile, terima, type Batas } from '@/lib/tools/gambar/batas';
 import { Batal, Pekerja } from '@/lib/tools/gambar/klien';
 import { ukuranFile, ukuranPiksel } from '@/lib/tools/gambar/nama';
-import type { Gagal, Info, Jawaban, Perintah, Tujuan } from '@/lib/tools/gambar/proses';
+import type { Gagal, Info, Jawaban, Perintah } from '@/lib/tools/gambar/proses';
 import { ambilBerkas } from '@/lib/tools/titipan';
+import { Wadah, type Berkas } from '@/lib/tools/wadah';
 import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
-
-export interface Berkas {
-  id: number; file: File; name: string; size: number;
-  /** terisi setelah file diperiksa */
-  info?: Info;
-  galat?: string;
-}
 
 /** Worker milik satu halaman tool, diakhiri saat halaman ditinggalkan. */
 export function usePekerja() {
@@ -25,57 +19,63 @@ export function usePekerja() {
   return pekerja;
 }
 
+const KOSONG: never[] = [];
 /** Daftar file: menambah (dengan batas), memeriksa di Worker, menghapus dengan Urungkan, dan mengurutkan.
     `berubah` dipanggil setiap kali isi atau urutannya berubah, agar hasil lama tidak lagi tampil
-    dan pekerjaan yang sedang berjalan dengan daftar lama dihentikan. */
-export function useBerkas(pekerja: Pekerja, tujuan: Tujuan, berubah: () => void) {
+    dan pekerjaan yang sedang berjalan dengan daftar lama dihentikan. `periksaSatu` harus tetap antar-render.
+    `bersama`: wadah yang hidup lebih lama daripada halamannya. */
+export function useBerkas<I = Info>(pekerja: Pekerja, periksaSatu: (p: Pekerja, file: File) => Promise<I>, berubah: () => void, bersama?: Wadah<I>, batas: Batas = BATAS) {
   const toast = useToast();
-  const [daftar, setDaftar] = useState<Berkas[]>([]);
+  const [wadah] = useState(() => bersama ?? new Wadah<I>());
+  const daftar = useSyncExternalStore(wadah.dengar, wadah.kini, () => KOSONG as Berkas<I>[]);
   const [pesan, setPesan] = useState('');
-  const kini = useRef<Berkas[]>([]), nomor = useRef(0);
 
-  const pasang = useCallback((f: (L: Berkas[]) => Berkas[]) => { kini.current = f(kini.current); setDaftar(kini.current); }, []);
-  const periksa = useCallback((L: Berkas[]) => {
-    for (const b of L) {
-      const isi = (x: Partial<Berkas>) => pasang((D) => D.map((d) => (d.id === b.id ? { ...d, ...x } : d)));
-      pekerja.minta({ apa: 'periksa', file: b.file, tujuan }).then((info) => isi({ info }), (e: Error) => { if (!(e instanceof Batal)) isi({ galat: e.message }); });
-    }
-  }, [pasang, pekerja, tujuan]);
-  const tambah = useCallback((files: File[]) => {
+  const ubah = useCallback((id: number, x: Partial<Berkas<I>>) => wadah.pasang((D) => D.map((d) => (d.id === id ? { ...d, ...x } : d))), [wadah]);
+  const periksa = useCallback((L: Berkas<I>[]) => {
+    for (const b of L) periksaSatu(pekerja, b.file).then((info) => ubah(b.id, { info }), (e: Error) => { if (!(e instanceof Batal)) ubah(b.id, { galat: e.message }); });
+  }, [pekerja, periksaSatu, ubah]);
+  useEffect(() => {
+    const lepas = wadah.pakai({ periksa, berubah });
+    // file yang belum sempat diperiksa saat halaman ini ditinggalkan
+    periksa(wadah.isi.filter((b) => !b.info && !b.galat));
+    return lepas;
+  }, [berubah, periksa, wadah]);
+
+  const tambah = useCallback((files: File[], lain: Partial<Berkas<I>> = {}) => {
     if (!files.length) return;
-    const r = terima(kini.current, files);
-    const baru = r.masuk.map((file): Berkas => ({ id: ++nomor.current, file, name: file.name, size: file.size, galat: masalahFile(file.size) || undefined }));
+    const r = terima(wadah.isi, files, batas);
+    const baru = r.masuk.map((file): Berkas<I> => ({ ...lain, id: wadah.nomorBaru(), file, name: file.name, size: file.size, galat: masalahFile(file.size, batas) || undefined }));
     setPesan(r.pesan);
-    berubah();
-    pasang((L) => [...L, ...baru]);
-    periksa(baru.filter((b) => !b.galat));
-  }, [berubah, pasang, periksa]);
+    wadah.aktif?.berubah();
+    wadah.pasang((L) => [...L, ...baru]);
+    wadah.aktif?.periksa(baru.filter((b) => !b.galat));
+  }, [batas, wadah]);
 
   /** Kembalikan file yang dihapus ke tempatnya, selama masih muat. */
-  const urungkan = (L: Berkas[], di: number) => {
-    const { masuk, pesan: m } = terima(kini.current, L);
+  const urungkan = (L: Berkas<I>[], di: number) => {
+    const { masuk, pesan: m } = terima(wadah.isi, L, batas);
     setPesan(m);
-    berubah();
-    pasang((D) => [...D.slice(0, di), ...masuk, ...D.slice(di)]);
-    periksa(masuk.filter((b) => !b.info && !b.galat));
+    wadah.aktif?.berubah();
+    wadah.pasang((D) => [...D.slice(0, di), ...masuk, ...D.slice(di)]);
+    wadah.aktif?.periksa(masuk.filter((b) => !b.info && !b.galat));
   };
   const hapus = (id: number) => {
-    const i = kini.current.findIndex((b) => b.id === id), b = kini.current[i];
+    const i = wadah.isi.findIndex((b) => b.id === id), b = wadah.isi[i];
     setPesan('');
-    pasang((L) => L.filter((x) => x.id !== id));
+    wadah.pasang((L) => L.filter((x) => x.id !== id));
     berubah();
     toast(`${b.name.length > 40 ? b.name.slice(0, 38) + '...' : b.name} dihapus.`, 'info', ['Urungkan', () => urungkan([b], i)]);
   };
   const hapusSemua = () => {
-    const L = kini.current;
+    const L = wadah.isi;
     setPesan('');
-    pasang(() => []);
+    wadah.pasang(() => []);
     berubah();
     toast(`${L.length} file dihapus.`, 'info', ['Urungkan', () => urungkan(L, 0)]);
   };
   const susun = (dari: number, ke: number) => {
-    if (dari === ke || ke < 0 || ke >= kini.current.length) return;
-    pasang((L) => { const M = [...L]; M.splice(ke, 0, ...M.splice(dari, 1)); return M; });
+    if (dari === ke || ke < 0 || ke >= wadah.isi.length) return;
+    wadah.pasang((L) => { const M = [...L]; M.splice(ke, 0, ...M.splice(dari, 1)); return M; });
     berubah();
   };
 
@@ -87,12 +87,16 @@ export function useBerkas(pekerja: Pekerja, tujuan: Tujuan, berubah: () => void)
     i.value = '';
   }, [tambah]);
 
-  return { daftar, pesan, tambah, hapus, hapusSemua, susun, kotak, memeriksa: daftar.some((b) => !b.info && !b.galat) };
+  return { daftar, pesan, tambah, ubah, hapus, hapusSemua, susun, kotak, memeriksa: daftar.some((b) => !b.info && !b.galat) };
 }
 
 export interface Maju { n: number; total: number; nama: string }
+/** Pemeriksaan dan rincian baris untuk tool gambar. */
+export const periksaUntuk = (tujuan: 'jpg' | 'png' | 'pdf') => (p: Pekerja, file: File): Promise<Info> => p.minta({ apa: 'periksa', file, tujuan });
+export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
+
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
-export function useKerja<A extends 'ubah' | 'pdf'>(pekerja: Pekerja) {
+export function useKerja<A extends 'ubah' | 'pdf' | 'gabung'>(pekerja: Pekerja) {
   const toast = useToast();
   const [maju, setMaju] = useState<Maju | null>(null);
   const [hasil, setHasil] = useState<Jawaban[A] | null>(null);
@@ -125,7 +129,7 @@ export function useKerja<A extends 'ubah' | 'pdf'>(pekerja: Pekerja) {
   return { maju, hasil, galat, utama, jalankan, batal: () => pekerja.hentikan(), bersihkan };
 }
 
-export function FileDrop({ id, accept, jenis, sibuk, ada, onFile }: { id: string; accept: string; jenis: string; sibuk: boolean; ada: boolean; onFile: (L: File[]) => void }) {
+export function FileDrop({ id, accept, jenis, sibuk, ada, batas = 'Maksimal 20 file, 25 MB per file, 100 MB total, dan 50 MP per gambar.', onFile }: { id: string; accept: string; jenis: string; sibuk: boolean; ada: boolean; batas?: string; onFile: (L: File[]) => void }) {
   const [seret, setSeret] = useState(false);
   useEffect(() => {
     /* File yang dijatuhkan di mana pun pada halaman ditangkap, supaya browser tidak membukanya dan meninggalkan halaman. */
@@ -148,20 +152,26 @@ export function FileDrop({ id, accept, jenis, sibuk, ada, onFile }: { id: string
       <input type="file" id={id} multiple accept={accept} disabled={sibuk} aria-describedby={`${id}-info`} onChange={(e) => { onFile([...(e.target.files ?? [])]); e.target.value = ''; }} />
       <label key={String(ada)} className={ada ? 'btn out' : 'btn pri'} htmlFor={id}><Icon name={ada ? 'plus' : 'upload'} /> {ada ? 'Tambah File' : `Pilih File ${jenis}`}</label>
       <p className="bk-s">atau seret filenya ke halaman ini</p>
-      <p id={`${id}-info`}>Maksimal 20 file, 25 MB per file, 100 MB total, dan 50 MP per gambar.</p>
+      <p id={`${id}-info`}>{batas}</p>
     </div>
   );
 }
 
-interface PropDaftar {
-  daftar: Berkas[]; sibuk: boolean;
-  /** keterangan tambahan per file, mis. file yang seharusnya di tool lain */
-  ket?: (b: Berkas) => string;
+interface PropDaftar<I> {
+  daftar: Berkas<I>[]; sibuk: boolean;
+  /** ukuran gambar atau jumlah halaman */
+  rinci: (info: I) => string;
+  /** keterangan tambahan per file, mis. file yang seharusnya di tool lain; file itu belum siap */
+  ket?: (b: Berkas<I>) => string;
+  /** false bila file yang sudah diperiksa masih perlu dilengkapi pengguna */
+  siap?: (b: Berkas<I>) => boolean;
+  /** isian di bawah baris file, mis. pilihan halaman */
+  isian?: (b: Berkas<I>) => React.ReactNode;
   onHapus: (id: number) => void; onHapusSemua: () => void;
   /** bila diisi, urutan bisa diubah dengan seret serta tombol Naik dan Turun */
   onSusun?: (dari: number, ke: number) => void;
 }
-export function FileList({ daftar, sibuk, ket, onHapus, onHapusSemua, onSusun }: PropDaftar) {
+export function FileList<I extends { catatan: string[] }>({ daftar, sibuk, rinci, ket, siap = () => true, isian, onHapus, onHapusSemua, onSusun }: PropDaftar<I>) {
   const ul = useRef<HTMLUListElement>(null);
   const [bawa, setBawa] = useState<number | null>(null), [tuju, setTuju] = useState<number | null>(null);
   const [ucap, setUcap] = useState('');
@@ -196,7 +206,7 @@ export function FileList({ daftar, sibuk, ket, onHapus, onHapusSemua, onSusun }:
           >
             <div>
               <b><bdi>{b.name}</bdi></b>
-              <small>{ukuranFile(b.size)}{b.info ? `, ${ukuranPiksel(b.info.w, b.info.h)}` : ''}{b.galat ? '' : b.info ? (ket?.(b) ? '' : ', siap') : ', memeriksa...'}</small>
+              <small>{ukuranFile(b.size)}{b.info ? rinci(b.info) : ''}{b.galat ? '' : b.info ? (ket?.(b) || !siap(b) ? '' : ', siap') : ', memeriksa...'}</small>
               {b.info?.catatan.map((c) => <span key={c} className="bk-n">{c}</span>)}
               {b.galat || ket?.(b) ? <small className={b.galat ? 'bad' : 'bk-n'}>{b.galat || ket!(b)}</small> : null}
             </div>
@@ -209,6 +219,7 @@ export function FileList({ daftar, sibuk, ket, onHapus, onHapusSemua, onSusun }:
               ) : null}
               <button type="button" className="bk-d" disabled={sibuk} aria-label={`Hapus ${b.name}`} title="Hapus" onClick={() => hapus(i)}><Icon name="trash-2" /></button>
             </div>
+            {isian?.(b)}
           </li>
         ))}
       </ul>

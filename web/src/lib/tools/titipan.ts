@@ -19,3 +19,13 @@ export const ambilBerkas = (): File[] => {
   berkas = [];
   return L;
 };
+
+/* PDF dokumen yang dibawa dari dialog sukses ke Gabung PDF. */
+export interface TitipanPdf { file: File; /** masih memuat data contoh */ contoh: boolean }
+let pdf: TitipanPdf[] = [];
+export const titipPdf = (t: TitipanPdf) => { pdf = [t]; };
+export const ambilPdf = (): TitipanPdf[] => {
+  const L = pdf;
+  pdf = [];
+  return L;
+};

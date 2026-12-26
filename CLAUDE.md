@@ -102,6 +102,15 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     `@cantoo/pdf-lib` hanya penulis objek, jangan memakai `embedJpg`/`embedPng`: profil warna dan 16 bit hilang), `proses.ts` (canvas;
     canvas kosong atau tidak sanggup menjadi galat file, tidak pernah diperkecil), `gambar.worker.ts`, dan `klien.ts` (`Pekerja`: Batal
     = `terminate`; tanpa OffscreenCanvas proses yang sama berjalan di halaman).
+  - `lib/tools/gabung/`: Gabung PDF. Halaman disalin sebagai objek PDF, tidak digambar atau dikompres ulang; tampilannya harus sama persis
+    (`tests/e2e/gabung.spec.ts` membandingkan piksel). `pdf.ts` (`periksaPdf`, `bukaPdf`, `gabungan`: formulir dan tanda tangan menjadi
+    bagian halaman, isian yang tidak pasti terlihat ditolak, tautan antarhalaman diarahkan ulang, lapisan tersembunyi dijaga, skrip
+    dibuang, hasil dibuka kembali), `sandi.ts` (membedakan sandi pembuka dari sandi pemilik; PDF yang dibatasi pemiliknya ditolak, jangan
+    dibuka), `halaman.ts` (rentang), `jenis.ts`, `nama.ts`, `sidik.ts`. PDF bersandi disalin ke memori tanpa kunci; `buangKunci` membuang
+    tabel xref lama yang menunjuk `/Encrypt`. Fixture bersandi dibuat `tests/contoh/sandi/buat.py` (qpdf), PDF lain `tests/contoh/pdf.ts`.
+  - `lib/tools/wadah.ts`: `Wadah`, daftar file di luar React. `wadahGabung` hidup selama tab terbuka (hanya memori, kosong saat dimuat
+    ulang). Sandi tidak pernah masuk wadah. `SuccessModal` menitipkan PDF lewat `titipPdf`; `sidikPdf` mencegah dokumen yang sama masuk
+    dua kali. `Pekerja` menghentikan Gabung PDF yang 60 detik tanpa kemajuan dan menyebut nama filenya.
   - `components/tools/berkas.tsx`: `usePekerja`, `useBerkas`, `useKerja`, `FileDrop`, `FileList`, `Progress`, `ResultPanel` (kelas CSS `bk-*`)
     untuk semua tool yang menerima file. File berpindah antartool lewat `titipBerkas`/`ambilBerkas` di `titipan.ts`.
   - `components/tools/bersama.tsx`: `useSalin`, `SalinManual`, `useTenang`. Isian dibaca dari DOM lewat `onInput`, bukan
@@ -123,7 +132,7 @@ npm run typecheck
 npm test               # Vitest
 npm run build          # ekspor statis ke out/
 npm run test:e2e       # Playwright pada out/ (port 4173); selalu build dulu
-npx playwright test -c playwright.webkit.config.ts   # tool gambar di WebKit (tidak di CI)
+npx playwright test -c playwright.webkit.config.ts   # tool gambar dan Gabung PDF di WebKit (tidak di CI)
 npm start              # sajikan out/ di http://localhost:3000
 ```
 

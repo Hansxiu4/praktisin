@@ -7,12 +7,13 @@ import { ukuranFile, ukuranPiksel } from '@/lib/tools/gambar/nama';
 import { titipBerkas } from '@/lib/tools/titipan';
 import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
-import { FileDrop, FileList, Galat, Progress, ResultPanel, useBerkas, useKerja, usePekerja } from './berkas';
+import { FileDrop, FileList, Galat, Progress, ResultPanel, periksaUntuk, rinciGambar, useBerkas, useKerja, usePekerja } from './berkas';
 
 const ARAH = {
   jpg: { dari: 'png', asal: 'PNG', hasil: 'JPG', balik: '/tools/jpg-ke-png/' },
   png: { dari: 'jpg', asal: 'JPG', hasil: 'PNG', balik: '/tools/png-ke-jpg/' },
 } as const;
+const PERIKSA = { jpg: periksaUntuk('jpg'), png: periksaUntuk('png') };
 
 function Konversi({ ke }: { ke: 'jpg' | 'png' }) {
   const A = ARAH[ke], router = useRouter(), toast = useToast();
@@ -20,16 +21,16 @@ function Konversi({ ke }: { ke: 'jpg' | 'png' }) {
   const [mengemas, setMengemas] = useState(false);
   const pekerja = usePekerja();
   const { maju, hasil: H, galat, utama, jalankan, batal, bersihkan } = useKerja<'ubah'>(pekerja);
-  const B = useBerkas(pekerja, ke, bersihkan), isiAwal = B.kotak;
+  const B = useBerkas(pekerja, PERIKSA[ke], bersihkan), isiAwal = B.kotak;
   const pasang = useCallback((el: HTMLDivElement | null) => { kotak.current = el; isiAwal(el); }, [isiAwal]);
 
   const siap = B.daftar.filter((b) => b.info?.jenis === A.dari), terbalik = B.daftar.filter((b) => b.info?.jenis === ke);
   const transparan = siap.some((b) => b.info!.transparan), sibuk = !!maju, hasil = H?.hasil ?? [];
 
   const mulai = () => {
-    const el = kotak.current!;
+    const el = kotak.current!, mutu = Number(el.querySelector<HTMLInputElement>('[name=k-mutu]:checked')?.value ?? 1);
     void jalankan({ apa: 'ubah', files: siap.map((b) => b.file), opsi: {
-      ke, kualitas: Number(el.querySelector<HTMLInputElement>('[name=k-mutu]:checked')?.value ?? 1),
+      ke, kualitas: mutu,
       latar: el.querySelector<HTMLInputElement>('#k-latar')?.value ?? '#ffffff',
     } });
   };
@@ -49,7 +50,7 @@ function Konversi({ ke }: { ke: 'jpg' | 'png' }) {
     <div className="tb" ref={pasang}>
       <FileDrop id="k-file" accept="image/png,image/jpeg" jenis={A.asal} sibuk={sibuk} ada={!!B.daftar.length} onFile={B.tambah} />
       <Galat>{B.pesan}</Galat>
-      {B.daftar.length ? <FileList daftar={B.daftar} sibuk={sibuk} ket={(b) => (b.info?.jenis === ke ? `Sudah ${A.hasil}, tidak perlu diubah.` : '')} onHapus={B.hapus} onHapusSemua={B.hapusSemua} /> : null}
+      {B.daftar.length ? <FileList daftar={B.daftar} sibuk={sibuk} rinci={rinciGambar} ket={(b) => (b.info?.jenis === ke ? `Sudah ${A.hasil}, tidak perlu diubah.` : '')} onHapus={B.hapus} onHapusSemua={B.hapusSemua} /> : null}
       {terbalik.length ? (
         <div className="wa-g" id="k-balik">
           <p>{terbalik.length} file sudah berformat {A.hasil}. Mau mengubahnya ke {A.asal}? Semua file di daftar ikut dibawa.</p>
