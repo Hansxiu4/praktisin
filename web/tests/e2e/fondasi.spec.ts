@@ -174,8 +174,8 @@ test('mulai 3 tool: /tools/ diindeks, ditautkan dari navbar, menu HP, beranda, d
   await expect(page).toHaveURL(at('/tools/'));
   await expect(page.locator('#nav nav [aria-current=page]')).toHaveText('Tools');
   await expect(page.locator('meta[name=robots]')).toHaveCount(0);
-  await expect(page.locator('#tgrid h2')).toHaveText(['Gambar', 'PDF', 'Video', 'File', 'Teks dan QR']);
-  await expect(page.locator('#tgrid .dc h3')).toHaveText(['Kompres Gambar', 'HEIC ke JPG', 'PNG ke JPG', 'JPG ke PNG', 'Ubah Ukuran Gambar', 'Pas Foto', 'DNG ke JPG', 'Gabung PDF', 'Gambar ke PDF', 'Atur PDF', 'PDF ke Gambar', 'Kompres PDF', 'Nomor dan Watermark PDF', 'Kunci PDF', 'Kompres Video', 'Potong Video', 'Ambil Audio dari Video', 'Buat dan Buka ZIP', 'QR Code Generator', 'Link WhatsApp', 'Terbilang Rupiah']);
+  await expect(page.locator('#tgrid h2')).toHaveText(['Gambar', 'PDF', 'Video', 'Dokumen massal', 'File', 'Teks dan QR']);
+  await expect(page.locator('#tgrid .dc h3')).toHaveText(['Kompres Gambar', 'HEIC ke JPG', 'PNG ke JPG', 'JPG ke PNG', 'Ubah Ukuran Gambar', 'Pas Foto', 'DNG ke JPG', 'Gabung PDF', 'Gambar ke PDF', 'Atur PDF', 'PDF ke Gambar', 'Kompres PDF', 'Nomor dan Watermark PDF', 'Kunci PDF', 'Kompres Video', 'Potong Video', 'Ambil Audio dari Video', 'Sertifikat Massal', 'Buat dan Buka ZIP', 'QR Code Generator', 'Link WhatsApp', 'Terbilang Rupiah']);
   await expect(page.locator('main')).not.toContainText(/segera/i);
   await page.locator('#tgrid').getByRole('link', { name: /Terbilang Rupiah/ }).click();
   await expect(page).toHaveURL(at('/tools/terbilang-rupiah/'));

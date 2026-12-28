@@ -41,7 +41,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
     desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
     keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
-    rel: { tools: ['gambarpdf', 'aturpdf', 'kecilpdf', 'kuncipdf', 'zip'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
+    rel: { tools: ['gambarpdf', 'aturpdf', 'kecilpdf', 'kuncipdf', 'zip', 'sertifikatmassal'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
   },
   {
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
@@ -90,6 +90,12 @@ const ALL_TOOLS: ToolDef[] = [
     desc: 'Ubah angka menjadi tulisan huruf untuk kuitansi, invoice, dan cek.',
     keys: 'angka huruf kata ejaan nominal uang konversi pengubah sen',
     rel: { tools: [], docs: ['kuitansi'] },
+  },
+  {
+    id: 'sertifikatmassal', slug: 'sertifikat-massal', live: true, name: 'Sertifikat Massal', short: 'Sertifikat Massal', icon: 'award', col: 'black', group: 'massal',
+    desc: 'Buat sampai 500 sertifikat sekaligus dari daftar nama, CSV, atau Excel.',
+    keys: 'piagam penghargaan banyak bulk mail merge excel xlsx csv daftar nama peserta webinar pelatihan seminar lomba',
+    rel: { tools: ['gabungpdf', 'zip'], docs: ['sertifikat'] }, accept: { kinds: ['xlsx', 'csv'], maxFiles: 1, maxFileBytes: 5 * 1024 ** 2, maxTotalBytes: 5 * 1024 ** 2 },
   },
   {
     id: 'ubahukuran', slug: 'ubah-ukuran-gambar', live: true, name: 'Ubah Ukuran Gambar', short: 'Ubah Ukuran Gambar', icon: 'scaling', col: 'blue', group: 'gambar',
@@ -161,7 +167,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'zip', slug: 'zip', live: true, name: 'Buat dan Buka ZIP', short: 'ZIP', icon: 'file-archive', col: 'olive', group: 'file',
     desc: 'Satukan banyak file menjadi satu ZIP, atau buka ZIP dan ambil file yang kamu perlukan.',
     keys: 'zip unzip ekstrak extract compress arsip archive rar kumpulkan bungkus file folder buka',
-    rel: { tools: ['gabungpdf', 'kompres'], docs: [] }, accept: { kinds: ['zip'], maxFiles: 100, maxFileBytes: 200 * 1024 ** 2, maxTotalBytes: 500 * 1024 ** 2 },
+    rel: { tools: ['gabungpdf', 'kompres', 'sertifikatmassal'], docs: [] }, accept: { kinds: ['zip'], maxFiles: 100, maxFileBytes: 200 * 1024 ** 2, maxTotalBytes: 500 * 1024 ** 2 },
   },
 ];
 
@@ -179,7 +185,7 @@ export const MIN_PUBLIC = 3;
 export const toolsPublic = (L: ToolDef[] = TOOLS): boolean => L.length >= MIN_PUBLIC;
 /** Kelompok di halaman /tools/, tanpa kelompok kosong. */
 export const toolGroups = (L: ToolDef[] = TOOLS): [string, ToolDef[]][] =>
-  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Video', ['video']], ['File', ['file']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
+  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Video', ['video']], ['Dokumen massal', ['massal']], ['File', ['file']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
     .map(([nama, g]): [string, ToolDef[]] => [nama, L.filter((t) => g.includes(t.group))]).filter(([, l]) => l.length);
 /** Alamat tools untuk sitemap. */
 export const indexedToolPaths = (L: ToolDef[] = TOOLS): string[] => [...(toolsPublic(L) ? ['/tools/'] : []), ...L.map(toolHref)];

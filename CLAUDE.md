@@ -136,6 +136,10 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
   - `lib/tools/kecil/`: Kompres PDF. `pdf.ts` hanya mengganti objek gambar (JPG dan titik mentah 8 bit, RGB atau abu-abu) lewat canvas; isi halaman tidak
     pernah ditulis ulang, jadi teks tetap teks. `ukuran.ts` membaca ukuran tampil gambar dari isi halaman, `aliran.ts` membuka data berikut Predictor
     (pdf-lib tidak menerapkannya: pakai `uraikan`, bukan `decodePDFRawStream`). Yang tidak pasti aman dibiarkan; hasil yang tidak lebih kecil dibuang.
+  - `lib/tools/massal/`: Sertifikat Massal. `tabel.ts` (tebakan kolom, dimuat halaman), `baca.ts` (Worker; CSV lewat papaparse, Excel lewat read-excel-file
+    sesudah ZIP-nya disusun ulang oleh `ambilZip` dan luas lembarnya diperiksa; paket `xlsx` dilarang), `susun.ts` (periksa semua baris; memuat registry, jadi
+    hanya lewat `import()`), `buat.ts` (Worker; `layout` dan `renderPdfBuffer` yang sama dengan editor). Huruf yang tidak ada di font dilaporkan, tidak
+    pernah dibuang. Isian selain kolom per orang berasal dari keadaan editor `sertifikat` di store. Daftar hidup di memori selama tab terbuka.
   - `lib/tools/zip/`: `zip.ts` membaca direktori pusat sendiri; batas bom ada di `BATAS_ISI`, dan isi dibuka per potongan kecil (`SUAP`) sampai ukuran
     yang tercatat. CRC dicocokkan sebelum file diserahkan. `nama.ts`: jalur dibersihkan, program dan makro ditandai. ZIP contoh: `tests/contoh/zip.ts`.
   - `lib/tools/video/utuh.ts` menelusuri kotak MP4/MOV dan elemen WebM: yang melewati akhir file berarti terpotong (pembaca video melewatinya

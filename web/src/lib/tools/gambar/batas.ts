@@ -11,6 +11,8 @@ export const BATAS_SATU_PDF = { file: 1, perFile: 100 * MB, total: 100 * MB, hal
 /** Buat ZIP, dan membuka satu ZIP. */
 export const BATAS_ZIP = { file: 100, perFile: 200 * MB, total: 500 * MB };
 export const BATAS_BUKA_ZIP = { file: 1, perFile: 500 * MB, total: 500 * MB };
+/** Daftar nama untuk Sertifikat Massal. */
+export const BATAS_TABEL = { file: 1, perFile: 5 * MB, total: 5 * MB };
 /** Foto RAW jauh lebih besar; diproses satu per satu. Piksel tetap mengikuti BATAS. */
 export const BATAS_DNG = { file: 10, perFile: 100 * MB, total: 1000 * MB };
 export type Batas = Pick<typeof BATAS, 'file' | 'perFile' | 'total'>;

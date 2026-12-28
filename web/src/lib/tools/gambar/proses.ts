@@ -5,6 +5,10 @@ import type { Hal } from '../atur/halaman';
 import type { FilePdf } from '../atur/pdf';
 import type { InfoPdf } from '../gabung/pdf';
 import type { HasilKecil, MutuPdf } from '../kecil/teks';
+import type { DocState } from '@/lib/documents/types';
+import type { CaraMassal, HasilMassal } from '../massal/buat';
+import type { Orang } from '../massal/susun';
+import type { InfoTabel } from '../massal/tabel';
 import type { OpsiCap } from '../nomor/teks';
 import type { Entri, FileZip } from '../zip/zip';
 import { masalahFile } from './batas';
@@ -40,6 +44,8 @@ export type Perintah =
   | { apa: 'capPdf'; files: { name: string; isi: Blob }[]; logo: File | null; opsi: OpsiCap; letak?: { i: number; jumlah: number } }
   | { apa: 'kunciPdf'; files: { name: string; isi: Blob }[]; sandi: string }
   | { apa: 'kecilPdf'; files: { name: string; isi: Blob }[]; mutu: MutuPdf }
+  | { apa: 'bacaTabel'; file: File } | { apa: 'bacaTempel'; teks: string }
+  | { apa: 'massal'; S: DocState; orang: Orang[]; cara: CaraMassal }
   | { apa: 'bukaZip'; file: File }
   | { apa: 'ambilZip'; file: File; entri: Entri }
   | { apa: 'buatZip'; files: FileZip[] }
@@ -60,6 +66,9 @@ export interface Jawaban {
   capPdf: FilePdf;
   kunciPdf: { blob: Blob; halaman: number };
   kecilPdf: HasilKecil;
+  bacaTabel: InfoTabel;
+  bacaTempel: InfoTabel;
+  massal: HasilMassal;
   bukaZip: Entri[];
   ambilZip: Blob;
   buatZip: { blob: Blob; jumlah: number; asal: number };
@@ -201,6 +210,9 @@ export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perinta
     maju(0, 1, p.files[0].name);
     return (await import('../kecil/pdf')).kecilkanPdf(await bacaByte(p.files[0].isi), p.mutu, (i, total) => maju(i, total, p.files[0].name));
   }
+  if (p.apa === 'bacaTabel') return (await import('../massal/baca')).bacaTabel(p.file);
+  if (p.apa === 'bacaTempel') return (await import('../massal/baca')).bacaTempel(p.teks);
+  if (p.apa === 'massal') return (await import('../massal/buat')).buatMassal(p.S, p.orang, p.cara, (i, nama) => maju(i, p.orang.length, nama));
   if (p.apa === 'bukaZip') return (await import('../zip/zip')).bukaZip(p.file);
   if (p.apa === 'ambilZip') return (await import('../zip/zip')).ambilZip(p.file, p.entri);
   if (p.apa === 'buatZip') return (await import('../zip/zip')).buatZip(p.files, (i, nama) => maju(i, p.files.length, nama));

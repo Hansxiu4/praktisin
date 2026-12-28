@@ -244,6 +244,35 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Mengapa HP saya gagal memproses?', 'Foto RAW besar butuh banyak memori. Kerjakan satu foto dulu, tutup tab lain, atau pindah ke komputer.'],
     ],
   },
+  sertifikatmassal: {
+    title: 'Sertifikat Massal dari Excel atau CSV',
+    desc: 'Tempel daftar peserta atau pilih file Excel, periksa namanya, lalu unduh semua sertifikat sebagai satu PDF atau ZIP.',
+    lead: 'Satu rancangan sertifikat, banyak nama. Semua baris diperiksa dulu sebelum sertifikatnya dibuat.',
+    heading: 'Cara membuat banyak sertifikat sekaligus',
+    partsTitle: 'Kolom yang bisa berbeda per orang',
+    privasi: 'Dibuat di browsermu. Daftar nama tidak dikirim dan tidak disimpan.',
+    when: [
+      'Panitia pelatihan, webinar, dan lomba biasanya sudah punya daftar hadir di Excel. Daftar itu bisa langsung dipakai tanpa mengetik nama satu per satu.',
+      'Untuk satu atau dua penerima, Editor Sertifikat lebih cepat. Rancangannya sama, jadi hasilnya pun sama.',
+    ],
+    parts: [
+      ['Nama', 'Wajib ada, paling panjang 60 huruf. Gelar seperti S.Pd. boleh ditulis di belakangnya.'],
+      ['Nomor sertifikat', 'Ambil dari kolom, urutkan otomatis dari nomor di editor, atau kosongkan.'],
+      ['Diberikan sebagai', 'Misalnya Peserta, Pembicara, atau Juara 1.'],
+      ['Keterangan', 'Kalimat kegiatan yang berbeda untuk tiap penerima.'],
+    ],
+    steps: [
+      'Atur template, penyelenggara, dan tanda tangan di Editor Sertifikat.',
+      'Tempel daftar nama di sini, atau pilih file .xlsx atau .csv.',
+      'Cocokkan kolom dan lihat pratinjaunya.',
+      'Perbaiki baris yang ditandai, lalu klik Buat.',
+    ],
+    faq: [
+      ['Mengapa sebagian nama ditandai?', 'Huruf di luar font, misalnya aksara Arab atau emoji, tidak bisa dicetak. Nama itu ditandai supaya kamu bisa menulisnya dengan huruf Latin, bukan dihapus diam-diam.'],
+      ['Nomor saya berawalan nol, tetapi nolnya hilang?', 'Excel menyimpannya sebagai angka. Ubah format kolomnya menjadi Teks, ketik ulang nomornya, lalu simpan.'],
+      ['Pilih satu PDF atau ZIP?', 'Satu PDF praktis untuk dicetak. ZIP berisi file terpisah dengan nama penerima, cocok untuk dikirim satu per satu. Bila logonya besar, ZIP bisa jauh lebih berat karena logo itu tersimpan di setiap file.'],
+    ],
+  },
   ubahukuran: {
     title: 'Ubah Ukuran Gambar: Piksel dan Persen',
     desc: 'Ubah ukuran JPG, PNG, dan WebP dalam piksel atau persen, satu atau banyak sekaligus. Potong 1:1, 4:5, 16:9, putar, dan luruskan. Gratis.',
