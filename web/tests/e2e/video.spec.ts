@@ -353,6 +353,8 @@ test('potong: geseran, tombol posisi video, keyboard, dan isian yang salah', asy
   await akhir.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press('PageDown');
   await expect(page.getByLabel('Akhir (menit:detik)'), 'akhir berhenti sesudah awal').toHaveValue('0:01,2');
+  // tombol yang ditekan beruntun: pemutar berakhir di posisi terakhir, tidak macet di tengah
+  await expect.poll(() => page.locator('.vd-p video').evaluate((v: HTMLVideoElement) => [v.seeking, v.currentTime.toFixed(1)])).toEqual([false, '1.2']);
   await page.locator('.vd-p video').evaluate((v: HTMLVideoElement) => { v.currentTime = 4; });
   await expect.poll(() => page.locator('.vd-p video').evaluate((v: HTMLVideoElement) => v.seeking)).toBe(false);
   await page.getByRole('button', { name: 'Pakai posisi video sebagai akhir' }).click();

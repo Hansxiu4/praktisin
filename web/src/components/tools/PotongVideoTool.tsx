@@ -46,17 +46,25 @@ const Keterangan = ({ cara }: { cara: Cara }) => (
 
 function Potongan({ V, cara, utama }: { V: Video; cara: Cara; utama: React.RefObject<HTMLButtonElement | null> }) {
   const info = V.info!, file = V.file!, total = info.detik, sibuk = !!V.maju;
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement>(null), tujuan = useRef<number | null>(null);
   const [url, setUrl] = useState(''), [mati, setMati] = useState(false);
   const [R, setR] = useState<[number, number]>([0, total]);
   const [teks, setTeks] = useState<[string, string]>([tulisWaktu(0), tulisWaktu(total)]);
   const pasang = useCallback((el: HTMLElement | null) => pasangBlob(el, file, setUrl), [file]);
   const [awal, akhir] = R, salah = teks.map((t, i) => { const d = bacaWaktu(t); return d === null || d > total + 0.05 || Math.abs(d - R[i]) > 0.06; });
+  /** Satu lompatan pada satu waktu: menyeret geseran mengirim puluhan posisi, dan pemutar bisa macet bila semuanya diteruskan. */
+  const lompat = (d: number | null) => {
+    const v = video.current;
+    tujuan.current = d;
+    if (!v || d === null || v.seeking) return;
+    tujuan.current = null;
+    v.currentTime = d;
+  };
   const geser = (i: 0 | 1, d: number, tulis = true) => {
     const v = i ? Math.min(total, Math.max(d, awal + PENDEK)) : Math.max(0, Math.min(d, akhir - PENDEK));
     setR(i ? [awal, v] : [v, akhir]);
     if (tulis) setTeks((T) => (i ? [T[0], tulisWaktu(v)] : [tulisWaktu(v), T[1]]));
-    if (video.current) video.current.currentTime = v;
+    lompat(v);
     V.bersihkan();
   };
   const ketik = (i: 0 | 1, s: string) => {
@@ -73,7 +81,7 @@ function Potongan({ V, cara, utama }: { V: Video; cara: Cara; utama: React.RefOb
     <>
       <div ref={pasang} className="vd-p" style={{ '--r': info.w / info.h } as React.CSSProperties}>
         {mati ? <p className="tb-info">Pratinjau tidak bisa diputar di browser ini. Atur waktunya lewat isian di bawah.</p>
-          : <video ref={video} controls playsInline preload="metadata" src={url || undefined} aria-label={`Pratinjau ${file.name}`} onError={(e) => { if (e.currentTarget.getAttribute('src')) setMati(true); }} />}
+          : <video ref={video} controls playsInline preload="metadata" src={url || undefined} aria-label={`Pratinjau ${file.name}`} onSeeked={() => lompat(tujuan.current)} onError={(e) => { if (e.currentTarget.getAttribute('src')) setMati(true); }} />}
       </div>
       <div className="vd-r" style={{ '--a': awal / total, '--b': akhir / total } as React.CSSProperties}>
         <div className="vd-g" aria-hidden="true"><i /></div>
