@@ -84,7 +84,7 @@ test('kompres: WebM bersisi ganjil dengan suara Opus menjadi MP4 H.264 dan AAC y
   ok();
 });
 
-test('kompres: target MB tidak pernah terlampaui, dan target yang terlalu kecil ditolak dengan angka yang berhasil', async ({ page, browser }) => {
+test('kompres: target yang terlalu kecil ditolak sebelum diproses, dengan angka terendah yang diterima', async ({ page, browser }) => {
   const F = await contoh(browser, 'panjang.mp4', { w: 640, h: 360, fps: 10, detik: 80, kunci: 5, laju: 2.4e6 });
   await buka(page, KOMPRES);
   await pilih(page, F);
@@ -99,8 +99,23 @@ test('kompres: target MB tidak pernah terlampaui, dan target yang terlalu kecil 
   const tolak = page.locator('.vd-k .bad');
   await expect(tolak).toContainText(/Pilih minimal \d+ MB/);
   await expect(utama(page)).toBeDisabled();
-  let mb = +(await tolak.textContent())!.match(/minimal (\d+) MB/)![1];
+  const mb = +(await tolak.textContent())!.match(/minimal (\d+) MB/)![1];
   expect(mb * 1e6).toBeLessThan(F.buffer.length);
+  await isian.fill(String(mb));
+  await expect(tolak).toHaveCount(0);
+  await expect(page.locator('.vd-k')).toContainText('Perkiraan hasil');
+  await expect(utama(page)).toBeEnabled();
+});
+
+test('kompres: hasil tidak pernah melebihi target MB, dan angka yang disarankan setelah gagal pasti berhasil', async ({ page, browser }) => {
+  const F = await contoh(browser, 'berat.mp4', { w: 640, h: 360, detik: 8, laju: 4e6 });
+  let mb = 1;
+  expect(F.buffer.length).toBeGreaterThan(2e6);
+  await buka(page, KOMPRES);
+  await pilih(page, F);
+  await radio(page, 'Target ukuran');
+  await radio(page, 'Isi sendiri');
+  const isian = page.getByLabel('Ukuran paling besar (MB)');
   await isian.fill(String(mb));
   await expect(utama(page)).toBeEnabled();
   await utama(page).click();
@@ -114,7 +129,7 @@ test('kompres: target MB tidak pernah terlampaui, dan target yang terlalu kecil 
   }
   const { isi } = await unduh(page, UNDUH);
   expect(isi.length).toBeLessThanOrEqual(mb * 1e6);
-  expect((await bacaVideo(browser, isi)).nomor).toHaveLength(800);
+  expect((await bacaVideo(browser, isi)).nomor).toHaveLength(240);
 });
 
 test('kompres: resolusi hanya berkurang bila dipilih', async ({ page, browser }) => {
@@ -409,6 +424,33 @@ test('audio: encoder AAC cadangan (FFmpeg) dipakai bila browser tidak bisa membu
 });
 
 /* ---------- tampilan ---------- */
+
+for (const putar of [0, 90] as const) test(`tombol tidak bergeser saat pemutar selesai memuat video (putaran ${putar})`, async ({ page, browser }) => {
+  const F = await contoh(browser, 'a.mp4', { detik: 1, w: 640, h: 360, putar });
+  await buka(page, POTONG);
+  // letak tombol dicatat tiap frame, sejak pemutarnya muncul sampai metadatanya selesai dimuat
+  await page.evaluate(() => {
+    const w = window as unknown as { __letak: Record<string, number[]> }, L: typeof w.__letak = w.__letak = {};
+    const catat = () => {
+      for (const [k, kotak, tombol] of [['potong', '.tb > .vd-p', '.tb > .tb-act .btn.pri'], ['unduh', '.bk-r .vd-p', '.bk-r .btn.pri']]) {
+        const e = document.querySelector(tombol);
+        if (e && document.querySelector(kotak)) { const y = Math.round(e.getBoundingClientRect().top + scrollY); if (!(L[k] ??= []).includes(y)) L[k].push(y); }
+      }
+      requestAnimationFrame(catat);
+    };
+    catat();
+  });
+  const termuat = (l: string) => expect.poll(() => page.locator(l).evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(0);
+  const letak = () => page.evaluate(() => (window as unknown as { __letak: Record<string, number[]> }).__letak);
+  await pilih(page, F);
+  await termuat('.tb > .vd-p video');
+  await page.waitForTimeout(200);
+  expect((await letak()).potong).toHaveLength(1);
+  await jalankan(page);
+  await termuat('.bk-r video');
+  await page.waitForTimeout(200);
+  expect((await letak()).unduh).toHaveLength(1);
+});
 
 for (const url of SEMUA) {
   test(`${url}: dipakai tanpa tetikus, dan lolos axe sebelum serta sesudah hasil`, async ({ page, browser, browserName }) => {

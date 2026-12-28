@@ -126,7 +126,8 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     HDR ditolak untuk kompres ulang; hasil tidak pernah melebihi target; hasil yang tidak lebih kecil diganti file asli; setiap hasil dibuka
     kembali. Potong Cepat dimulai di frame kunci yang sudah ditampilkan. Encoder AAC cadangan (FFmpeg, LGPL; `public/licenses/LGPL-ffmpeg.txt`)
     dimuat hanya bila browser tidak punya. Alias `mediabunny` di `next.config.ts` wajib: tanpa itu Turbopack menggandakan kelasnya dan
-    semua video terbaca rusak. Komponen bersamanya `components/tools/video.tsx`; video contoh dibuat `tests/contoh/video.ts`.
+    semua video terbaca rusak. Komponen bersamanya `components/tools/video.tsx` (tempat
+    pemutar dipesan lewat `--r`, supaya tombol tidak bergeser saat diklik); video contoh dibuat `tests/contoh/video.ts`.
   - `lib/tools/wadah.ts`: `Wadah`, daftar file di luar React. `wadahGabung` hidup selama tab terbuka (hanya memori, kosong saat dimuat
     ulang). Sandi tidak pernah masuk wadah. `SuccessModal` menitipkan PDF lewat `titipPdf`; `sidikPdf` mencegah dokumen yang sama masuk
     dua kali. `Pekerja` menghentikan Gabung PDF yang 60 detik tanpa kemajuan dan menyebut nama filenya.

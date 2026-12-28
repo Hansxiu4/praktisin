@@ -172,7 +172,7 @@ export function HasilPutar({ hasil: H, asal, akhiran, judul }: { hasil: HasilVid
   const hemat = Math.round(100 * (1 - H.blob.size / asal.size)), suara = H.ext === 'm4a' || H.ext === 'wav';
   return (
     <ResultPanel judul={judul} gagal={[]}>
-      <div ref={pasang} className="vd-p">
+      <div ref={pasang} className="vd-p" style={{ '--r': H.w / (H.h || 1) } as React.CSSProperties}>
         {suara ? <audio controls preload="metadata" src={url || undefined} aria-label={`Putar ${nama}`} /> : <video controls playsInline preload="metadata" src={url || undefined} aria-label={`Putar ${nama}`} />}
       </div>
       <p>

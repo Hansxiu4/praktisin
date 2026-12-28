@@ -71,7 +71,7 @@ function Potongan({ V, cara, utama }: { V: Video; cara: Cara; utama: React.RefOb
       : terlaluPanjang(akhir - awal, V.batas.detik, V.batas, 'Perpendek pilihannya, atau pakai Cepat, kualitas asli.');
   return (
     <>
-      <div ref={pasang} className="vd-p">
+      <div ref={pasang} className="vd-p" style={{ '--r': info.w / info.h } as React.CSSProperties}>
         {mati ? <p className="tb-info">Pratinjau tidak bisa diputar di browser ini. Atur waktunya lewat isian di bawah.</p>
           : <video ref={video} controls playsInline preload="metadata" src={url || undefined} aria-label={`Pratinjau ${file.name}`} onError={(e) => { if (e.currentTarget.getAttribute('src')) setMati(true); }} />}
       </div>
