@@ -139,7 +139,8 @@ export function MajuVideo({ V }: { V: Video }) {
   );
 }
 
-/** ref kotak pemutar: alamat blob untuk isinya. Pemutar dikosongkan sebelum alamatnya dicabut, karena Safari masih membacanya. */
+/** ref kotak pemutar: alamat blob untuk isinya. Pemutar dikosongkan dulu dan alamatnya dicabut belakangan,
+    karena Safari masih membacanya sesaat. */
 export const pasangBlob = (el: HTMLElement | null, b: Blob, pakai: (u: string) => void) => {
   if (!el) return;
   const u = URL.createObjectURL(b);
@@ -148,7 +149,7 @@ export const pasangBlob = (el: HTMLElement | null, b: Blob, pakai: (u: string) =
     const m = el.querySelector<HTMLMediaElement>('video,audio');
     m?.removeAttribute('src');
     m?.load();
-    URL.revokeObjectURL(u);
+    setTimeout(() => URL.revokeObjectURL(u), 5e3);
   };
 };
 
