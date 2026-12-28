@@ -5,6 +5,10 @@ surat jalan, nota penjualan, CV, surat lamaran kerja, sertifikat, dan surat resm
 formulir, melihat pratinjau langsung, lalu mengunduh PDF (atau PNG/JPG, atau membagikannya). Semua
 diproses di browser; isi formulir tidak dikirim ke server.
 
+Situs ini juga memuat tools di `/tools/`: gabung, atur, kompres, kunci, dan beri nomor PDF; PDF ke gambar dan sebaliknya; konversi,
+kompres, ubah ukuran, dan pas foto; kompres dan potong video serta ambil audio; ZIP; sertifikat massal; QR Code; link WhatsApp; dan
+terbilang rupiah. File yang dipilih juga hanya diolah di browser.
+
 Dibangun dengan Next.js 16 (App Router, ekspor statis), React 19, TypeScript, React Hook Form,
 Tailwind CSS 4, Radix Dialog, jsPDF, fflate (ZIP), dan Zod.
 
@@ -82,7 +86,7 @@ npm run build && npm run test:e2e   # Playwright pada hasil build terbaru (port 
 ```
 
 Uji E2E memakai `out/`, jadi selalu jalankan `npm run build` lebih dulu. `tests/e2e/export.spec.ts`
-membandingkan gambar halaman 1 dengan hasil rasterisasi PDF oleh pdf.js (`pdfjs-dist`, hanya dipakai uji). Pemasangan pertama
+membandingkan gambar halaman 1 dengan hasil rasterisasi PDF oleh pdf.js (`pdfjs-dist`). Pemasangan pertama
 Playwright membutuhkan `npx playwright install chromium`.
 
 ## Struktur
@@ -94,8 +98,9 @@ Playwright membutuhkan `npx playwright install chromium`.
 | `src/components/editor` | Bagian formulir: kolom, kolom angka, daftar item, ringkasan biaya, unggah gambar, kustomisasi. |
 | `src/lib/engine` | Mesin tata letak, SVG, dan PDF. Hasilnya dijaga sama persis dengan prototipe oleh uji kesetaraan. |
 | `src/lib/documents` | Definisi tiap dokumen (formulir, data contoh, template, tata letak) dan registri. |
-| `src/lib/tools`, `src/components/tools` | Tools online (Terbilang Rupiah, Link WhatsApp, QR Code): registri, fungsi murni, panduan, dan komponennya. |
-| `src/lib/store.ts` | Keadaan dokumen per jenis dan draf di `localStorage`. |
+| `src/lib/tools`, `src/components/tools` | Tools online: PDF, gambar, video, ZIP, sertifikat massal, QR Code, link WhatsApp, dan terbilang. Registri, mesin di Web Worker, panduan, dan komponennya. |
+| `src/lib/store.ts` | Keadaan dokumen per jenis selama tab terbuka. |
+| `src/lib/drafts` | Banyak draf per jenis di IndexedDB, dan penyalinan draf format lama. |
 | `src/lib/export` | PNG/JPG (rasterisasi SVG), metadata dpi, ZIP, file cadangan draf. |
 | `tests/unit`, `tests/e2e` | Vitest dan Playwright. |
 
@@ -108,7 +113,8 @@ Playwright membutuhkan `npx playwright install chromium`.
   referensinya bisa langsung dipakai di `useMemo`.
 - Editor memakai React Hook Form sebagai sumber nilai formulir; `form.subscribe` menyalin nilai ke
   store, dan pratinjau serta PDF dibuat dari store.
-- Draf disimpan di `localStorage` dengan kunci `praktisin.draf.<id>`.
+- Draf disimpan di IndexedDB (basis data `praktisin`). Draf format lama di `localStorage` (`praktisin.draf.<id>`) disalin otomatis
+  dan salinan lamanya dibiarkan.
 
 ## Menambah dokumen
 

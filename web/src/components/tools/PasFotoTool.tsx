@@ -11,6 +11,7 @@ import { bacaBulat, bacaCm, bingkai, dalamRasio, potongRasio, UTUH, wilayah, typ
 import type { HasilPasFoto } from '@/lib/tools/gambar/ukur-proses';
 import { titipFoto } from '@/lib/tools/titipan';
 import { Icon } from '../Icon';
+import { Isian } from './bersama';
 import { FileDrop, FileList, Galat, PindahTool, Progress, periksaUntuk, ResultPanel, rinciGambar, useBerkas, useKerja, usePekerja } from './berkas';
 import { EditorPotong, TungguPotong, useLihat } from './potong';
 
@@ -91,7 +92,7 @@ export function PasFotoTool() {
       {(['w', 'h'] as const).map((s) => (
         <div key={s} className="gb-n">
           <label htmlFor={`f-${s}`}>{s === 'w' ? 'Lebar (cm)' : 'Tinggi (cm)'}</label>
-          <input id={`f-${s}`} className="inp" inputMode="decimal" autoComplete="off" disabled={sibuk} value={P[s]} onInput={(e) => ganti({ [s]: e.currentTarget.value })} aria-invalid={!bacaCm(P[s])} aria-describedby="f-cm" />
+          <Isian id={`f-${s}`} className="inp" inputMode="decimal" autoComplete="off" disabled={sibuk} value={P[s]} onIsi={(v) => ganti({ [s]: v })} aria-invalid={!bacaCm(P[s])} aria-describedby="f-cm" />
         </div>
       ))}
       <small id="f-cm" className={!sw || !sh ? 'bad' : undefined}>Isi 1 sampai 20 cm, misalnya 3,5.</small>
@@ -120,7 +121,7 @@ export function PasFotoTool() {
               <div key={k}>
                 <label htmlFor={`f-n-${k}`}>{k === 'sendiri' ? 'Ukuran sendiri' : cm(w, h)}</label>
                 <span>
-                  <input id={`f-n-${k}`} className="inp" inputMode="numeric" autoComplete="off" disabled={sibuk} value={P.n[k]} onInput={(e) => jumlahkan(k, e.currentTarget.value)} aria-invalid={Number.isNaN(jatah[i].n)} aria-describedby="f-muat" />
+                  <Isian id={`f-n-${k}`} className="inp" inputMode="numeric" autoComplete="off" disabled={sibuk} value={P.n[k]} onIsi={(v) => jumlahkan(k, v)} aria-invalid={Number.isNaN(jatah[i].n)} aria-describedby="f-muat" />
                   <button type="button" className="btn out" aria-label={`Isi penuh dengan ${k === 'sendiri' ? 'ukuran sendiri' : cm(w, h)}`} disabled={sibuk || !w || !h || salahN} onClick={() => jumlahkan(k, String(muatPenuh(P.kertas, jatah.map((j) => (j.w && j.h ? j : { w: 1, h: 1, n: 0 })), i)))}>Isi penuh</button>
                 </span>
               </div>

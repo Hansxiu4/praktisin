@@ -10,6 +10,7 @@ import type { Entri } from '@/lib/tools/zip/zip';
 import { bahaya } from '@/lib/tools/zip/nama';
 import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
+import { Isian } from './bersama';
 import { FileDrop, FileList, Galat, Progress, useBerkas, useKerja, usePekerja } from './berkas';
 import { DaftarHasil } from './pdf';
 
@@ -35,7 +36,7 @@ function Buat() {
       {B.daftar.length ? <FileList daftar={B.daftar} sibuk={sibuk} rinci={() => ''} onHapus={B.hapus} onHapusSemua={B.hapusSemua} /> : null}
       <div className="gb-n">
         <label htmlFor="zp-nama">Nama ZIP</label>
-        <input id="zp-nama" className="inp" type="text" autoComplete="off" placeholder="berkas" value={nama} disabled={sibuk} onChange={(e) => setNama(e.target.value)} />
+        <Isian id="zp-nama" className="inp" type="text" autoComplete="off" placeholder="berkas" value={nama} disabled={sibuk} onIsi={(v) => setNama(v)} />
       </div>
       <Galat>{galat}</Galat>
       {maju ? <Progress maju={maju} onBatal={batal} /> : (
@@ -74,7 +75,7 @@ function Isi({ pekerja, file, L }: { pekerja: Pekerja; file: File; L: Entri[] })
       <p>{ukuranFile(L.reduce((s, x) => s + x.ukuran, 0))} setelah dibuka. Unduh yang kamu perlukan saja.</p>
       {berbahaya ? <p className="q-awas"><Icon name="circle-alert" /><span><b>{berbahaya} file bisa menjalankan program.</b> Tandanya ada di baris file itu. Praktisin tidak memeriksa virus, jadi jangan membukanya bila kamu ragu dengan pengirimnya.</span></p> : null}
       {berubah ? <p className="bk-i"><b>{berubah} nama dibersihkan.</b> Nama aslinya menunjuk ke luar folder atau memakai karakter terlarang.</p> : null}
-      {L.length > 10 ? <div className="gb-n"><label htmlFor="zp-cari">Cari nama file</label><input id="zp-cari" className="inp" type="search" autoComplete="off" value={cari} onChange={(e) => { setCari(e.target.value); setTampil(SEKALI); }} /><small role="status">{kata ? `${C.length.toLocaleString('id-ID')} file cocok` : ''}</small></div> : null}
+      {L.length > 10 ? <div className="gb-n"><label htmlFor="zp-cari">Cari nama file</label><Isian id="zp-cari" className="inp" type="search" autoComplete="off" value={cari} onIsi={(v) => { setCari(v); setTampil(SEKALI); }} /><small role="status">{kata ? `${C.length.toLocaleString('id-ID')} file cocok` : ''}</small></div> : null}
       {galat ? <Galat>{`${galat.nama}: ${galat.pesan}`}</Galat> : null}
       <ul className="bk-l">
         {C.slice(0, tampil).map((x, i) => {

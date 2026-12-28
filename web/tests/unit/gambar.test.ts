@@ -196,7 +196,7 @@ describe('pemeriksaan gambar', () => {
   });
   it('batas di registry sama dengan yang dipakai tool', () => {
     const L = TOOLS.filter((t) => t.accept && (t.group !== 'pdf' || t.id === 'gambarpdf') && t.id !== 'dngjpg' && t.group !== 'video' && t.group !== 'file' && t.group !== 'massal'); // punya batas sendiri (massal.test.ts, gabung.test.ts, atur.test.ts, dng.test.ts, video.test.ts, dan zip.test.ts)
-    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'kompres', 'heicjpg', 'pngjpg', 'jpgpng', 'ubahukuran', 'pasfoto']);
+    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'kompres', 'pasfoto', 'heicjpg', 'pngjpg', 'jpgpng', 'ubahukuran']);
     for (const t of L) {
       const B = t.id === 'kompres' ? BATAS_KOMPRES : t.id === 'pasfoto' ? { ...BATAS, file: 1, total: BATAS.perFile } : BATAS; // pas foto: satu foto
       expect(t.accept).toMatchObject({ maxFiles: B.file, maxFileBytes: B.perFile, maxTotalBytes: B.total });

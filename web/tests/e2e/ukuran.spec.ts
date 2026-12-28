@@ -45,6 +45,21 @@ for (const cadangan of [false, true])
     ok();
   });
 
+test('ketikan tidak hilang bila tampilan diperbarui tepat saat pengguna mengetik', async ({ page }) => {
+  const ok = guard(page);
+  await buka(page, UKUR);
+  await pilih(page, [f('a.png', gambarPng(400, 300)), f('b.png', gambarPng(400, 300)), f('c.png', gambarPng(400, 300))]);
+  await expect(page.getByText('3 gambar akan diubah.')).toBeVisible();
+  // di Safari pembaruan ini datang sendiri (file selesai diperiksa); di sini dipicu di antara ketikan dan penangannya
+  await page.evaluate(() => addEventListener('input', () => document.querySelector<HTMLButtonElement>('[aria-label="Hapus c.png"]')!.click(), { capture: true, once: true }));
+  await page.getByLabel('Lebar (px)').fill('200');
+  await expect(page.getByText('2 gambar akan diubah.')).toBeVisible();
+  await expect(page.getByLabel('Lebar (px)')).toHaveValue('200');
+  await proses(page);
+  await unduh(page, 'Unduh a-200x150.png');
+  ok();
+});
+
 test('persen, tanpa kunci rasio, dan isian salah', async ({ page }) => {
   await buka(page, UKUR);
   await pilih(page, [f('a.png', gambarPng(400, 300))]);

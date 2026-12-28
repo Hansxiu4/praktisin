@@ -158,13 +158,14 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     dua kali. `Pekerja` menghentikan Gabung PDF yang 60 detik tanpa kemajuan dan menyebut nama filenya.
   - `components/tools/berkas.tsx`: `usePekerja`, `useBerkas`, `useKerja`, `FileDrop`, `FileList`, `Progress`, `ResultPanel` (kelas CSS `bk-*`)
     untuk semua tool yang menerima file. File berpindah antartool lewat `titipBerkas`/`ambilBerkas` di `titipan.ts`.
-  - `components/tools/bersama.tsx`: `useSalin`, `SalinManual`, `useTenang`. Isian dibaca dari DOM lewat `onInput`, bukan
+  - `components/tools/bersama.tsx`: `useSalin`, `SalinManual`, `useTenang`, `Isian`. Kolom teks tool yang nilainya di state wajib memakai `Isian`, bukan
+    `<input value>`: di Safari ketikan hilang bila tampilan diperbarui tepat saat mengetik (diuji di `ukuran.spec.ts`). Isian dibaca dari DOM lewat `onInput`, bukan
     `onChange` (React melewatkan `onChange` sesudah `setRangeText`).
 - `components/DocProviders.tsx` (DownloadProvider, LeaveGuard, DraftNotices) dipasang di layout `(site)` dan `buat`, **bukan** di
   layout akar atau `tools`. Peringatan tutup tab ada di `UnloadGuard` (layout akar) lewat `lib/unsaved.ts`, yang diisi `store.ts`.
 - Toast: aturan daftarnya di `lib/toast.ts` (pesan sama diperbarui di tempat; pesan dengan tombol tidak pernah tergusur, tetapi ditutup saat
   halaman asalnya ditinggalkan, `diHalaman`). Pesan yang dibuat sesaat sebelum pindah halaman wajib menyebut halaman tujuannya di argumen `di`.
-- Kaki halaman menampilkan 4 tool pertama dan beranda 6 (urutan `ALL_TOOLS`); `/tools/` memuat semuanya per kelompok (`toolGroups`).
+- Kaki halaman menampilkan 4 tool pertama dan beranda 6 (urutan `ALL_TOOLS`: yang paling umum di depan); `/tools/` memuat semuanya per kelompok (`toolGroups`).
 - Pencarian: `lib/search.ts` murni (`rank`, `suggest`); entri dokumen dan tools dibuat `lib/search-index.ts` di server dan diteruskan
   sebagai prop oleh `SiteNav` dan beranda. Navbar dan `DocumentSearch` tidak boleh mengimpor registry dokumen.
 - `lib/export/share.ts`: `canShareFiles`, `shareFiles` (menu berbagi perangkat).
@@ -242,6 +243,7 @@ Berlaku untuk semua tool yang menerima file dan setiap pekerjaan sesudahnya.
 6. **SEO**: panduan 200 sampai 350 kata yang berbeda, tautan terkait dua arah, tanpa angka, ulasan, atau perbandingan karangan.
 7. **Uji**: tulis yang gagal lebih dulu; file contoh dibuat skrip; unit, E2E, axe, tanpa JavaScript, tanpa POST atau domain lain, dan WebKit
    untuk uji baru; stabil dengan `--repeat-each=20`; tidak ada uji di atas 30 detik di CI. Pemilih file lewat keyboard memakai `pemilihFile`.
+   `rusak.spec.ts` memberi file terpotong, kosong, palsu, dan bersandi ke setiap tool file; jenis file baru perlu contoh di `utuh()`.
 8. **Lolos**: lint, typecheck, unit, build, E2E di root dan subpath (`NEXT_PUBLIC_BASE_PATH=/praktisin`,
    `NEXT_PUBLIC_SITE_URL=https://hansxiu4.github.io/praktisin`), build terakhir tanpa subpath, `npm audit --omit=dev` 0 celah, jumlah uji
    tidak turun, workflow branch hijau, lisensi diperbarui dengan `node scripts/licenses.mjs`.

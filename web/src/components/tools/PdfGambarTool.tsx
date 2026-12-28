@@ -6,7 +6,7 @@ import { ukuranPiksel } from '@/lib/tools/gambar/nama';
 import type { Gagal } from '@/lib/tools/gambar/proses';
 import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
-import { useTenang } from './bersama';
+import { Isian, useTenang } from './bersama';
 import { Galat, Progress, usePekerja, type Maju } from './berkas';
 import { DaftarHasil, PilihPdf, useSatuPdf, type FileHasil } from './pdf';
 
@@ -60,7 +60,7 @@ export function PdfGambarTool() {
       {F && F.halaman > 1 ? (
         <div className="gb-i">
           <label htmlFor="pg-hal">Halaman yang diambil</label>
-          <input id="pg-hal" className="inp" type="text" autoComplete="off" placeholder="Semua, atau 1-3, 5" value={rentang} disabled={sibuk} aria-invalid={!!salah || undefined} aria-describedby="pg-hal-p" onChange={(e) => { setRentang(e.target.value); bersihkan(); }} onBlur={() => tetapkan(R.galat)} />
+          <Isian id="pg-hal" className="inp" type="text" autoComplete="off" placeholder="Semua, atau 1-3, 5" value={rentang} disabled={sibuk} aria-invalid={!!salah || undefined} aria-describedby="pg-hal-p" onIsi={(v) => { setRentang(v); bersihkan(); }} onBlur={() => tetapkan(R.galat)} />
           <small id="pg-hal-p" role="status" className={salah ? 'bad' : undefined}>{salah ? R.galat : R.galat ? '' : `${R.halaman.length} halaman dipakai`}</small>
         </div>
       ) : null}

@@ -92,4 +92,3 @@ export const ITEMS = (): DocData[] => [
 ];
 
 export const SIGN_HINT = 'PNG dengan latar transparan memberi hasil terbaik.';
-export const LOGO_HINT = 'PNG atau JPG, maksimal 5 MB. Diproses di perangkatmu.';

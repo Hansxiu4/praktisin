@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bacaBulat } from '@/lib/tools/gambar/potong';
 import { FORMAT, hurufAsing, MAKS_MULAI, MAKS_TANDA, tulisNomor, WARNA, type OpsiCap, type OpsiNomor, type OpsiTanda, type Posisi, type Ukuran } from '@/lib/tools/nomor/teks';
 import { Icon } from '../Icon';
-import { useTenang } from './bersama';
+import { Isian, useTenang } from './bersama';
 import { Galat, Progress, useKerja, usePekerja } from './berkas';
 import { DaftarHasil, Lukisan, PilihPdf, usePenampil, useSatuPdf } from './pdf';
 
@@ -92,7 +92,7 @@ export function NomorTool() {
               <Pilih nama="nw-posisi" judul="Posisi" kelas="k3 nw-p" L={POSISI} nilai={N.posisi} sibuk={sibuk} onPilih={(posisi) => ubahN({ posisi })} />
               <div className="nw-d">
                 <div className="gb-n"><label htmlFor="nw-format">Format</label><select id="nw-format" className="inp" value={N.format} disabled={sibuk} onChange={(e) => ubahN({ format: e.target.value })}>{FORMAT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-                <div className="gb-n"><label htmlFor="nw-mulai">Mulai dari angka</label><input id="nw-mulai" className="inp" type="text" inputMode="numeric" autoComplete="off" value={mulai} disabled={sibuk} aria-invalid={!angka || undefined} onChange={(e) => { setMulai(e.target.value); bersihkan(); }} /></div>
+                <div className="gb-n"><label htmlFor="nw-mulai">Mulai dari angka</label><Isian id="nw-mulai" className="inp" type="text" inputMode="numeric" autoComplete="off" value={mulai} disabled={sibuk} aria-invalid={!angka || undefined} onIsi={(v) => { setMulai(v); bersihkan(); }} /></div>
               </div>
               <label className="tg"><input id="nw-lewati" type="checkbox" checked={N.lewati} disabled={sibuk} onChange={(e) => ubahN({ lewati: e.target.checked })} /> Lewati halaman pertama (sampul)</label>
               <Pilih nama="nw-ukuran" judul="Ukuran nomor" L={UKURAN} nilai={N.ukuran} sibuk={sibuk} onPilih={(ukuran) => ubahN({ ukuran })} />
@@ -110,7 +110,7 @@ export function NomorTool() {
                   <small id="nw-logo-p">{logo ? <bdi>{logo.name}</bdi> : 'PNG, JPG, atau WebP. PNG transparan paling rapi.'}</small>
                 </div>
               ) : (
-                <div className="gb-n"><label htmlFor="nw-teks">Teks</label><input id="nw-teks" className="inp" type="text" autoComplete="off" maxLength={MAKS_TANDA} value={T.teks} disabled={sibuk} aria-invalid={!!salahTeks || undefined} onChange={(e) => ubahT({ teks: e.target.value })} /></div>
+                <div className="gb-n"><label htmlFor="nw-teks">Teks</label><Isian id="nw-teks" className="inp" type="text" autoComplete="off" maxLength={MAKS_TANDA} value={T.teks} disabled={sibuk} aria-invalid={!!salahTeks || undefined} onIsi={(v) => ubahT({ teks: v })} /></div>
               )}
               <Pilih nama="nw-letak" judul="Letak" L={LETAK} nilai={T.letak} sibuk={sibuk} onPilih={(letak) => ubahT({ letak })} />
               <Pilih nama="nw-besar" judul="Ukuran watermark" L={UKURAN} nilai={T.ukuran} sibuk={sibuk} onPilih={(ukuran) => ubahT({ ukuran })} />

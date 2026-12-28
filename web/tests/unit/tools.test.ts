@@ -15,7 +15,7 @@ const fake = (n: number): ToolDef[] => Array.from({ length: n }, (_, i) => ({ ..
 
 describe('registry tools', () => {
   it('hanya tool yang benar-benar ada yang terdaftar', () => {
-    expect(TOOLS.map((t) => t.slug)).toEqual(['gabung-pdf', 'gambar-ke-pdf', 'kompres-gambar', 'heic-ke-jpg', 'png-ke-jpg', 'qr-code', 'jpg-ke-png', 'link-whatsapp', 'terbilang-rupiah', 'sertifikat-massal', 'ubah-ukuran-gambar', 'pas-foto', 'atur-pdf', 'pdf-ke-gambar', 'kompres-pdf', 'nomor-watermark-pdf', 'kunci-pdf', 'dng-ke-jpg', 'kompres-video', 'potong-video', 'ambil-audio', 'zip']);
+    expect(TOOLS.map((t) => t.slug)).toEqual(['gabung-pdf', 'kompres-pdf', 'gambar-ke-pdf', 'kompres-gambar', 'pdf-ke-gambar', 'pas-foto', 'heic-ke-jpg', 'png-ke-jpg', 'qr-code', 'jpg-ke-png', 'link-whatsapp', 'terbilang-rupiah', 'sertifikat-massal', 'ubah-ukuran-gambar', 'atur-pdf', 'nomor-watermark-pdf', 'kunci-pdf', 'dng-ke-jpg', 'kompres-video', 'potong-video', 'ambil-audio', 'zip']);
     expect(getToolBySlug('terbilang-rupiah')?.id).toBe('terbilang');
     expect(getToolBySlug('pisah-pdf')).toBeUndefined();
   });
@@ -43,11 +43,11 @@ describe('registry tools', () => {
     expect(indexedToolPaths(fake(2))).toEqual(['/tools/tool-0/', '/tools/tool-1/']);
     expect(indexedToolPaths(fake(3))).toEqual(['/tools/', '/tools/tool-0/', '/tools/tool-1/', '/tools/tool-2/']);
     expect(toolsPublic()).toBe(true);
-    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/gabung-pdf/', '/tools/gambar-ke-pdf/', '/tools/kompres-gambar/', '/tools/heic-ke-jpg/', '/tools/png-ke-jpg/', '/tools/qr-code/', '/tools/jpg-ke-png/', '/tools/link-whatsapp/', '/tools/terbilang-rupiah/', '/tools/sertifikat-massal/', '/tools/ubah-ukuran-gambar/', '/tools/pas-foto/', '/tools/atur-pdf/', '/tools/pdf-ke-gambar/', '/tools/kompres-pdf/', '/tools/nomor-watermark-pdf/', '/tools/kunci-pdf/', '/tools/dng-ke-jpg/', '/tools/kompres-video/', '/tools/potong-video/', '/tools/ambil-audio/', '/tools/zip/']);
+    expect(indexedToolPaths()).toEqual(['/tools/', '/tools/gabung-pdf/', '/tools/kompres-pdf/', '/tools/gambar-ke-pdf/', '/tools/kompres-gambar/', '/tools/pdf-ke-gambar/', '/tools/pas-foto/', '/tools/heic-ke-jpg/', '/tools/png-ke-jpg/', '/tools/qr-code/', '/tools/jpg-ke-png/', '/tools/link-whatsapp/', '/tools/terbilang-rupiah/', '/tools/sertifikat-massal/', '/tools/ubah-ukuran-gambar/', '/tools/atur-pdf/', '/tools/nomor-watermark-pdf/', '/tools/kunci-pdf/', '/tools/dng-ke-jpg/', '/tools/kompres-video/', '/tools/potong-video/', '/tools/ambil-audio/', '/tools/zip/']);
   });
 
   it('kelompok di /tools/ memuat setiap tool sekali, tanpa kelompok kosong', () => {
-    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['kompres', 'heicjpg', 'pngjpg', 'jpgpng', 'ubahukuran', 'pasfoto', 'dngjpg']], ['PDF', ['gabungpdf', 'gambarpdf', 'aturpdf', 'pdfgambar', 'kecilpdf', 'nomorpdf', 'kuncipdf']], ['Video', ['kompresvideo', 'potongvideo', 'ambilaudio']], ['Dokumen massal', ['sertifikatmassal']], ['File', ['zip']], ['Teks dan QR', ['qr', 'whatsapp', 'terbilang']]]);
+    expect(toolGroups().map(([n, L]) => [n, L.map((t) => t.id)])).toEqual([['Gambar', ['kompres', 'pasfoto', 'heicjpg', 'pngjpg', 'jpgpng', 'ubahukuran', 'dngjpg']], ['PDF', ['gabungpdf', 'kecilpdf', 'gambarpdf', 'pdfgambar', 'aturpdf', 'nomorpdf', 'kuncipdf']], ['Video', ['kompresvideo', 'potongvideo', 'ambilaudio']], ['Dokumen massal', ['sertifikatmassal']], ['File', ['zip']], ['Teks dan QR', ['qr', 'whatsapp', 'terbilang']]]);
     expect(toolGroups(TOOLS.filter((t) => t.group === 'teks')).map(([n]) => n)).toEqual(['Teks dan QR']);
   });
 

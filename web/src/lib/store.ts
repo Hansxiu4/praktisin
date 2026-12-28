@@ -126,13 +126,10 @@ export const setState = (id: string, s: DocState) => {
   S[id] = s;
   bumpGen(id);
 };
-export const allStates = (): Readonly<Record<string, DocState>> => S;
 
 /** Ubah sebagian keadaan (data, template, warna, ...) dan tandai ada perubahan. */
 export const edit = (id: string, p: Partial<DocState>) => put(id, { ...getState(id), ...p, dirty: true, touched: true });
 
-/** Tandai ada perubahan tanpa mengubah isi. */
-export const touch = (id: string) => edit(id, {});
 
 /** Pemberitahuan "draf dimuat" sudah ditangani. */
 export const ackLoaded = (id: string) => {

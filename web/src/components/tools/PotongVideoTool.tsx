@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { terlaluPanjang } from '@/lib/tools/video/batas';
 import { bacaWaktu, kunciSebelum, tulisWaktu } from '@/lib/tools/video/waktu';
 import { Icon } from '../Icon';
+import { Isian } from './bersama';
 import { Galat } from './berkas';
 import { HasilPutar, MajuVideo, pasangBlob, PilihVideo, useVideo, type Video } from './video';
 
@@ -111,7 +112,7 @@ function Potongan({ V, cara, utama }: { V: Video; cara: Cara; utama: React.RefOb
               onKeyDown={(e) => { const n = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1, PageDown: -1, PageUp: 1 }[e.key]; if (n) { e.preventDefault(); geser(i as 0 | 1, Math.round((R[i] + n) * 10) / 10); } }} />
             <label htmlFor={`c-waktu-${i}`}>{nama} (menit:detik)</label>
             <div>
-              <input id={`c-waktu-${i}`} className="inp" inputMode="text" autoComplete="off" value={teks[i]} disabled={sibuk} aria-invalid={salah[i]} aria-describedby="c-info" onChange={(e) => ketik(i as 0 | 1, e.target.value)} onBlur={() => { if (!salah[i]) setTeks((T) => (i ? [T[0], tulisWaktu(akhir)] : [tulisWaktu(awal), T[1]])); }} />
+              <Isian id={`c-waktu-${i}`} className="inp" inputMode="text" autoComplete="off" value={teks[i]} disabled={sibuk} aria-invalid={salah[i]} aria-describedby="c-info" onIsi={(v) => ketik(i as 0 | 1, v)} onBlur={() => { if (!salah[i]) setTeks((T) => (i ? [T[0], tulisWaktu(akhir)] : [tulisWaktu(awal), T[1]])); }} />
               {mati ? null : <button type="button" className="btn out" disabled={sibuk} onClick={() => geser(i as 0 | 1, video.current?.currentTime ?? 0)}>Pakai posisi video<span className="sr"> sebagai {nama.toLowerCase()}</span></button>}
             </div>
           </div>

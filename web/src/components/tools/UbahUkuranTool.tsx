@@ -5,6 +5,7 @@ import { BATAS } from '@/lib/tools/gambar/batas';
 import { ukuranPiksel } from '@/lib/tools/gambar/nama';
 import { adaUbahan, bacaBulat, bingkai, potongRasio, ukuranHasil, UTUH, wilayah, type Bentuk, type Ukuran } from '@/lib/tools/gambar/potong';
 import { Icon } from '../Icon';
+import { Isian } from './bersama';
 import { FileDrop, FileList, Galat, HasilGambar, PindahTool, Progress, periksaUntuk, rinciGambar, useBerkas, useKerja, usePekerja } from './berkas';
 import { EditorPotong, TungguPotong, useLihat } from './potong';
 
@@ -47,7 +48,7 @@ export function UbahUkuranTool() {
   /** Dengan rasio terkunci dan satu gambar, sisi yang tidak diketik ikut dihitung. */
   const tampil = (s: 'w' | 'h') => (P.kunci && P.akhir !== s ? (satu && U && (P.w || P.h) && P[P.akhir] ? String(akhir[0][s]) : '') : P[s]);
   const ganti = (x: Partial<Pilihan>) => { setP({ ...P, ...x }); bersihkan(); };
-  const ketik = (s: 'w' | 'h') => (e: React.FormEvent<HTMLInputElement>) => ganti({ [s]: e.currentTarget.value, akhir: s, ...(P.kunci ? { [s === 'w' ? 'h' : 'w']: '' } : {}) });
+  const ketik = (s: 'w' | 'h') => (v: string) => ganti({ [s]: v, akhir: s, ...(P.kunci ? { [s === 'w' ? 'h' : 'w']: '' } : {}) });
   const ubahBentuk = (b: Bentuk, r = rasio) => { setE({ id: satu!.id, b, rasio: r }); bersihkan(); };
   const pilihRasio = (v: string) => {
     const r = RASIO.find((x) => x[0] === v)![2], F = bingkai(satu!.info!.w, satu!.info!.h, bentuk);
@@ -81,7 +82,7 @@ export function UbahUkuranTool() {
           {(['w', 'h'] as const).map((s) => (
             <div key={s} className="gb-n">
               <label htmlFor={`u-${s}`}>{s === 'w' ? 'Lebar (px)' : 'Tinggi (px)'}</label>
-              <input id={`u-${s}`} className="inp" inputMode="numeric" autoComplete="off" disabled={sibuk} value={tampil(s)} onInput={ketik(s)} placeholder={P.kunci && P[s === 'w' ? 'h' : 'w'] ? 'Otomatis' : satu ? String(akhir[0].r[s]) : 'Contoh: 1200'} aria-invalid={salahPiksel && !!P[s] && !bacaBulat(P[s], MAKS_SISI)} aria-describedby="u-info" />
+              <Isian id={`u-${s}`} className="inp" inputMode="numeric" autoComplete="off" disabled={sibuk} value={tampil(s)} onIsi={ketik(s)} placeholder={P.kunci && P[s === 'w' ? 'h' : 'w'] ? 'Otomatis' : satu ? String(akhir[0].r[s]) : 'Contoh: 1200'} aria-invalid={salahPiksel && !!P[s] && !bacaBulat(P[s], MAKS_SISI)} aria-describedby="u-info" />
             </div>
           ))}
           <label className="tg"><input type="checkbox" checked={P.kunci} disabled={sibuk} onChange={(e) => ganti({ kunci: e.target.checked, w: tampil('w'), h: tampil('h') })} /> Kunci rasio</label>
@@ -96,7 +97,7 @@ export function UbahUkuranTool() {
           {P.persen === 'sendiri' ? (
             <div className="gb-n">
               <label htmlFor="u-isian">Persen</label>
-              <input id="u-isian" className="inp" inputMode="numeric" autoComplete="off" disabled={sibuk} value={P.isian} onInput={(e) => ganti({ isian: e.currentTarget.value })} placeholder="Contoh: 60" aria-invalid={!!P.isian && !U} aria-describedby="u-isian-info" />
+              <Isian id="u-isian" className="inp" inputMode="numeric" autoComplete="off" disabled={sibuk} value={P.isian} onIsi={(v) => ganti({ isian: v })} placeholder="Contoh: 60" aria-invalid={!!P.isian && !U} aria-describedby="u-isian-info" />
               <small id="u-isian-info" className={P.isian && !U ? 'bad' : undefined}>Isi angka 1 sampai {MAKS_PERSEN}.</small>
             </div>
           ) : null}

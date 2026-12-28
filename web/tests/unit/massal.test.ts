@@ -11,12 +11,13 @@ import { GalatFile } from '@/lib/tools/gambar/jenis';
 import { bacaTabel, bacaTempel } from '@/lib/tools/massal/baca';
 import { buatMassal } from '@/lib/tools/massal/buat';
 import { hurufAsing, rapikan, susun } from '@/lib/tools/massal/susun';
-import { EDITOR, PETA_KOSONG, TANPA, terkaPeta, URUT, type Tabel } from '@/lib/tools/massal/tabel';
+import { EDITOR, TANPA, terkaPeta, URUT, type Peta, type Tabel } from '@/lib/tools/massal/tabel';
 import { getToolBySlug } from '@/lib/tools/registry';
 import { ambilZip, bukaZip } from '@/lib/tools/zip/zip';
 import { lembarMentah, xlsx } from '../contoh/xlsx';
 import { zip } from '../contoh/zip';
 
+const PETA_KOSONG: Peta = { nama: 0, nomor: URUT, sebagai: EDITOR, ket: EDITOR };
 const file = (s: string | Uint8Array) => new Blob([s as BlobPart]);
 const font = async (f: string, w: number) => readFileSync(path.resolve(import.meta.dirname, `../../public/fonts/doc/${f}-${w}.ttf`)).toString('base64');
 const S = (data = {}): DocState => { const s = fresh('sertifikat', true); return { ...s, data: { ...s.data, biz: 'Panitia', no: '009/P/2027', as: 'Peserta', desc: 'pelatihan', ...data } }; };

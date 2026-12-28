@@ -14,7 +14,6 @@ export interface InfoTabel extends Tabel { catatan: string[] }
 /** Indeks kolom, atau -1 bila tidak dipakai. `nomor` juga bisa urut otomatis (-2) atau tanpa nomor (-3). */
 export interface Peta { nama: number; nomor: number; sebagai: number; ket: number }
 export const URUT = -2, TANPA = -3, EDITOR = -1;
-export const PETA_KOSONG: Peta = { nama: 0, nomor: URUT, sebagai: EDITOR, ket: EDITOR };
 
 const polos = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const NAMA = /^(nama|name|full name)( (lengkap|peserta|penerima|siswa|mahasiswa|karyawan|guru|anggota|pemenang).*)?$/, NOMOR = /^(nomor|no|nomer|number) (sertifikat|piagam|surat|certificate)$|^nomor$/;

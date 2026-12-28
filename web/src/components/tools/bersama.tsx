@@ -1,6 +1,6 @@
 'use client';
 /* Bagian yang dipakai lebih dari satu tool: salin dengan cadangan, dan jeda sebelum galat tampil. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes } from 'react';
 import { useToast } from '../Toaster';
 
 /** Jeda setelah ketikan terakhir sebelum galat ditampilkan dan hasil dibacakan pembaca layar. */
@@ -14,6 +14,20 @@ export function useTenang<T>(v: T) {
     return () => clearTimeout(t);
   }, [v]);
   return [tenang, setTenang] as const;
+}
+
+/** Kolom teks yang nilainya disimpan di state. Isinya hanya ditulis ulang bila `value` berubah: di Safari, tampilan yang diperbarui
+ *  tepat saat pengguna mengetik (mis. file selesai diperiksa) membuat kolom terkontrol React kembali ke nilai lama sebelum
+ *  ketikannya terbaca. Yang diketik sebelum JavaScript siap ikut diambil. */
+export function Isian({ value, onIsi, ...lain }: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onInput' | 'onChange'> & { value: string; onIsi: (v: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null), lama = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!, awal = lama.current === null;
+    if (awal && el.value !== value) onIsi(el.value);
+    else if (!awal && lama.current !== value && el.value !== value) el.value = value;
+    lama.current = value;
+  }, [value, onIsi]);
+  return <input {...lain} ref={ref} defaultValue={value} onInput={(e) => onIsi(e.currentTarget.value)} />;
 }
 
 /** Cadangan bila browser menolak papan klip: teksnya ditampilkan dan sudah terpilih. */

@@ -5,7 +5,7 @@ import type { Penampil } from '@/lib/tools/atur/penampil';
 import { awal, bagiRentang, bagiSatuan, bagiTiap, hapusHal, mulai, pindahHal, putarHal, riwayat, type Hal, type Riwayat } from '@/lib/tools/atur/halaman';
 import { bacaBulat } from '@/lib/tools/gambar/potong';
 import { Icon, type IconKey } from '../Icon';
-import { useTenang } from './bersama';
+import { Isian, useTenang } from './bersama';
 import { Galat, Progress, useKerja, usePekerja } from './berkas';
 import { DaftarHasil, Lukisan, PilihPdf, usePenampil, useSatuPdf } from './pdf';
 
@@ -129,7 +129,7 @@ export function AturPdfTool() {
               {pilih.size && pilih.size < L.length ? (
                 <div>
                   <label htmlFor="ap-ke">Pindahkan ke urutan</label>
-                  <input id="ap-ke" className="inp" type="text" inputMode="numeric" autoComplete="off" value={urutan} disabled={sibuk} onChange={(e) => setUrutan(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); keUrutan(); } }} />
+                  <Isian id="ap-ke" className="inp" type="text" inputMode="numeric" autoComplete="off" value={urutan} disabled={sibuk} onIsi={(v) => setUrutan(v)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); keUrutan(); } }} />
                   <button type="button" className="btn out" disabled={sibuk} onClick={keUrutan}>Pindah</button>
                 </div>
               ) : null}
@@ -147,14 +147,14 @@ export function AturPdfTool() {
           {cara === 'rentang' ? (
             <div className="gb-i">
               <label htmlFor="ap-rentang">Halaman untuk tiap file, menurut urutan di atas</label>
-              <input id="ap-rentang" className="inp" type="text" autoComplete="off" placeholder="1-3, 4-6" value={rentang} disabled={sibuk} aria-invalid={!!(R!.galat && tenang) || undefined} aria-describedby="ap-rentang-p" onChange={(e) => { setRentang(e.target.value); bersihkan(); }} onBlur={() => tetapkan(R!.galat)} />
+              <Isian id="ap-rentang" className="inp" type="text" autoComplete="off" placeholder="1-3, 4-6" value={rentang} disabled={sibuk} aria-invalid={!!(R!.galat && tenang) || undefined} aria-describedby="ap-rentang-p" onIsi={(v) => { setRentang(v); bersihkan(); }} onBlur={() => tetapkan(R!.galat)} />
               <small id="ap-rentang-p" role="status" className={rentang && R!.galat && tenang ? 'bad' : undefined}>{R!.galat ? (tenang || !rentang ? R!.galat : '') : `Menjadi ${bagian.length} file`}</small>
             </div>
           ) : null}
           {cara === 'tiap' ? (
             <div className="gb-i">
               <label htmlFor="ap-tiap">Jumlah halaman per file</label>
-              <input id="ap-tiap" className="inp" type="text" inputMode="numeric" autoComplete="off" value={tiap} disabled={sibuk} onChange={(e) => { setTiap(e.target.value); bersihkan(); }} />
+              <Isian id="ap-tiap" className="inp" type="text" inputMode="numeric" autoComplete="off" value={tiap} disabled={sibuk} onIsi={(v) => { setTiap(v); bersihkan(); }} />
               <small role="status">{T ? `Menjadi ${bagian.length} file` : ''}</small>
             </div>
           ) : null}
