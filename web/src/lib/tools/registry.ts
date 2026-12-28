@@ -4,7 +4,7 @@
 import type { IconKey } from '@/components/Icon';
 import type { WarnaTool } from '@/lib/documents/types';
 
-export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic' | 'dng';
+export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic' | 'dng' | 'mp4' | 'mov' | 'webm';
 
 export interface ToolDef {
   /** tetap, tidak ikut berubah bila slug berubah */
@@ -21,14 +21,16 @@ export interface ToolDef {
   keys: string;
   icon: IconKey;
   col: WarnaTool;
-  group: 'gambar' | 'pdf' | 'teks' | 'qr' | 'massal';
+  group: 'gambar' | 'pdf' | 'teks' | 'qr' | 'massal' | 'video';
   /** docs juga menampilkan tautan ke tool ini di panduan dokumennya */
   rel: { tools: string[]; docs: string[] };
   /** hanya untuk tool yang menerima file */
   accept?: { kinds: FileKind[]; maxFiles: number; maxFileBytes: number; maxTotalBytes: number };
 }
 
-/** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts); Gabung PDF sama dengan BATAS_GABUNG. */
+/** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts); Gabung PDF sama dengan BATAS_GABUNG,
+    dan video sama dengan BATAS_VIDEO. */
+const VIDEO: ToolDef['accept'] = { kinds: ['mp4', 'mov', 'webm'], maxFiles: 1, maxFileBytes: 1024 ** 3, maxTotalBytes: 1024 ** 3 };
 const GAMBAR = { maxFiles: 20, maxFileBytes: 25 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 };
 
 /** Urutan tampil: beranda memakai enam pertama dan kaki halaman empat pertama. */
@@ -49,7 +51,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
     desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
     keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
-    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
+    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
   },
   {
     id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
@@ -93,6 +95,24 @@ const ALL_TOOLS: ToolDef[] = [
     keys: 'convert konversi ubah raw foto mentah kamera hp android proraw adobe dng to jpg jpeg png pdf',
     rel: { tools: ['heicjpg', 'gambarpdf'], docs: ['penawaran'] }, accept: { kinds: ['dng'], maxFiles: 10, maxFileBytes: 100 * 1024 ** 2, maxTotalBytes: 1000 * 1024 ** 2 },
   },
+  {
+    id: 'kompresvideo', slug: 'kompres-video', live: true, name: 'Kompres Video', short: 'Kompres Video', icon: 'clapperboard', col: 'red', group: 'video',
+    desc: 'Perkecil ukuran video MP4, MOV, dan WebM, atau tentukan target dalam MB. Resolusi tetap.',
+    keys: 'compress perkecil kecilkan ukuran video mp4 mov webm hp iphone 16mb 25mb kirim whatsapp email reduce size',
+    rel: { tools: ['potongvideo', 'ambilaudio', 'kompres'], docs: [] }, accept: VIDEO,
+  },
+  {
+    id: 'potongvideo', slug: 'potong-video', live: true, name: 'Potong Video', short: 'Potong Video', icon: 'scissors', col: 'fuchsia', group: 'video',
+    desc: 'Ambil bagian video yang kamu perlukan, tanpa kompres ulang atau tepat di waktu pilihanmu.',
+    keys: 'cut trim pangkas gunting durasi klip mp4 mov webm status story awal akhir',
+    rel: { tools: ['kompresvideo', 'ambilaudio'], docs: [] }, accept: VIDEO,
+  },
+  {
+    id: 'ambilaudio', slug: 'ambil-audio', live: true, name: 'Ambil Audio dari Video', short: 'Ambil Audio', icon: 'audio-lines', col: 'lime', group: 'video',
+    desc: 'Simpan suara dari video sebagai M4A atau WAV. Suara AAC disalin tanpa dikompres ulang.',
+    keys: 'extract ekstrak suara musik rekaman rapat video to audio m4a wav aac mp4 mov convert',
+    rel: { tools: ['kompresvideo', 'potongvideo'], docs: [] }, accept: VIDEO,
+  },
 ];
 
 export const TOOLS: ToolDef[] = ALL_TOOLS.filter((t) => t.live);
@@ -109,7 +129,7 @@ export const MIN_PUBLIC = 3;
 export const toolsPublic = (L: ToolDef[] = TOOLS): boolean => L.length >= MIN_PUBLIC;
 /** Kelompok di halaman /tools/, tanpa kelompok kosong. */
 export const toolGroups = (L: ToolDef[] = TOOLS): [string, ToolDef[]][] =>
-  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
+  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Video', ['video']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
     .map(([nama, g]): [string, ToolDef[]] => [nama, L.filter((t) => g.includes(t.group))]).filter(([, l]) => l.length);
 /** Alamat tools untuk sitemap. */
 export const indexedToolPaths = (L: ToolDef[] = TOOLS): string[] => [...(toolsPublic(L) ? ['/tools/'] : []), ...L.map(toolHref)];

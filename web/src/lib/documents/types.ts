@@ -64,7 +64,7 @@ export interface Template {
 export type CategoryKey = 'bisnis' | 'pekerjaan' | 'pendidikan' | 'administrasi';
 export type ColorKey = 'indigo' | 'navy' | 'teal' | 'emerald' | 'maroon' | 'orange' | 'violet' | 'black';
 /** Tool punya warna tambahan yang tidak ditawarkan sebagai aksen dokumen. */
-export type WarnaTool = ColorKey | 'pink' | 'amber' | 'sky';
+export type WarnaTool = ColorKey | 'pink' | 'amber' | 'sky' | 'red' | 'lime' | 'fuchsia';
 
 export interface DocDef {
   /** id internal (dipakai juga untuk kunci draf) */

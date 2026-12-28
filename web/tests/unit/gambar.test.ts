@@ -195,7 +195,7 @@ describe('pemeriksaan gambar', () => {
     expect(t.pesan).toMatch(/100 MB.*besar/);
   });
   it('batas di registry sama dengan yang dipakai tool', () => {
-    const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf' && t.id !== 'dngjpg'); // punya batas sendiri (gabung.test.ts dan dng.test.ts)
+    const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf' && t.id !== 'dngjpg' && t.group !== 'video'); // punya batas sendiri (gabung.test.ts, dng.test.ts, dan video.test.ts)
     expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'kompres', 'heicjpg', 'pngjpg', 'jpgpng']);
     for (const t of L) {
       const B = t.id === 'kompres' ? BATAS_KOMPRES : BATAS;

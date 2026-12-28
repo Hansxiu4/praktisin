@@ -119,6 +119,14 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     dibuang, hasil dibuka kembali), `sandi.ts` (membedakan sandi pembuka dari sandi pemilik; PDF yang dibatasi pemiliknya ditolak, jangan
     dibuka), `halaman.ts` (rentang), `jenis.ts`, `nama.ts`, `sidik.ts`. PDF bersandi disalin ke memori tanpa kunci; `buangKunci` membuang
     tabel xref lama yang menunjuk `/Encrypt`. Fixture bersandi dibuat `tests/contoh/sandi/buat.py` (qpdf), PDF lain `tests/contoh/pdf.ts`.
+  - `lib/tools/video/`: Kompres Video, Potong Video, Ambil Audio. Di Worker lewat WebCodecs dan Mediabunny (dikunci persis; ffmpeg.wasm dilarang).
+    `proses.ts` (`periksa`, `kompres`, `potong`, `audio`; hanya diimpor Worker), `penampung.ts` (hasil bertahap menjadi potongan Blob, tanpa
+    penyimpanan situs), `klien.ts` (`PekerjaVideo`: Worker baru tiap pekerjaan, Batal = `terminate`), `mutu.ts` (laju bit, perkiraan, target),
+    `batas.ts` (batas komputer dan HP), `dukungan.ts` (diperiksa sebelum memilih file), `waktu.ts`. Resolusi hanya berkurang bila dipilih;
+    HDR ditolak untuk kompres ulang; hasil tidak pernah melebihi target; hasil yang tidak lebih kecil diganti file asli; setiap hasil dibuka
+    kembali. Potong Cepat dimulai di frame kunci yang sudah ditampilkan. Encoder AAC cadangan (FFmpeg, LGPL; `public/licenses/LGPL-ffmpeg.txt`)
+    dimuat hanya bila browser tidak punya. Alias `mediabunny` di `next.config.ts` wajib: tanpa itu Turbopack menggandakan kelasnya dan
+    semua video terbaca rusak. Komponen bersamanya `components/tools/video.tsx`; video contoh dibuat `tests/contoh/video.ts`.
   - `lib/tools/wadah.ts`: `Wadah`, daftar file di luar React. `wadahGabung` hidup selama tab terbuka (hanya memori, kosong saat dimuat
     ulang). Sandi tidak pernah masuk wadah. `SuccessModal` menitipkan PDF lewat `titipPdf`; `sidikPdf` mencegah dokumen yang sama masuk
     dua kali. `Pekerja` menghentikan Gabung PDF yang 60 detik tanpa kemajuan dan menyebut nama filenya.
@@ -144,7 +152,7 @@ npm run typecheck
 npm test               # Vitest
 npm run build          # ekspor statis ke out/
 npm run test:e2e       # Playwright pada out/ (port 4173); selalu build dulu
-npx playwright test -c playwright.webkit.config.ts   # tool gambar dan Gabung PDF di WebKit (tidak di CI)
+npx playwright test -c playwright.webkit.config.ts   # tool gambar, video, dan Gabung PDF di WebKit (tidak di CI)
 npm start              # sajikan out/ di http://localhost:3000
 ```
 

@@ -22,7 +22,7 @@ export default function Page() {
       <div className="ph wrap">
         <Crumb items={[['Beranda', '/'], ['Tools']]} />
         <h1>Tools</h1>
-        <p className="lead">Alat kecil untuk gambar, PDF, teks, dan QR. Langsung dipakai di browser, tanpa mendaftar.</p>
+        <p className="lead">Alat kecil untuk gambar, PDF, video, teks, dan QR. Langsung dipakai di browser, tanpa mendaftar.</p>
       </div>
       <div className="wrap" style={{ paddingBlock: '32px 88px' }}>
         <div className="tgr" id="tgrid">
