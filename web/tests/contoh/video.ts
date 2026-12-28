@@ -17,6 +17,8 @@ export interface OpsiVideo {
   hdr?: boolean;
   /** laju bit video */
   laju?: number;
+  /** letak daftar isi: MP4/MOV dengan moov di depan atau berfragmen, WebM tanpa ukuran seperti rekaman browser */
+  susun?: 'depan' | 'fragmen' | 'siaran';
   /** lokasi dan alat, seperti dari HP */
   gps?: boolean;
 }
@@ -64,9 +66,9 @@ export const video = async (b: Browser, o: OpsiVideo = {}): Promise<Buffer> => {
   if (ada) return ada;
   const s = await (await bengkel(b)).evaluate(async (o) => {
     const M = (window as unknown as { M: MB }).M;
-    const { w = 320, h = 180, fps = 30, detik = 3, wadah = 'mp4', suara = wadah === 'webm' || wadah === 'mkv' ? 'opus' : 'aac', putar = 0, kunci = 1, vfr, hdr, laju = 2.5e6, gps } = o;
+    const { w = 320, h = 180, fps = 30, detik = 3, wadah = 'mp4', suara = wadah === 'webm' || wadah === 'mkv' ? 'opus' : 'aac', putar = 0, kunci = 1, vfr, hdr, laju = 2.5e6, gps, susun } = o, fastStart = susun === 'depan' ? 'in-memory' as const : susun === 'fragmen' ? 'fragmented' as const : false as const;
     const T = new M.BufferTarget(), iso = wadah === 'mp4' || wadah === 'm4a';
-    const F = iso ? new M.Mp4OutputFormat({ fastStart: false }) : wadah === 'mov' ? new M.MovOutputFormat({ fastStart: false }) : wadah === 'webm' ? new M.WebMOutputFormat() : new M.MkvOutputFormat();
+    const F = iso ? new M.Mp4OutputFormat({ fastStart }) : wadah === 'mov' ? new M.MovOutputFormat({ fastStart }) : wadah === 'webm' ? new M.WebMOutputFormat({ appendOnly: susun === 'siaran' }) : new M.MkvOutputFormat();
     const O = new M.Output({ format: F, target: T });
     const c = document.createElement('canvas');
     c.width = w;

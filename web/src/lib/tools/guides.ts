@@ -298,7 +298,7 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
     ],
     faq: [
       ['Berapa lama prosesnya?', 'Tergantung perangkat, panjang, dan resolusinya. Sisa waktunya tampil selama proses, dan HP biasanya lebih lambat daripada laptop.'],
-      ['Mengapa video HDR ditolak?', 'Warna HDR perlu diolah khusus. Bila dipaksakan, gambarnya menjadi pucat, jadi lebih baik ekspor versi SDR dari aplikasi galeri.'],
+      ['Mengapa video HDR ditolak?', 'Warna HDR perlu diolah khusus. Bila dipaksakan, gambarnya menjadi pucat. Potong Video dengan Cepat tetap bisa dipakai karena warnanya tidak disentuh.'],
       ['Kenapa video saya tidak diperkecil?', 'Video dari aplikasi chat umumnya sudah dikompres. Aslinya dipertahankan karena hasil barunya tidak akan lebih hemat.'],
     ],
   },

@@ -119,6 +119,8 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     dibuang, hasil dibuka kembali), `sandi.ts` (membedakan sandi pembuka dari sandi pemilik; PDF yang dibatasi pemiliknya ditolak, jangan
     dibuka), `halaman.ts` (rentang), `jenis.ts`, `nama.ts`, `sidik.ts`. PDF bersandi disalin ke memori tanpa kunci; `buangKunci` membuang
     tabel xref lama yang menunjuk `/Encrypt`. Fixture bersandi dibuat `tests/contoh/sandi/buat.py` (qpdf), PDF lain `tests/contoh/pdf.ts`.
+  - `lib/tools/video/utuh.ts` menelusuri kotak MP4/MOV dan elemen WebM: yang melewati akhir file berarti terpotong (pembaca video melewatinya
+    tanpa galat). Panjang menurut header juga dibandingkan. `tests/unit/terpotong.test.ts` memeriksa semua jenis file tool; tambahkan jenis baru di sana.
   - `lib/tools/video/`: Kompres Video, Potong Video, Ambil Audio. Di Worker lewat WebCodecs dan Mediabunny (dikunci persis; ffmpeg.wasm dilarang).
     `proses.ts` (`periksa`, `kompres`, `potong`, `audio`; hanya diimpor Worker), `penampung.ts` (hasil bertahap menjadi potongan Blob, tanpa
     penyimpanan situs), `klien.ts` (`PekerjaVideo`: Worker baru tiap pekerjaan, Batal = `terminate`), `mutu.ts` (laju bit, perkiraan, target),
@@ -193,8 +195,8 @@ npm start              # sajikan out/ di http://localhost:3000
 - Gambar pratinjau tautan: `app/og.png/route.tsx` (berkas `/og.png`); metadata halaman memakai `og()` dari `lib/site.ts`
   agar gambar tetap ada saat halaman mengganti `openGraph`.
 - CI: `.github/workflows/deploy.yml` berjalan pada push ke branch mana pun: lint, typecheck, Vitest, build, lalu E2E
-  Chromium pada `out/` yang sama dengan yang diterbitkan (subpath dan `NEXT_PUBLIC_SITE_URL` asli). Job deploy hanya di
-  `main` dan hanya bila semuanya lolos. Tanpa `retries`: uji yang tidak stabil diperbaiki akarnya. Laporan Playwright
+  Chromium dalam 4 bagian paralel (job `e2e`, `--shard`) pada `out/` yang sama dengan yang diterbitkan (subpath dan
+  `NEXT_PUBLIC_SITE_URL` asli). Job deploy hanya di `main` dan hanya bila semua bagian lolos. Tanpa `retries`: uji yang tidak stabil diperbaiki akarnya. Laporan Playwright
   tersimpan sebagai artifact bila E2E gagal.
 - Saat `CI` diisi, `next.config.ts` menggagalkan build bila `NEXT_PUBLIC_SITE_URL` kosong, bukan https, atau memuat
   localhost (`tests/unit/alamat.test.ts`). Build lokal tidak diperiksa.

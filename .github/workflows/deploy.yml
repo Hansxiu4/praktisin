@@ -17,7 +17,7 @@ concurrency:
 jobs:
   uji:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read # configure-pages membaca alamat situs
@@ -55,6 +55,53 @@ jobs:
 
       - run: npm run build
 
+      # Folder yang sama diuji semua bagian E2E, lalu (di main) diterbitkan tanpa build ulang.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: out
+          path: web/out
+          include-hidden-files: true
+          retention-days: 1
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/out
+    outputs:
+      base_path: ${{ steps.pages.outputs.base_path }}
+      base_url: ${{ steps.pages.outputs.base_url }}
+
+  # Uji E2E dibagi ke beberapa mesin supaya tiap bagian jauh di bawah batas waktunya.
+  e2e:
+    needs: uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [1, 2, 3, 4]
+    env:
+      NEXT_PUBLIC_BASE_PATH: ${{ needs.uji.outputs.base_path }}
+      NEXT_PUBLIC_SITE_URL: ${{ needs.uji.outputs.base_url }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          name: out
+          path: web/out
+
       # Cache dari branch lain tidak terbaca oleh main, dan kuncinya memuat versi Playwright yang tepat.
       - id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -66,24 +113,18 @@ jobs:
       - run: npx playwright install --with-deps chromium
 
       - id: e2e
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.bagian }}/4
 
       - name: Simpan laporan Playwright
         if: ${{ failure() && steps.e2e.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
         with:
-          name: laporan-playwright
+          name: laporan-playwright-${{ matrix.bagian }}
           path: web/playwright-report
           retention-days: 14
 
-      # Folder yang baru saja lolos E2E, tanpa build ulang.
-      - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: web/out
-
   deploy:
-    needs: uji
+    needs: [uji, e2e]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

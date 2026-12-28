@@ -74,8 +74,12 @@ const lewatKanvas = (g: Gambar) => g.jenis === 'webp' || !!g.png?.gamaLain;
 /** Ada bagian yang tembus pandang. */
 export const tembus = (g: Gambar): boolean => (g.png ? adaTransparan(g.png) : !!g.alfa);
 
-const periksa = (g: Gambar, tujuan: Tujuan): Info => {
-  if ((g.jenis === 'jpg' || g.jenis === 'png' || g.jenis === 'webp') && (tujuan === 'heic' || tujuan === 'dng')) throw new GalatFile(`File ini sudah berformat ${{ jpg: 'JPG', png: 'PNG', webp: 'WebP' }[g.jenis]}, jadi tidak perlu diubah. Pilih foto ${tujuan.toUpperCase()}.`);
+const periksa = (g: Gambar, tujuan: Tujuan, nama = ''): Info => {
+  if ((g.jenis === 'jpg' || g.jenis === 'png' || g.jenis === 'webp') && (tujuan === 'heic' || tujuan === 'dng')) {
+    const isi = { jpg: 'JPG', png: 'PNG', webp: 'WebP' }[g.jenis];
+    // aplikasi pengirim kadang mengubah fotonya tanpa mengganti akhiran namanya
+    throw new GalatFile(nama.toLowerCase().endsWith('.' + tujuan) ? `Nama file ini berakhiran ${tujuan.toUpperCase()}, tetapi isinya sudah berformat ${isi}. Ganti akhiran namanya menjadi .${g.jenis}, dan fotonya bisa langsung dipakai.` : `File ini sudah berformat ${isi}, jadi tidak perlu diubah. Pilih foto ${tujuan.toUpperCase()}.`);
+  }
   if (tujuan === 'kompres' && g.animasi) throw new GalatFile('Gambar bergerak belum bisa dikompres, karena geraknya akan hilang.');
   if (g.jenis === 'webp' && tujuan !== 'pdf' && tujuan !== 'kompres') throw new GalatFile('Gambar WebP belum bisa dipakai di sini. Pilih file PNG atau JPG.');
   if (tujuan === 'jpg' && Math.max(g.w, g.h) > MAKS_SISI_JPG) throw new GalatFile('Sisi gambar melebihi 65.535 px, batas format JPG. Biarkan sebagai PNG atau potong dulu gambarnya.');
@@ -137,7 +141,7 @@ const gabung = async (files: Extract<Perintah, { apa: 'gabung' }>['files'], maju
 };
 
 export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perintah['apa']]> => {
-  if (p.apa === 'periksa') return periksa(await baca(p.file, p), p.tujuan);
+  if (p.apa === 'periksa') return periksa(await baca(p.file, p), p.tujuan, p.file.name);
   if (p.apa === 'periksaGabung') return periksaGabung(p.file, p.sandi);
   if (p.apa === 'gabung') return gabung(p.files, maju);
   if (p.apa === 'kompres') {

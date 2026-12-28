@@ -6,6 +6,7 @@ import {
 import { GalatFile, kenali, latin, TERPOTONG, tolakan, type Jenis } from '../gambar/jenis';
 import { lajuMutu, lajuTarget, lajuTerendah, perkiraan, targetTerkecil, ukuranHasil, type MutuVideo, type Sumber } from './mutu';
 import { Penampung } from './penampung';
+import { kurang, pastikanLengkap } from './utuh';
 
 Logging.level = LogLevel.Silent;
 
@@ -75,6 +76,7 @@ const pastikanUtuh = async (t: InputVideoTrack | InputAudioTrack) => {
 
 const periksa = async (file: File): Promise<InfoVideo> => {
   await pastikanVideo(file);
+  const { detik: janji } = await pastikanLengkap(file);
   using I = baca(file);
   try {
     const mime = await I.getMimeType(), v = await I.getPrimaryVideoTrack(), { suara: a, L } = await pilihSuara(I);
@@ -82,6 +84,10 @@ const periksa = async (file: File): Promise<InfoVideo> => {
     await pastikanUtuh(v);
     const awal = await v.getFirstTimestamp(), detik = await v.computeDuration() - Math.max(0, awal), s = await laju(v), sa = a ? await laju(a) : null;
     if (!(detik > 0) || !s.n) throw new GalatFile(RUSAK);
+    // panjang menurut header; WebM menyebut satu angka untuk semua trek
+    const T = a ? [v, a] : [v], webm = mime.startsWith('video/webm'), ada = await I.computeDuration(T);
+    if (kurang(janji, ada) || (webm && kurang(await I.getDurationFromMetadata(), Math.max(ada, await I.computeDuration())))) throw new GalatFile(TERPOTONG);
+    if (!webm) for (const t of T) if (kurang(await t.getDurationFromMetadata(), await t.computeDuration())) throw new GalatFile(TERPOTONG);
     let hdr = await v.hasHighDynamicRange(), terbuka = await v.canDecode().catch(() => false);
     if (terbuka) try {
       using f = await new VideoSampleSink(v).getSample(Math.max(0, awal));
@@ -93,7 +99,7 @@ const periksa = async (file: File): Promise<InfoVideo> => {
     for (let p = await K.getFirstKeyPacket({ metadataOnly: true }); p; p = await K.getNextKeyPacket(p, { metadataOnly: true })) kunci.push(p.timestamp);
     const codec = await a?.getCodec();
     return {
-      wadah: mime.startsWith('video/webm') ? 'webm' : mime.startsWith('video/quicktime') ? 'mov' : 'mp4',
+      wadah: webm ? 'webm' : mime.startsWith('video/quicktime') ? 'mov' : 'mp4',
       w: await v.getDisplayWidth(), h: await v.getDisplayHeight(), detik, fps: s.fps, frame: s.n, laju: s.bit, codec: await v.getCodec() ?? '', hdr, terbuka, kunci,
       suara: codec ? { codec, laju: sa!.bit, salin: SALIN.includes(codec) } : null,
       catatan: [

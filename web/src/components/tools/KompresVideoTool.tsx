@@ -36,7 +36,7 @@ export function KompresVideoTool() {
   const S: Sumber | null = info && { w, h, fps: info.fps, detik: info.detik, laju: info.laju, suara: info.suara ? (info.suara.salin ? info.suara.laju : 160e3) : 0 };
   const kira = S && !salah ? perkiraan(S, target ? lajuTarget(S, target) : lajuMutu(S, P.mutu as MutuVideo)) : 0;
   const kecil = !!S && !!target && file!.size > target && lajuTarget(S, target) < lajuTerendah(S);
-  const tolakInfo = !info ? '' : info.hdr ? 'Video ini HDR. Mengubahnya ke warna biasa di browser bisa membuat warnanya pucat, jadi tidak diproses. Ekspor versi SDR dari aplikasi videomu, lalu pilih hasilnya di sini.'
+  const tolakInfo = !info ? '' : info.hdr ? 'Video ini HDR. Mengubahnya ke warna biasa di browser bisa membuat warnanya pucat, jadi tidak diproses. Untuk memperkecil ukurannya tanpa mengubah warna, ambil bagian yang perlu di Potong Video dengan Cepat, atau ekspor versi SDR dari aplikasi videomu.'
     : !info.terbuka ? 'Browser ini tidak bisa membuka gambar di video ini. Coba di Safari atau Chrome versi terbaru.'
       : terlaluPanjang(info.detik, batas.detik, batas, 'Potong dulu videonya di Potong Video.');
   const pilih = (k: keyof typeof PILIHAN, kelas: string) => (

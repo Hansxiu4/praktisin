@@ -100,7 +100,7 @@ test('DNG terpotong, palsu, RAW lain, dan JPG ditolak dengan pesan; yang lain te
   await expect(baris(page).nth(1).locator('.bad')).toContainText('terpotong');
   await expect(baris(page).nth(2).locator('.bad')).toContainText(/terpotong|rusak/);
   await expect(baris(page).nth(3).locator('.bad')).toContainText('Adobe DNG Converter');
-  await expect(baris(page).nth(4).locator('.bad')).toContainText('sudah berformat JPG');
+  await expect(baris(page).nth(4).locator('.bad')).toContainText('sudah berformat JPG. Ganti akhiran namanya menjadi .jpg');
   await expect(baris(page).nth(5).locator('.bad')).toContainText('bukan gambar');
   await proses(page);
   await expect(hasil(page)).toContainText('1 JPG siap diunduh');

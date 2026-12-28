@@ -183,6 +183,23 @@ test('ditolak dengan alasan: terpotong, palsu, MKV, hanya suara, HDR, dan gambar
   ok();
 });
 
+for (const [apa, name, o] of [
+  ['moov di depan', 'depan.mp4', { susun: 'depan' }], ['moov di belakang', 'belakang.mov', { wadah: 'mov' }], ['MP4 berfragmen', 'fragmen.mp4', { susun: 'fragmen' }],
+  ['WebM', 'biasa.webm', { wadah: 'webm' }], ['WebM rekaman browser', 'siaran.webm', { wadah: 'webm', susun: 'siaran' }],
+] as const) test(`terpotong: ${apa} utuh diterima, dan terpotong di 20%, 50%, 95% ditolak`, async ({ page, browser }) => {
+  const b = await video(browser, { ...o, detik: 6 });
+  await buka(page, KOMPRES);
+  for (const p of [0.2, 0.5, 0.95]) {
+    await pilih(page, { name: `${p}-${name}`, mimeType: mime(name), buffer: b.subarray(0, Math.floor(b.length * p)) });
+    await expect(baris(page), String(p)).toContainText(`${p}-${name}`);
+    await expect(baris(page).locator('.bad'), String(p)).toContainText('terpotong');
+    await expect(utama(page)).toBeDisabled();
+  }
+  await pilih(page, { name, mimeType: mime(name), buffer: b });
+  await expect(baris(page)).toContainText('0:06,0');
+  await expect(utama(page)).toBeEnabled();
+});
+
 test('kompres: Batal di tengah proses, video tetap terpilih, tutup tab ditahan hanya selama proses, dan bisa diulang', async ({ page, browser }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __henti: number; __tahan: boolean }, kirim = Worker.prototype.postMessage, henti = Worker.prototype.terminate;
@@ -437,6 +454,8 @@ test('audio: encoder AAC cadangan (FFmpeg) dipakai bila browser tidak bisa membu
   await expect(utama(page)).toBeEnabled();
   expect(skrip, 'belum dimuat sebelum dibutuhkan').toEqual([]);
   await jalankan(page);
+  // isi respons dibaca terpisah dari halamannya, jadi bisa selesai sesudah hasilnya tampil
+  await expect.poll(() => skrip.length, { message: 'encoder cadangan dimuat' }).toBeGreaterThan(0);
   expect(skrip).toHaveLength(1);
   const z = await bacaVideo(browser, (await unduh(page, UNDUH)).isi);
   expect(z.suara!.codec).toBe('aac');
