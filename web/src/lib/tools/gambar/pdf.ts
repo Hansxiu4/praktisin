@@ -74,6 +74,20 @@ export const susunPdf = async (o: OpsiPdf) => {
       // sumbu y PDF ke atas, sedangkan matriks EXIF memakai y ke bawah
       hal.pushOperators(L.pushGraphicsState(), L.concatTransformationMatrix(t.w * a, -t.h * b, -t.w * c, t.h * d, t.x + t.w * (c + e), t.y + t.h * (1 - d - f)), L.drawObject(nama), L.popGraphicsState());
     },
+    /** Halaman berukuran cm yang fotonya ditempatkan sendiri, diukur dari kiri atas. Satu gambar cukup disimpan sekali. */
+    halamanCm(lebar: number, tinggi: number) {
+      const cm = (n: number) => mm(n * 10), hal = doc.addPage([cm(lebar), cm(tinggi)]);
+      return {
+        gambar(g: Gambar) {
+          const nama = hal.node.newXObject('Gambar', daftar(g));
+          return (x: number, y: number, w: number, h: number, garis: number) => hal.pushOperators(
+            L.pushGraphicsState(), L.concatTransformationMatrix(cm(w), 0, 0, cm(h), cm(x), cm(tinggi - y - h)), L.drawObject(nama), L.popGraphicsState(),
+            L.pushGraphicsState(), L.setStrokingRgbColor(0.54, 0.58, 0.64), L.setLineWidth(cm(garis)),
+            L.rectangle(cm(x - garis / 2), cm(tinggi - y - h - garis / 2), cm(w + garis), cm(h + garis)), L.stroke(), L.popGraphicsState(),
+          );
+        },
+      };
+    },
     halaman: () => (doc as PDFDocument).getPageCount(),
     selesai: async () => (await doc.save({ addDefaultPage: false, objectsPerTick: 1500 })) as Byte,
   };

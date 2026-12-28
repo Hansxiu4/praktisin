@@ -11,9 +11,10 @@ import { susunPdf, type OpsiPdf } from './pdf';
 import { bacaGambar, type Gambar } from './periksa';
 import { adaTransparan } from './png';
 import { gambarDng, gambarHeic } from './sumber';
+import type { HasilPasFoto, OpsiPasFoto, OpsiUkur } from './ukur-proses';
 
 /** Untuk apa file diperiksa: menjadi JPG, PNG, atau PDF, atau tool pengubah jenis tertentu. */
-export type Tujuan = 'jpg' | 'png' | 'pdf' | 'kompres' | Pindah;
+export type Tujuan = 'jpg' | 'png' | 'pdf' | 'kompres' | 'ukur' | 'pasfoto' | Pindah;
 /** `kamera`: untuk DNG, pakai JPG buatan kamera di dalamnya */
 export interface OpsiUbah { ke: 'jpg' | 'png'; kualitas: number; latar: string; kamera?: boolean }
 export interface Info { jenis: Gambar['jenis']; w: number; h: number; transparan: boolean; catatan: string[]; kamera?: [number, number] }
@@ -28,6 +29,10 @@ export type Perintah =
   | { apa: 'gabung'; files: { nama: string; isi: Blob; halaman?: number[] }[] }
   /** `skala`: pengurangan resolusi yang dipilih pengguna */
   | { apa: 'kompres'; files: { name: string; file: File; skala?: number }[]; opsi: OpsiKompres }
+  /** gambar kecil untuk layar editor */
+  | { apa: 'lihat'; file: File; sisi: number }
+  | { apa: 'ukur'; files: File[]; opsi: OpsiUkur }
+  | { apa: 'pasfoto'; files: File[]; opsi: OpsiPasFoto }
   | { apa: 'zip'; files: { nama: string; blob: Blob }[] };
 export interface Jawaban {
   periksa: Info;
@@ -36,6 +41,9 @@ export interface Jawaban {
   periksaGabung: Info | InfoPdf;
   kompres: { hasil: HasilKompres[]; gagal: Gagal[] };
   gabung: Jawaban['pdf'];
+  lihat: { blob: Blob; w: number; h: number };
+  ukur: { hasil: HasilUbah[]; gagal: Gagal[] };
+  pasfoto: HasilPasFoto;
   zip: Blob;
 }
 
@@ -80,14 +88,14 @@ const periksa = (g: Gambar, tujuan: Tujuan, nama = ''): Info => {
     // aplikasi pengirim kadang mengubah fotonya tanpa mengganti akhiran namanya
     throw new GalatFile(nama.toLowerCase().endsWith('.' + tujuan) ? `Nama file ini berakhiran ${tujuan.toUpperCase()}, tetapi isinya sudah berformat ${isi}. Ganti akhiran namanya menjadi .${g.jenis}, dan fotonya bisa langsung dipakai.` : `File ini sudah berformat ${isi}, jadi tidak perlu diubah. Pilih foto ${tujuan.toUpperCase()}.`);
   }
-  if (tujuan === 'kompres' && g.animasi) throw new GalatFile('Gambar bergerak belum bisa dikompres, karena geraknya akan hilang.');
-  if (g.jenis === 'webp' && tujuan !== 'pdf' && tujuan !== 'kompres') throw new GalatFile('Gambar WebP belum bisa dipakai di sini. Pilih file PNG atau JPG.');
+  if ((tujuan === 'kompres' || tujuan === 'ukur') && g.animasi) throw new GalatFile(`Gambar bergerak belum bisa ${tujuan === 'ukur' ? 'diubah ukurannya' : 'dikompres'}, karena geraknya akan hilang.`);
+  if (g.jenis === 'webp' && (tujuan === 'jpg' || tujuan === 'png')) throw new GalatFile('Gambar WebP belum bisa dipakai di sini. Pilih file PNG atau JPG.');
   if (tujuan === 'jpg' && Math.max(g.w, g.h) > MAKS_SISI_JPG) throw new GalatFile('Sisi gambar melebihi 65.535 px, batas format JPG. Biarkan sebagai PNG atau potong dulu gambarnya.');
   const enamBelas = g.png?.bit === 16 && tujuan !== 'kompres' && (tujuan !== 'pdf' || lewatKanvas(g));
   return {
     jenis: g.jenis, w: g.w, h: g.h, kamera: g.kamera,
     transparan: (tujuan === 'jpg' || tujuan === 'kompres') && tembus(g),
-    catatan: [...(g.catatan ?? []), g.animasi && SATU_BINGKAI, enamBelas && 'Warna 16 bit menjadi 8 bit.', g.jpg?.komp === 4 && (tujuan === 'png' || tujuan === 'kompres') && 'Warna cetak CMYK diubah ke RGB, jadi bisa sedikit berbeda.'].filter((s) => !!s) as string[],
+    catatan: [...(g.catatan ?? []), g.animasi && SATU_BINGKAI, enamBelas && 'Warna 16 bit menjadi 8 bit.', g.jpg?.komp === 4 && tujuan !== 'pdf' && tujuan !== 'jpg' && 'Warna cetak CMYK diubah ke RGB, jadi bisa sedikit berbeda.'].filter((s) => !!s) as string[],
   };
 };
 
@@ -159,6 +167,19 @@ export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perinta
       hasil.push({ nama: namaHasil(f.name, p.opsi.ke, nama), blob: r.blob, w: g.w, h: g.h, asal: f.name, sebelum: f.size, catatan: [r.catatan, p.opsi.kamera && g.catatan?.[0]].filter(Boolean).join(' ') });
     });
     return { hasil, gagal };
+  }
+  if (p.apa === 'lihat') return (await import('./ukur-proses')).lihatSatu(await baca(p.file), p.sisi);
+  if (p.apa === 'ukur') {
+    const { ukurSatu } = await import('./ukur-proses'), hasil: HasilUbah[] = [], nama = new Set<string>();
+    const gagal = await tiap(p.files, maju, async (f) => {
+      const { jenis, ...r } = await ukurSatu(await baca(f), p.opsi);
+      hasil.push({ ...r, nama: namaHasil(f.name.replace(/(\.[^.]*)?$/, `-${r.w}x${r.h}$1`), jenis, nama), asal: f.name, sebelum: f.size });
+    });
+    return { hasil, gagal };
+  }
+  if (p.apa === 'pasfoto') {
+    maju(0, 1, p.files[0].name);
+    return (await import('./ukur-proses')).buatPasFoto(await baca(p.files[0]), p.opsi);
   }
   if (p.apa === 'pdf') {
     const s = await susunPdf(p.opsi);

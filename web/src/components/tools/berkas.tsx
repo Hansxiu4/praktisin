@@ -47,11 +47,11 @@ export function useBerkas<I = Info>(pekerja: Pekerja, periksaSatu: (p: Pekerja, 
 
   const tambah = useCallback((files: File[], lain: Partial<Berkas<I>> = {}) => {
     if (!files.length) return;
-    const r = terima(wadah.isi, files, batas);
+    const satu = batas.file === 1, r = terima(satu ? [] : wadah.isi, satu ? files.slice(0, 1) : files, batas); // tool satu file: yang baru menggantikan
     const baru = r.masuk.map((file): Berkas<I> => ({ ...lain, id: wadah.nomorBaru(), file, name: file.name, size: file.size, galat: masalahFile(file.size, batas) || undefined }));
-    setPesan(r.pesan);
+    setPesan(satu && files.length > 1 ? `Satu foto pada satu waktu. Yang dipakai: ${files[0].name}.` : r.pesan);
     wadah.aktif?.berubah();
-    wadah.pasang((L) => [...L, ...baru]);
+    wadah.pasang((L) => (satu ? baru : [...L, ...baru]));
     wadah.aktif?.periksa(baru.filter((b) => !b.galat));
   }, [batas, wadah]);
 
@@ -100,7 +100,7 @@ export const periksaUntuk = (tujuan: Tujuan) => (p: Pekerja, file: File): Promis
 export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
 
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
-export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres'>(pekerja: Pekerja) {
+export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto'>(pekerja: Pekerja) {
   const toast = useToast();
   const [maju, setMaju] = useState<Maju | null>(null);
   const [hasil, setHasil] = useState<Jawaban[A] | null>(null);

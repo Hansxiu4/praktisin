@@ -20,6 +20,15 @@ export const ambilBerkas = (): File[] => {
   return L;
 };
 
+/* Pas foto yang dibawa ke formulir CV. */
+let fotoCv: File | null = null;
+export const titipFoto = (f: File) => { fotoCv = f; };
+export const ambilFoto = (): File | null => {
+  const f = fotoCv;
+  fotoCv = null;
+  return f;
+};
+
 /* PDF dokumen yang dibawa dari dialog sukses ke Gabung PDF. */
 export interface TitipanPdf { file: File; /** masih memuat data contoh */ contoh: boolean }
 let pdf: TitipanPdf[] = [];

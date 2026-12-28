@@ -13,6 +13,8 @@ const VIEWS: Record<string, React.ComponentType> = {
   heicjpg: dynamic(() => import('./HeicTool').then((m) => m.HeicTool)),
   dngjpg: dynamic(() => import('./DngTool').then((m) => m.DngTool)),
   kompres: dynamic(() => import('./KompresTool').then((m) => m.KompresTool)),
+  ubahukuran: dynamic(() => import('./UbahUkuranTool').then((m) => m.UbahUkuranTool)),
+  pasfoto: dynamic(() => import('./PasFotoTool').then((m) => m.PasFotoTool)),
   gambarpdf: dynamic(() => import('./GambarPdfTool').then((m) => m.GambarPdfTool)),
   kompresvideo: dynamic(() => import('./KompresVideoTool').then((m) => m.KompresVideoTool)),
   potongvideo: dynamic(() => import('./PotongVideoTool').then((m) => m.PotongVideoTool)),

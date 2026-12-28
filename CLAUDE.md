@@ -113,6 +113,11 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     tidak boleh diturunkan, saran resolusi yang terbukti mencapai target, orientasi file yang dipertahankan), `png-kecil.ts` (menulis PNG sendiri:
     tanpa `warna` pikselnya sama persis), `kompres-proses.ts`, dan `kanvas.ts` (canvas bersama semua tool gambar). Resolusi hanya berkurang bila `skala`
     diisi, yaitu setelah pengguna menekan tombolnya.
+  - Ubah Ukuran Gambar dan Pas Foto: `potong.ts` (hitungan putar, luruskan, potong, dan ukuran; dipakai editor di halaman dan Worker, jadi yang
+    terlihat sama dengan hasilnya; tanpa pelurusan pikselnya disalin persis), `pasfoto.ts` (susunan lembar 4R dan A4 dalam cm), `ukur-proses.ts`
+    (Worker), dan `components/tools/potong.tsx` (editor potong bersama; gambarnya dari perintah `lihat`). Garis bantu wajah hanya SVG di layar.
+    Foto ke CV lewat `titipFoto`/`ambilFoto`, diambil `UploadLogo`.
+  - `/tools/`: `ToolDirectory.tsx` (pencarian dan saringan kelompok; semua kartu ada di HTML awal).
   - `lib/tools/gabung/`: Gabung PDF. Halaman disalin sebagai objek PDF, tidak digambar atau dikompres ulang; tampilannya harus sama persis
     (`tests/e2e/gabung.spec.ts` membandingkan piksel). `pdf.ts` (`periksaPdf`, `bukaPdf`, `gabungan`: formulir dan tanda tangan menjadi
     bagian halaman, isian yang tidak pasti terlihat ditolak, tautan antarhalaman diarahkan ulang, lapisan tersembunyi dijaga, skrip

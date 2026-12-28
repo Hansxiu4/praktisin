@@ -51,7 +51,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
     desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
     keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
-    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
+    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo', 'ubahukuran'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
   },
   {
     id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
@@ -88,6 +88,18 @@ const ALL_TOOLS: ToolDef[] = [
     desc: 'Ubah angka menjadi tulisan huruf untuk kuitansi, invoice, dan cek.',
     keys: 'angka huruf kata ejaan nominal uang konversi pengubah sen',
     rel: { tools: [], docs: ['kuitansi'] },
+  },
+  {
+    id: 'ubahukuran', slug: 'ubah-ukuran-gambar', live: true, name: 'Ubah Ukuran Gambar', short: 'Ubah Ukuran Gambar', icon: 'scaling', col: 'blue', group: 'gambar',
+    desc: 'Ubah lebar dan tinggi gambar dalam piksel atau persen, lalu potong, putar, dan luruskan.',
+    keys: 'resize crop pangkas potong foto rasio 1:1 4:5 16:9 9:16 piksel pixel persen dimensi rotate putar luruskan instagram story',
+    rel: { tools: ['kompres', 'pasfoto'], docs: ['penawaran'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+  },
+  {
+    id: 'pasfoto', slug: 'pas-foto', live: true, name: 'Pas Foto', short: 'Pas Foto', icon: 'square-user-round', col: 'rose', group: 'gambar',
+    desc: 'Buat pas foto 2x3, 3x4, dan 4x6 siap cetak, satuan atau satu lembar 4R dan A4.',
+    keys: 'foto ukuran 2x3 3x4 4x6 cm 300 dpi cetak lembar 4r a4 ktp ijazah lamaran cpns passport photo close up',
+    rel: { tools: ['ubahukuran'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFiles: 1, maxTotalBytes: 25 * 1024 ** 2 },
   },
   {
     id: 'dngjpg', slug: 'dng-ke-jpg', live: true, name: 'DNG ke JPG', short: 'DNG ke JPG', icon: 'aperture', col: 'amber', group: 'gambar',

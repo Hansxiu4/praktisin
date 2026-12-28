@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Crumb } from '@/components/Crumb';
-import { ToolCard } from '@/components/tools/ToolCard';
+import { ToolDirectory } from '@/components/tools/ToolDirectory';
 import { og, SITE_NAME } from '@/lib/site';
-import { toolGroups, toolsPublic } from '@/lib/tools/registry';
+import { toolsPublic } from '@/lib/tools/registry';
 
 const title = 'Tools Online untuk Administrasi';
 const description = 'Tools kecil dari Praktisin untuk melengkapi dokumenmu. Semuanya berjalan langsung di browser, gratis, dan tanpa mendaftar.';
@@ -25,14 +25,7 @@ export default function Page() {
         <p className="lead">Alat kecil untuk gambar, PDF, video, teks, dan QR. Langsung dipakai di browser, tanpa mendaftar.</p>
       </div>
       <div className="wrap" style={{ paddingBlock: '32px 88px' }}>
-        <div className="tgr" id="tgrid">
-          {toolGroups().map(([nama, L]) => (
-            <section key={nama} aria-label={nama}>
-              <h2>{nama}</h2>
-              <div className="grid3">{L.map((t) => <ToolCard key={t.id} tool={t} h="h3" />)}</div>
-            </section>
-          ))}
-        </div>
+        <ToolDirectory />
       </div>
     </div>
   );

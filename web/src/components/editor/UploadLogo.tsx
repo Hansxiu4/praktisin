@@ -1,11 +1,13 @@
 'use client';
 /* Unggah logo, foto, atau tanda tangan. Gambar diproses di perangkat (kanvas), tidak dikirim ke mana pun. */
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Doc } from '@/lib/engine/doc';
 import { renderSvg } from '@/lib/engine/svg';
 import type { Field } from '@/lib/documents/types';
+import { ambilFoto } from '@/lib/tools/titipan';
 import { Icon } from '../Icon';
+import { useToast } from '../Toaster';
 import { fid, useEditor } from './context';
 import { ErrorText } from './fields';
 
@@ -61,18 +63,27 @@ export function UploadLogo({ f, k, value: v }: { f: Field; k: string; value: Img
   const [drag, setDrag] = useState(false);
   const id = fid(k);
   const kind = f.photo ? 'photo' : f.sig ? 'sig' : 'logo';
-  const take = async (file?: File | null) => {
+  const toast = useToast();
+  const take = useCallback(async (file?: File | null) => {
     if (!file) return;
     const bad = imageProblem(file);
-    if (bad) return setErr(k, bad);
+    if (bad) { setErr(k, bad); return; }
     try {
       const img = await processImage(file, kind);
       form.setValue(k, img);
       setErr(k, null);
+      return true;
     } catch {
       setErr(k, 'Gambar tidak bisa dibaca. Coba berkas lain.');
     }
-  };
+  }, [form, k, kind, setErr]);
+  /* foto dari tool Pas Foto, lewat memori dan sekali ambil */
+  useEffect(() => {
+    const foto = kind === 'photo' ? ambilFoto() : null;
+    if (!foto) return;
+    const lama = form.getValues(k);
+    void take(foto).then((ok) => { if (ok) toast('Pas foto dipasang di CV.', 'ok', ['Urungkan', () => form.setValue(k, lama)]); });
+  }, [form, k, kind, take, toast]);
   return (
     <div className="fd" data-f={k}>
       <span className="lb" id={`${id}-l`}>{f.l}</span>

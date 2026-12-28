@@ -96,7 +96,7 @@ export const tahanWorker = (page: Page) => page.addInitScript(() => {
   const kirim = Worker.prototype.postMessage, henti = Worker.prototype.terminate;
   Worker.prototype.postMessage = function (this: Worker, m: { p: { apa: string } }) {
     if (!w.__pekerja.includes(this)) w.__pekerja.push(this);
-    if (m.p.apa === 'periksa' || !w.__tahan) kirim.call(this, m);
+    if (m.p.apa === 'periksa' || m.p.apa === 'lihat' || !w.__tahan) kirim.call(this, m);
   } as typeof kirim;
   Worker.prototype.terminate = function () { w.__henti++; henti.call(this); };
 });
