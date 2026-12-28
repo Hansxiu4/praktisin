@@ -21,6 +21,9 @@ const VIEWS: Record<string, React.ComponentType> = {
   ambilaudio: dynamic(() => import('./AmbilAudioTool').then((m) => m.AmbilAudioTool)),
   aturpdf: dynamic(() => import('./AturPdfTool').then((m) => m.AturPdfTool)),
   pdfgambar: dynamic(() => import('./PdfGambarTool').then((m) => m.PdfGambarTool)),
+  nomorpdf: dynamic(() => import('./NomorTool').then((m) => m.NomorTool)),
+  kuncipdf: dynamic(() => import('./KunciTool').then((m) => m.KunciTool)),
+  zip: dynamic(() => import('./ZipTool').then((m) => m.ZipTool)),
   gabungpdf: dynamic(() => import('./GabungTool').then((m) => m.GabungTool)),
 };
 

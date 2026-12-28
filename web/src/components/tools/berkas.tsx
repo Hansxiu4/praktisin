@@ -101,7 +101,7 @@ export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
 
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
 /** `total` untuk progres: jumlah file, atau jumlah hasil bila satu file menjadi banyak. */
-export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto' | 'aturPdf'>(pekerja: Pekerja) {
+export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto' | 'aturPdf' | 'capPdf' | 'kunciPdf' | 'buatZip'>(pekerja: Pekerja) {
   const toast = useToast();
   const [maju, setMaju] = useState<Maju | null>(null);
   const [hasil, setHasil] = useState<Jawaban[A] | null>(null);

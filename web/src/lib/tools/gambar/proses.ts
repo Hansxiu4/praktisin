@@ -4,8 +4,10 @@
 import type { Hal } from '../atur/halaman';
 import type { FilePdf } from '../atur/pdf';
 import type { InfoPdf } from '../gabung/pdf';
+import type { OpsiCap } from '../nomor/teks';
+import type { Entri, FileZip } from '../zip/zip';
 import { masalahFile } from './batas';
-import { kodekan, lepas, lukis, MAKS_SISI_JPG, periksaHasil, TIPE } from './kanvas';
+import { kodekan, lepas, lukis, MAKS_SISI_JPG, periksaHasil, perkecil, TIPE } from './kanvas';
 import type { HasilKompres, OpsiKompres } from './kompres-proses';
 import { GalatFile, kenali, latin, tolak, type Byte, type Pindah } from './jenis';
 import { namaHasil } from './nama';
@@ -31,8 +33,14 @@ export type Perintah =
   | { apa: 'gabung'; files: { nama: string; isi: Blob; halaman?: number[] }[] }
   /** `skala`: pengurangan resolusi yang dipilih pengguna */
   | { apa: 'kompres'; files: { name: string; file: File; skala?: number }[]; opsi: OpsiKompres }
-  | { apa: 'periksaPdf'; file: File; sandi?: string }
+  | { apa: 'periksaPdf'; file: File; sandi?: string; utuh?: boolean }
   | { apa: 'aturPdf'; files: { name: string; isi: Blob }[]; bagian: Hal[][] }
+  /** `letak`: file ini cuplikan satu halaman untuk pratinjau */
+  | { apa: 'capPdf'; files: { name: string; isi: Blob }[]; logo: File | null; opsi: OpsiCap; letak?: { i: number; jumlah: number } }
+  | { apa: 'kunciPdf'; files: { name: string; isi: Blob }[]; sandi: string }
+  | { apa: 'bukaZip'; file: File }
+  | { apa: 'ambilZip'; file: File; entri: Entri }
+  | { apa: 'buatZip'; files: FileZip[] }
   /** gambar kecil untuk layar editor */
   | { apa: 'lihat'; file: File; sisi: number }
   | { apa: 'ukur'; files: File[]; opsi: OpsiUkur }
@@ -47,6 +55,11 @@ export interface Jawaban {
   gabung: Jawaban['pdf'];
   periksaPdf: InfoPdf;
   aturPdf: FilePdf[];
+  capPdf: FilePdf;
+  kunciPdf: { blob: Blob; halaman: number };
+  bukaZip: Entri[];
+  ambilZip: Blob;
+  buatZip: { blob: Blob; jumlah: number; asal: number };
   lihat: { blob: Blob; w: number; h: number };
   ukur: { hasil: HasilUbah[]; gagal: Gagal[] };
   pasfoto: HasilPasFoto;
@@ -133,6 +146,16 @@ const untukPdf = async (g: Gambar): Promise<Gambar> => {
   return g;
 };
 
+/** Logo watermark: tegak, sRGB, dan paling besar 1.600 px; lebih dari itu tidak terlihat di halaman. */
+const logoPng = async (g: Gambar) => {
+  const s = Math.min(1, 1600 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * s)), h = Math.max(1, Math.round(g.h * s)), k = await lukis(g, false), o = s < 1 ? perkecil(k, w, h, false) : k;
+  const b = await kodekan(o, TIPE.png);
+  lepas(k);
+  lepas(o);
+  await periksaHasil(b, 'png', w, h);
+  return { png: await bacaByte(b!), w, h };
+};
+
 /** Gabung PDF. Mesinnya dimuat hanya saat dibutuhkan, supaya tool gambar tidak ikut membawanya. */
 const periksaGabung = async (file: File, sandi?: string): Promise<Info | InfoPdf> => {
   const [{ jenisGabung }, { periksaPdf }] = await Promise.all([import('../gabung/jenis'), import('../gabung/pdf')]);
@@ -160,8 +183,20 @@ export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perinta
   if (p.apa === 'periksaPdf') {
     const [{ jenisPdf }, { periksaPdf }] = await Promise.all([import('../atur/pdf'), import('../gabung/pdf')]), b = await bacaByte(p.file);
     jenisPdf(b);
-    return periksaPdf(b, p.sandi);
+    return periksaPdf(b, p.sandi, p.utuh);
   }
+  if (p.apa === 'capPdf') {
+    const { capPdf } = await import('../nomor/cap'), f = p.files[0];
+    maju(0, 1, f.name);
+    return capPdf(await bacaByte(f.isi), f.name, p.opsi, p.logo && (await logoPng(await baca(p.logo))), p.letak, () => maju(0, 1, f.name));
+  }
+  if (p.apa === 'kunciPdf') {
+    maju(0, 1, p.files[0].name);
+    return (await import('../gabung/kunci')).kunciPdf(await bacaByte(p.files[0].isi), p.sandi, () => maju(0, 1, p.files[0].name));
+  }
+  if (p.apa === 'bukaZip') return (await import('../zip/zip')).bukaZip(p.file);
+  if (p.apa === 'ambilZip') return (await import('../zip/zip')).ambilZip(p.file, p.entri);
+  if (p.apa === 'buatZip') return (await import('../zip/zip')).buatZip(p.files, (i, nama) => maju(i, p.files.length, nama));
   if (p.apa === 'aturPdf') return (await import('../atur/pdf')).aturPdf(await bacaByte(p.files[0].isi), p.files[0].name, p.bagian, (i, nama) => maju(i, p.bagian.length, nama));
   if (p.apa === 'gabung') return gabung(p.files, maju);
   if (p.apa === 'kompres') {

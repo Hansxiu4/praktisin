@@ -27,7 +27,7 @@ const HILANG = `Isian formulir di PDF ini bisa hilang di file hasil. ${CETAK}`;
 const BUKA = { updateMetadata: false, parseSpeed: 1500 };
 
 /** Galat dari pustaka berarti filenya rusak, kecuali memori yang habis: itu bukan salah filenya. */
-const jaga = async <T>(f: () => Promise<T>): Promise<T> => {
+export const jaga = async <T>(f: () => Promise<T>): Promise<T> => {
   try {
     return await f();
   } catch (e) {
@@ -150,15 +150,16 @@ const tampilan = (L: Lib, a: PDFDict): PDFRawStream | undefined => {
 const adaTulisan = (L: Lib, s: PDFRawStream) => /\bT[jJ]\b|\bDo\b|['"]\s/.test(new TextDecoder('latin1').decode(L.decodePDFRawStream(s).decode()));
 
 /** Catatan formulir dan tanda tangan. Melempar bila ada isian yang tidak bisa dipastikan tetap terlihat. */
-const periksaIsian = (L: Lib, doc: PDFDocument, daun: PDFDict[]): string[] => {
+const periksaIsian = (L: Lib, doc: PDFDocument, daun: PDFDict[], utuh = false): string[] => {
   const F = sub(L, doc.catalog, 'AcroForm'), ulang = !!F && String(isi(L, F, 'NeedAppearances')) === 'true';
-  if (F && isi(L, F, 'XFA') && (!item(L, isi(L, F, 'Fields')).length || String(isi(L, doc.catalog, 'NeedsRendering')) === 'true')) throw new GalatFile(HILANG);
+  if (!utuh && F && isi(L, F, 'XFA') && (!item(L, isi(L, F, 'Fields')).length || String(isi(L, doc.catalog, 'NeedsRendering')) === 'true')) throw new GalatFile(HILANG);
   let kolom = false, ttd = false;
   for (const d of daun)
     for (const a of item(L, isi(L, d, 'Annots'))) {
       if (jenisAnot(L, a) !== '/Widget') continue;
       const jenis = String(warisi(L, a, 'FT') ?? ''), v = warisi(L, a, 'V');
       if (jenis === '/Sig') { ttd ||= !!v; continue; }
+      if (utuh) continue;
       kolom = true;
       if (tersembunyi(L, a) || !v) continue;
       const s = tampilan(L, a);
@@ -176,7 +177,8 @@ const periksaIsian = (L: Lib, doc: PDFDocument, daun: PDFDict[]): string[] => {
   ].filter((s) => !!s) as string[];
 };
 
-export const periksaPdf = (b: Byte, sandi?: string): Promise<InfoPdf> => jaga(async () => {
+/** `utuh`: dokumennya tidak disalin per halaman (Kunci PDF), jadi formulirnya tidak berubah. */
+export const periksaPdf = (b: Byte, sandi?: string, utuh?: boolean): Promise<InfoPdf> => jaga(async () => {
   if (terpotong(b)) throw new GalatFile(TERPOTONG);
   const L = await import('@cantoo/pdf-lib');
   let doc = await L.PDFDocument.load(b, { ...BUKA, ignoreEncryption: true }), bersandi = false, salinan: Blob | undefined;
@@ -191,7 +193,7 @@ export const periksaPdf = (b: Byte, sandi?: string): Promise<InfoPdf> => jaga(as
     salinan = new Blob([(await doc.save({ addDefaultPage: false, updateFieldAppearances: false, objectsPerTick: 1500 })) as Byte], { type: 'application/pdf' });
   }
   const daun = halaman(L, doc);
-  return { jenis: 'pdf', halaman: daun.length, bersandi, isi: salinan, catatan: periksaIsian(L, doc, daun) };
+  return { jenis: 'pdf', halaman: daun.length, bersandi, isi: salinan, catatan: periksaIsian(L, doc, daun, utuh) };
 });
 
 /** Tujuan bernama ("bab3") menjadi tujuan langsung. Kuncinya byte nama dalam heksadesimal. */
@@ -304,7 +306,7 @@ export const gabungan = async (maks = BATAS_GABUNG.halaman) => {
   };
 
   return {
-    halaman: s.halaman,
+    L, doc, halaman: s.halaman,
     gambar(g: Gambar) { muat(1); s.tambah(g); },
     /** Tambahkan halaman terpilih (nomor mulai dari 0; bawaan semua). Halaman yang sudah disalin tidak boleh disalin lagi dari `S`
         yang sama. `putar`: tambahan putaran per halaman terpilih. */

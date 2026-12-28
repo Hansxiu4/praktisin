@@ -40,19 +40,20 @@ export function Sandi({ id, salah: keliru, sibuk, onBuka }: { id: string; salah:
   );
 }
 
-const PERIKSA = (p: Pekerja, file: File): Promise<InfoPdf> => p.minta({ apa: 'periksaPdf', file });
-/** Satu PDF pada satu waktu, sudah diperiksa dan sudah terbuka kuncinya. `siap` kosong selama belum bisa diolah. */
-export function useSatuPdf(pekerja: Pekerja, berubah: () => void, batas: Batas = BATAS_SATU_PDF) {
-  const D = useBerkas<InfoPdf>(pekerja, PERIKSA, berubah, undefined, batas), b = D.daftar[0] as Berkas<InfoPdf> | undefined;
+const PERIKSA = (p: Pekerja, file: File): Promise<InfoPdf> => p.minta({ apa: 'periksaPdf', file }), PERIKSA_UTUH = (p: Pekerja, file: File): Promise<InfoPdf> => p.minta({ apa: 'periksaPdf', file, utuh: true });
+/** Satu PDF pada satu waktu, sudah diperiksa dan sudah terbuka kuncinya. `siap` kosong selama belum bisa diolah.
+    `utuh`: dokumennya tidak disalin per halaman, jadi formulirnya tetap bisa diisi. */
+export function useSatuPdf(pekerja: Pekerja, berubah: () => void, { utuh = false, batas = BATAS_SATU_PDF }: { utuh?: boolean; batas?: Batas } = {}) {
+  const D = useBerkas<InfoPdf>(pekerja, utuh ? PERIKSA_UTUH : PERIKSA, berubah, undefined, batas), b = D.daftar[0] as Berkas<InfoPdf> | undefined;
   const siap = b?.info && !b.info.minta && !b.galat ? { id: b.id, nama: b.name, isi: b.info.isi ?? b.file, halaman: b.info.halaman, bersandi: b.info.bersandi } : null;
-  return { ...D, b, siap };
+  return { ...D, b, siap, utuh };
 }
 export type SatuPdf = Omit<ReturnType<typeof useSatuPdf>, 'kotak'>;
 
 export function PilihPdf({ id, D, pekerja, sibuk, onUbah }: { id: string; D: SatuPdf; pekerja: Pekerja; sibuk: boolean; onUbah: () => void }) {
   const bukaSandi = async (b: Berkas<InfoPdf>, sandi: string) => {
     const li = document.getElementById(`${id}-sandi`)?.closest('li');
-    const x = await pekerja.minta({ apa: 'periksaPdf', file: b.file, sandi }).then((info) => ({ info }), (e: Error) => (e instanceof Batal ? {} : { galat: e.message }));
+    const x = await pekerja.minta({ apa: 'periksaPdf', file: b.file, sandi, utuh: D.utuh }).then((info) => ({ info }), (e: Error) => (e instanceof Batal ? {} : { galat: e.message }));
     onUbah();
     flushSync(() => D.ubah(b.id, x));
     if (li && !li.querySelector('[type=password]')) li.querySelector<HTMLElement>('.bk-d')?.focus(); // kolom sandinya hilang

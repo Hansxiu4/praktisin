@@ -129,6 +129,12 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     gambarnya gagal dibuka selalu diberi peringatan: pdf.js melewatkannya tanpa galat). Data pdf.js disalin `scripts/pdfjs.mjs` ke
     `public/pdfjs/<versi>/` sebelum dev dan build (tidak di git). Skrip PDF tidak pernah dijalankan; quickjs tidak ikut disalin.
     Komponen bersama tool satu PDF: `components/tools/pdf.tsx` (`useSatuPdf`, `PilihPdf`, `usePenampil`, `Lukisan`, `DaftarHasil`).
+  - `lib/tools/nomor/`: Nomor dan Watermark PDF. `teks.ts` (murni, dimuat halaman), `cap.ts` (Worker; letak dihitung menurut halaman yang terlihat lewat
+    `tampak`, isi asli dibungkus menjadi satu objek). Pratinjau memakai `capPdf` yang sama pada satu halaman (`letak`).
+  - Kunci PDF: `lib/tools/gabung/kunci.ts` (AES-256 revisi 6 saja; hasil dibuka kembali tanpa sandi, dengan sandi salah, dan dengan yang benar) dan
+    `sandi-baru.ts`. Pemeriksaannya memakai `utuh`: dokumen tidak disalin per halaman, jadi formulir tetap bisa diisi.
+  - `lib/tools/zip/`: `zip.ts` membaca direktori pusat sendiri; batas bom ada di `BATAS_ISI`, dan isi dibuka per potongan kecil (`SUAP`) sampai ukuran
+    yang tercatat. CRC dicocokkan sebelum file diserahkan. `nama.ts`: jalur dibersihkan, program dan makro ditandai. ZIP contoh: `tests/contoh/zip.ts`.
   - `lib/tools/video/utuh.ts` menelusuri kotak MP4/MOV dan elemen WebM: yang melewati akhir file berarti terpotong (pembaca video melewatinya
     tanpa galat). Panjang menurut header juga dibandingkan. `tests/unit/terpotong.test.ts` memeriksa semua jenis file tool; tambahkan jenis baru di sana.
   - `lib/tools/video/`: Kompres Video, Potong Video, Ambil Audio. Di Worker lewat WebCodecs dan Mediabunny (dikunci persis; ffmpeg.wasm dilarang).

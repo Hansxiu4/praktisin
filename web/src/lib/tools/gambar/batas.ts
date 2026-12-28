@@ -8,6 +8,9 @@ export const BATAS_KOMPRES = { ...BATAS, perFile: 50 * MB };
 export const BATAS_GABUNG = { file: 20, perFile: 50 * MB, total: 100 * MB, halaman: 500 };
 /** Tool yang mengolah satu PDF: Atur PDF dan PDF ke Gambar. */
 export const BATAS_SATU_PDF = { file: 1, perFile: 100 * MB, total: 100 * MB, halaman: 2000 };
+/** Buat ZIP, dan membuka satu ZIP. */
+export const BATAS_ZIP = { file: 100, perFile: 200 * MB, total: 500 * MB };
+export const BATAS_BUKA_ZIP = { file: 1, perFile: 500 * MB, total: 500 * MB };
 /** Foto RAW jauh lebih besar; diproses satu per satu. Piksel tetap mengikuti BATAS. */
 export const BATAS_DNG = { file: 10, perFile: 100 * MB, total: 1000 * MB };
 export type Batas = Pick<typeof BATAS, 'file' | 'perFile' | 'total'>;

@@ -28,11 +28,12 @@ const CRC = (() => {
   }
   return t;
 })();
-export const crc32 = (b: Uint8Array): number => {
-  let c = 0xffffffff;
+/** CRC yang dilanjutkan dari potongan sebelumnya; mulai dari 0xffffffff dan dibalik di akhir. */
+export const crcLanjut = (b: Uint8Array, c: number): number => {
   for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
+  return c;
 };
+export const crc32 = (b: Uint8Array): number => (crcLanjut(b, 0xffffffff) ^ 0xffffffff) >>> 0;
 
 const u32 = (b: Uint8Array, o: number) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
 const put32 = (b: Uint8Array, o: number, v: number) => { b[o] = v >>> 24; b[o + 1] = (v >>> 16) & 255; b[o + 2] = (v >>> 8) & 255; b[o + 3] = v & 255; };

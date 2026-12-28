@@ -4,7 +4,7 @@
 import type { IconKey } from '@/components/Icon';
 import type { WarnaTool } from '@/lib/documents/types';
 
-export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic' | 'dng' | 'mp4' | 'mov' | 'webm';
+export type FileKind = 'pdf' | 'jpg' | 'png' | 'webp' | 'xlsx' | 'csv' | 'heic' | 'dng' | 'mp4' | 'mov' | 'webm' | 'zip';
 
 export interface ToolDef {
   /** tetap, tidak ikut berubah bila slug berubah */
@@ -21,7 +21,7 @@ export interface ToolDef {
   keys: string;
   icon: IconKey;
   col: WarnaTool;
-  group: 'gambar' | 'pdf' | 'teks' | 'qr' | 'massal' | 'video';
+  group: 'gambar' | 'pdf' | 'teks' | 'qr' | 'massal' | 'video' | 'file';
   /** docs juga menampilkan tautan ke tool ini di panduan dokumennya */
   rel: { tools: string[]; docs: string[] };
   /** hanya untuk tool yang menerima file */
@@ -41,7 +41,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
     desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
     keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
-    rel: { tools: ['gambarpdf', 'aturpdf'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
+    rel: { tools: ['gambarpdf', 'aturpdf', 'kuncipdf', 'zip'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
   },
   {
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
@@ -53,7 +53,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
     desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
     keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
-    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo', 'ubahukuran'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
+    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo', 'ubahukuran', 'zip'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
   },
   {
     id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
@@ -107,13 +107,25 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'aturpdf', slug: 'atur-pdf', live: true, name: 'Atur PDF', short: 'Atur PDF', icon: 'layout-grid', col: 'cyan', group: 'pdf',
     desc: 'Putar, hapus, urutkan, dan pisahkan halaman PDF sambil melihat gambar kecilnya.',
     keys: 'split pisah pecah pdf hapus halaman delete rotate putar reorder urutkan susun ekstrak extract ambil halaman organize',
-    rel: { tools: ['gabungpdf', 'pdfgambar'], docs: ['resmi'] }, accept: SATU_PDF,
+    rel: { tools: ['gabungpdf', 'pdfgambar', 'nomorpdf'], docs: ['resmi'] }, accept: SATU_PDF,
   },
   {
     id: 'pdfgambar', slug: 'pdf-ke-gambar', live: true, name: 'PDF ke Gambar', short: 'PDF ke Gambar', icon: 'images', col: 'purple', group: 'pdf',
     desc: 'Ubah halaman PDF menjadi JPG atau PNG pada 150, 300, atau 600 dpi.',
     keys: 'convert konversi pdf to jpg jpeg png image foto halaman 300 dpi resolusi tinggi',
     rel: { tools: ['aturpdf', 'gambarpdf'], docs: ['sertifikat'] }, accept: SATU_PDF,
+  },
+  {
+    id: 'nomorpdf', slug: 'nomor-watermark-pdf', live: true, name: 'Nomor dan Watermark PDF', short: 'Nomor PDF', icon: 'stamp', col: 'brown', group: 'pdf',
+    desc: 'Tambahkan nomor halaman, tulisan seperti RAHASIA, atau logo ke setiap halaman PDF.',
+    keys: 'watermark tanda air cap stempel page number penomoran halaman nomor footer header logo draft salinan confidential',
+    rel: { tools: ['aturpdf', 'kuncipdf'], docs: ['penawaran'] }, accept: SATU_PDF,
+  },
+  {
+    id: 'kuncipdf', slug: 'kunci-pdf', live: true, name: 'Kunci PDF', short: 'Kunci PDF', icon: 'lock-keyhole', col: 'slate', group: 'pdf',
+    desc: 'Beri sandi pada PDF dengan enkripsi AES-256, supaya hanya yang tahu sandinya bisa membuka.',
+    keys: 'password protect encrypt enkripsi proteksi sandi kata sandi gembok aman aes 256 lindungi',
+    rel: { tools: ['nomorpdf', 'gabungpdf'], docs: ['resmi'] }, accept: SATU_PDF,
   },
   {
     id: 'dngjpg', slug: 'dng-ke-jpg', live: true, name: 'DNG ke JPG', short: 'DNG ke JPG', icon: 'aperture', col: 'amber', group: 'gambar',
@@ -139,6 +151,12 @@ const ALL_TOOLS: ToolDef[] = [
     keys: 'extract ekstrak suara musik rekaman rapat video to audio m4a wav aac mp4 mov convert',
     rel: { tools: ['kompresvideo', 'potongvideo'], docs: [] }, accept: VIDEO,
   },
+  {
+    id: 'zip', slug: 'zip', live: true, name: 'Buat dan Buka ZIP', short: 'ZIP', icon: 'file-archive', col: 'olive', group: 'file',
+    desc: 'Satukan banyak file menjadi satu ZIP, atau buka ZIP dan ambil file yang kamu perlukan.',
+    keys: 'zip unzip ekstrak extract compress arsip archive rar kumpulkan bungkus file folder buka',
+    rel: { tools: ['gabungpdf', 'kompres'], docs: [] }, accept: { kinds: ['zip'], maxFiles: 100, maxFileBytes: 200 * 1024 ** 2, maxTotalBytes: 500 * 1024 ** 2 },
+  },
 ];
 
 export const TOOLS: ToolDef[] = ALL_TOOLS.filter((t) => t.live);
@@ -155,7 +173,7 @@ export const MIN_PUBLIC = 3;
 export const toolsPublic = (L: ToolDef[] = TOOLS): boolean => L.length >= MIN_PUBLIC;
 /** Kelompok di halaman /tools/, tanpa kelompok kosong. */
 export const toolGroups = (L: ToolDef[] = TOOLS): [string, ToolDef[]][] =>
-  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Video', ['video']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
+  ([['Gambar', ['gambar']], ['PDF', ['pdf']], ['Video', ['video']], ['File', ['file']], ['Teks dan QR', ['teks', 'qr']]] as [string, ToolDef['group'][]][])
     .map(([nama, g]): [string, ToolDef[]] => [nama, L.filter((t) => g.includes(t.group))]).filter(([, l]) => l.length);
 /** Alamat tools untuk sitemap. */
 export const indexedToolPaths = (L: ToolDef[] = TOOLS): string[] => [...(toolsPublic(L) ? ['/tools/'] : []), ...L.map(toolHref)];

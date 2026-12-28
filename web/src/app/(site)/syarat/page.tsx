@@ -23,6 +23,7 @@ export default function Page() {
       <p>Di Kompres Video, Potong Video, dan Ambil Audio, pakai hanya video yang berhak kamu olah. Kompres Video dan potongan Tepat membuang sebagian data gambar, dan potongan Cepat bisa dimulai sedikit lebih awal dari pilihanmu. Putar hasilnya sampai selesai sebelum menghapus video asli.</p>
       <p>Di Gabung PDF, pakai hanya file yang boleh kamu gabungkan dan sandi yang memang diberikan kepadamu. PDF yang dibatasi pemiliknya ditolak, dan batasannya tidak dibuka. Tanda tangan digital tidak berlaku lagi di hasil gabungan, isian formulir tidak bisa diubah lagi, dan hasilnya tidak bersandi. Periksa jumlah serta urutan halamannya sebelum dikirim, dan simpan file aslinya.</p>
       <p>Ketentuan yang sama berlaku di Atur PDF dan PDF ke Gambar. Bandingkan hasilnya dengan PDF asli sebelum memakainya: font yang tidak disertakan di dalam PDF bisa tampil berbeda di gambar.</p>
+      <p>Untuk Nomor dan Watermark PDF, Kunci PDF, serta Buat dan Buka ZIP: pasang watermark atau logo hanya bila kamu berhak memakainya, dan simpan sandi PDF di tempat aman karena Praktisin tidak bisa memulihkannya. Watermark tidak mencegah orang menyalin isi dokumen. Tanda peringatan di Buka ZIP hanya melihat jenis file dan tidak menggantikan antivirus.</p>
       <h2>Penggunaan yang tidak diperbolehkan</h2>
       <ul>
         <li>Membuat dokumen palsu atau dokumen yang mengatasnamakan pihak lain tanpa izin.</li>
