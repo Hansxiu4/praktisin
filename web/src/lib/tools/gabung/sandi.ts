@@ -7,7 +7,7 @@ import { GalatFile, type Byte } from '../gambar/jenis';
 type Lib = typeof import('@cantoo/pdf-lib');
 type Teks = PDFString | PDFHexString;
 
-export const DIBATASI = 'PDF ini dibatasi pemiliknya, jadi tidak bisa digabung di sini. Minta versi tanpa batasan dari pemilik filenya.';
+export const DIBATASI = 'PDF ini dibatasi pemiliknya, jadi tidak bisa diolah di sini. Minta versi tanpa batasan dari pemilik filenya.';
 const ASING = 'Cara penguncian PDF ini belum didukung. Buka di aplikasi asalnya, lalu simpan tanpa sandi.';
 
 const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];

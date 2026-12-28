@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, ArrowUp, Award, Briefcase, Building2, Calculator, Calendar, Check, ChevronDown, ChevronRight,
   CircleAlert, CircleCheck, Copy, Download, EllipsisVertical, Expand, Eye, FileBadge, FileCheck, FileDown, FileImage, FileText, FileUp, Files, FolderOpen, GraduationCap, IdCard, Image, Info,
   Landmark, LayoutTemplate, Link, List, LoaderCircle, Menu, Minus, MonitorSmartphone, Palette, PenLine, Pencil, Plus, QrCode, Receipt,
-  ReceiptText, RotateCcw, Save, Search, Share2, ShieldCheck, ShoppingBag, Shrink, Smartphone, Aperture, AudioLines, Clapperboard, Scissors, Scaling, SquareUserRound, RotateCw, SpellCheck, Trash2, Truck, Upload, UserRound, X, ZoomIn, ZoomOut,
+  LayoutGrid, Images, ListChecks, Undo2, Redo2, ReceiptText, RotateCcw, Save, Search, Share2, ShieldCheck, ShoppingBag, Shrink, Smartphone, Aperture, AudioLines, Clapperboard, Scissors, Scaling, SquareUserRound, RotateCw, SpellCheck, Trash2, Truck, Upload, UserRound, X, ZoomIn, ZoomOut,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -16,6 +16,7 @@ const MAP = {
   'monitor-smartphone': MonitorSmartphone, palette: Palette, 'pen-line': PenLine, pencil: Pencil, plus: Plus, 'qr-code': QrCode, receipt: Receipt,
   'receipt-text': ReceiptText, 'rotate-ccw': RotateCcw, save: Save, search: Search, 'share-2': Share2, 'shield-check': ShieldCheck,
   'shopping-bag': ShoppingBag, shrink: Shrink, smartphone: Smartphone, aperture: Aperture, 'audio-lines': AudioLines, clapperboard: Clapperboard, scissors: Scissors, scaling: Scaling, 'square-user-round': SquareUserRound, 'rotate-cw': RotateCw, 'spell-check': SpellCheck, 'trash-2': Trash2, truck: Truck, upload: Upload, 'user-round': UserRound, x: X,
+  'layout-grid': LayoutGrid, images: Images, 'list-checks': ListChecks, 'undo-2': Undo2, 'redo-2': Redo2,
   'zoom-in': ZoomIn, 'zoom-out': ZoomOut,
 } satisfies Record<string, LucideIcon>;
 

@@ -1,6 +1,8 @@
 /* Pekerjaan berat tool gambar. Dijalankan di Web Worker (gambar.worker.ts), atau di halaman bila OffscreenCanvas tidak
    tersedia (klien.ts). Satu gambar pada satu waktu; canvas dan ImageBitmap dilepas segera. Resolusi tidak pernah
    diturunkan: bila perangkat tidak sanggup, file itu dinyatakan gagal. */
+import type { Hal } from '../atur/halaman';
+import type { FilePdf } from '../atur/pdf';
 import type { InfoPdf } from '../gabung/pdf';
 import { masalahFile } from './batas';
 import { kodekan, lepas, lukis, MAKS_SISI_JPG, periksaHasil, TIPE } from './kanvas';
@@ -29,6 +31,8 @@ export type Perintah =
   | { apa: 'gabung'; files: { nama: string; isi: Blob; halaman?: number[] }[] }
   /** `skala`: pengurangan resolusi yang dipilih pengguna */
   | { apa: 'kompres'; files: { name: string; file: File; skala?: number }[]; opsi: OpsiKompres }
+  | { apa: 'periksaPdf'; file: File; sandi?: string }
+  | { apa: 'aturPdf'; files: { name: string; isi: Blob }[]; bagian: Hal[][] }
   /** gambar kecil untuk layar editor */
   | { apa: 'lihat'; file: File; sisi: number }
   | { apa: 'ukur'; files: File[]; opsi: OpsiUkur }
@@ -41,6 +45,8 @@ export interface Jawaban {
   periksaGabung: Info | InfoPdf;
   kompres: { hasil: HasilKompres[]; gagal: Gagal[] };
   gabung: Jawaban['pdf'];
+  periksaPdf: InfoPdf;
+  aturPdf: FilePdf[];
   lihat: { blob: Blob; w: number; h: number };
   ukur: { hasil: HasilUbah[]; gagal: Gagal[] };
   pasfoto: HasilPasFoto;
@@ -151,6 +157,12 @@ const gabung = async (files: Extract<Perintah, { apa: 'gabung' }>['files'], maju
 export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perintah['apa']]> => {
   if (p.apa === 'periksa') return periksa(await baca(p.file, p), p.tujuan, p.file.name);
   if (p.apa === 'periksaGabung') return periksaGabung(p.file, p.sandi);
+  if (p.apa === 'periksaPdf') {
+    const [{ jenisPdf }, { periksaPdf }] = await Promise.all([import('../atur/pdf'), import('../gabung/pdf')]), b = await bacaByte(p.file);
+    jenisPdf(b);
+    return periksaPdf(b, p.sandi);
+  }
+  if (p.apa === 'aturPdf') return (await import('../atur/pdf')).aturPdf(await bacaByte(p.files[0].isi), p.files[0].name, p.bagian, (i, nama) => maju(i, p.bagian.length, nama));
   if (p.apa === 'gabung') return gabung(p.files, maju);
   if (p.apa === 'kompres') {
     const { kompresSatu } = await import('./kompres-proses'), hasil: HasilKompres[] = [], nama = new Set<string>();

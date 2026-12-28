@@ -2,7 +2,7 @@
 /* Gabung PDF: urutan file, pilihan halaman, dan sandi per baris. Penggabungannya di lib/tools/gabung/pdf.ts lewat Worker.
    Daftarnya hidup di memori selama tab terbuka (lib/tools/wadah.ts), supaya pengguna bisa membuat dokumen lain lalu kembali. */
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { saveBlob } from '@/lib/export/save';
 import { canShareFiles, shareFiles } from '@/lib/export/share';
@@ -20,6 +20,7 @@ import { Icon } from '../Icon';
 import { useToast } from '../Toaster';
 import { useTenang } from './bersama';
 import { FileDrop, FileList, Galat, PindahTool, Progress, ResultPanel, rinciGambar, useBerkas, useKerja, usePekerja } from './berkas';
+import { Sandi } from './pdf';
 
 type I = Info | InfoPdf;
 type B = Berkas<I>;
@@ -28,32 +29,6 @@ const terkunci = (b: B) => b.info?.jenis === 'pdf' && !!b.info.minta;
 const pilihan = (b: B) => (b.info?.jenis === 'pdf' && !b.info.minta ? bacaRentang(b.rentang ?? '', b.info.halaman) : { halaman: b.info && !terkunci(b) ? [0] : [], galat: '' });
 const lengkap = (b: B) => !!b.info && !b.galat && !terkunci(b) && !pilihan(b).galat;
 const rinci = (i: I) => (i.jenis !== 'pdf' ? `${rinciGambar(i)}, menjadi 1 halaman A4` : i.minta ? ', perlu sandi' : `, ${i.halaman} halaman`);
-
-/** Kotak sandi satu file. Nilainya hanya dibaca dari kolomnya saat Buka ditekan, lalu kolomnya langsung dikosongkan. */
-function Sandi({ b, sibuk, onBuka }: { b: B; sibuk: boolean; onBuka: (sandi: string) => Promise<void> }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [membuka, setMembuka] = useState(false);
-  const salah = b.info?.jenis === 'pdf' && b.info.minta === 'salah' && !membuka, id = `gb-sandi-${b.id}`;
-  const buka = async () => {
-    const el = input.current!, sandi = el.value;
-    if (!sandi || membuka) return el.focus();
-    el.value = '';
-    setMembuka(true);
-    await onBuka(sandi);
-    setMembuka(false);
-    input.current?.focus();
-  };
-  return (
-    <>
-      <label htmlFor={id}>Sandi untuk membuka file ini</label>
-      <div>
-        <input ref={input} id={id} className="inp" type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} readOnly={membuka} disabled={sibuk} aria-invalid={salah || undefined} aria-describedby={`${id}-p`} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void buka(); } }} />
-        <button type="button" className="btn out" disabled={sibuk} aria-busy={membuka || undefined} onClick={() => void buka()}>{membuka ? 'Membuka...' : 'Buka'}</button>
-      </div>
-      <small id={`${id}-p`} role="status" className={salah ? 'bad' : undefined}>{salah ? 'Sandinya belum cocok. Periksa huruf besar dan kecilnya, lalu coba lagi.' : 'Dipakai sekali di browsermu, tidak disimpan.'}</small>
-    </>
-  );
-}
 
 function Rentang({ b, galat, jumlah, sibuk, onUbah }: { b: B; galat: string; jumlah: number; sibuk: boolean; onUbah: (s: string) => void }) {
   const [tenang, tetapkan] = useTenang(galat), id = `gb-hal-${b.id}`, tampil = galat && tenang;
@@ -128,7 +103,7 @@ export function GabungTool() {
                 // kolom di dalam baris yang bisa diseret: menyeret di sini memilih teks, bukan memindahkan baris
                 <div className="gb-i" draggable onDragStart={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                   {b.contoh ? <small className="bk-n">Masih memuat data contoh. Perbaiki dulu di editornya sebelum dikirim.</small> : null}
-                  {kunci ? <Sandi b={b} sibuk={sibuk} onBuka={(s) => bukaSandi(b, s)} /> : null}
+                  {kunci && i ? <Sandi id={`gb-sandi-${b.id}`} salah={i.jenis === 'pdf' && i.minta === 'salah'} sibuk={sibuk} onBuka={(s) => bukaSandi(b, s)} /> : null}
                   {banyak ? <Rentang b={b} galat={pilihan(b).galat} jumlah={pilihan(b).halaman.length} sibuk={sibuk} onUbah={(rentang) => { bersihkan(); D.ubah(b.id, { rentang }); }} /> : null}
                 </div>
               );

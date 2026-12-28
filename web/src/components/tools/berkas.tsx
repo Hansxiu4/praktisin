@@ -49,7 +49,7 @@ export function useBerkas<I = Info>(pekerja: Pekerja, periksaSatu: (p: Pekerja, 
     if (!files.length) return;
     const satu = batas.file === 1, r = terima(satu ? [] : wadah.isi, satu ? files.slice(0, 1) : files, batas); // tool satu file: yang baru menggantikan
     const baru = r.masuk.map((file): Berkas<I> => ({ ...lain, id: wadah.nomorBaru(), file, name: file.name, size: file.size, galat: masalahFile(file.size, batas) || undefined }));
-    setPesan(satu && files.length > 1 ? `Satu foto pada satu waktu. Yang dipakai: ${files[0].name}.` : r.pesan);
+    setPesan(satu && files.length > 1 ? `Satu file pada satu waktu. Yang dipakai: ${files[0].name}.` : r.pesan);
     wadah.aktif?.berubah();
     wadah.pasang((L) => (satu ? baru : [...L, ...baru]));
     wadah.aktif?.periksa(baru.filter((b) => !b.galat));
@@ -100,7 +100,8 @@ export const periksaUntuk = (tujuan: Tujuan) => (p: Pekerja, file: File): Promis
 export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
 
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
-export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto'>(pekerja: Pekerja) {
+/** `total` untuk progres: jumlah file, atau jumlah hasil bila satu file menjadi banyak. */
+export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto' | 'aturPdf'>(pekerja: Pekerja) {
   const toast = useToast();
   const [maju, setMaju] = useState<Maju | null>(null);
   const [hasil, setHasil] = useState<Jawaban[A] | null>(null);
@@ -110,11 +111,11 @@ export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur
   const jalan = useRef(false);
   useEffect(() => { if (kembali) utama.current?.focus(); }, [kembali]);
 
-  const jalankan = async (p: Extract<Perintah, { apa: A }>) => {
+  const jalankan = async (p: Extract<Perintah, { apa: A }>, total = (p as { files: unknown[] }).files.length) => {
     jalan.current = true;
     setGalat('');
     setHasil(null);
-    setMaju({ n: 0, total: (p as { files: unknown[] }).files.length, nama: '' });
+    setMaju({ n: 0, total, nama: '' });
     try {
       setHasil(await pekerja.minta<A>(p, (n, total, nama) => setMaju({ n, total, nama })));
     } catch (e) {

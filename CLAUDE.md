@@ -124,6 +124,11 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     dibuang, hasil dibuka kembali), `sandi.ts` (membedakan sandi pembuka dari sandi pemilik; PDF yang dibatasi pemiliknya ditolak, jangan
     dibuka), `halaman.ts` (rentang), `jenis.ts`, `nama.ts`, `sidik.ts`. PDF bersandi disalin ke memori tanpa kunci; `buangKunci` membuang
     tabel xref lama yang menunjuk `/Encrypt`. Fixture bersandi dibuat `tests/contoh/sandi/buat.py` (qpdf), PDF lain `tests/contoh/pdf.ts`.
+  - `lib/tools/atur/`: Atur PDF dan PDF ke Gambar. `halaman.ts` (susunan, riwayat, pembagian; murni), `pdf.ts` (Worker; menyalin lewat `gabungan`),
+    `penampil.ts` (pdf.js, hanya untuk layar dan gambar; satu-satunya yang boleh memuatnya) dan `ke-gambar.ts` (dpi, batas 50 MP, halaman yang
+    gambarnya gagal dibuka selalu diberi peringatan: pdf.js melewatkannya tanpa galat). Data pdf.js disalin `scripts/pdfjs.mjs` ke
+    `public/pdfjs/<versi>/` sebelum dev dan build (tidak di git). Skrip PDF tidak pernah dijalankan; quickjs tidak ikut disalin.
+    Komponen bersama tool satu PDF: `components/tools/pdf.tsx` (`useSatuPdf`, `PilihPdf`, `usePenampil`, `Lukisan`, `DaftarHasil`).
   - `lib/tools/video/utuh.ts` menelusuri kotak MP4/MOV dan elemen WebM: yang melewati akhir file berarti terpotong (pembaca video melewatinya
     tanpa galat). Panjang menurut header juga dibandingkan. `tests/unit/terpotong.test.ts` memeriksa semua jenis file tool; tambahkan jenis baru di sana.
   - `lib/tools/video/`: Kompres Video, Potong Video, Ambil Audio. Di Worker lewat WebCodecs dan Mediabunny (dikunci persis; ffmpeg.wasm dilarang).

@@ -19,6 +19,8 @@ const VIEWS: Record<string, React.ComponentType> = {
   kompresvideo: dynamic(() => import('./KompresVideoTool').then((m) => m.KompresVideoTool)),
   potongvideo: dynamic(() => import('./PotongVideoTool').then((m) => m.PotongVideoTool)),
   ambilaudio: dynamic(() => import('./AmbilAudioTool').then((m) => m.AmbilAudioTool)),
+  aturpdf: dynamic(() => import('./AturPdfTool').then((m) => m.AturPdfTool)),
+  pdfgambar: dynamic(() => import('./PdfGambarTool').then((m) => m.PdfGambarTool)),
   gabungpdf: dynamic(() => import('./GabungTool').then((m) => m.GabungTool)),
 };
 

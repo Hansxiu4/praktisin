@@ -23,7 +23,7 @@ export interface InfoPdf {
 export interface Sumber { L: Lib; doc: PDFDocument; daun: PDFDict[] }
 
 const CETAK = 'Buka filenya, cetak ke PDF, lalu pilih hasil cetakannya di sini.';
-const HILANG = `Isian formulir di PDF ini bisa hilang bila digabung. ${CETAK}`;
+const HILANG = `Isian formulir di PDF ini bisa hilang di file hasil. ${CETAK}`;
 const BUKA = { updateMetadata: false, parseSpeed: 1500 };
 
 /** Galat dari pustaka berarti filenya rusak, kecuali memori yang habis: itu bukan salah filenya. */
@@ -287,10 +287,10 @@ const siapkan = (S: Sumber, d: PDFDict, tujuan: (o?: PDFObject) => PDFArray | un
 };
 
 /** Dokumen hasil yang diisi satu demi satu. File yang gagal tidak meninggalkan halaman apa pun. */
-export const gabungan = async () => {
+export const gabungan = async (maks = BATAS_GABUNG.halaman) => {
   const s = await susunPdf({ ukuran: 'a4', arah: 'otomatis', margin: 'kecil' }), { L, doc } = s, ctx = doc.context, N = L.PDFName.of;
   const lapis = { OCGs: [] as PDFObject[], OFF: [] as PDFObject[], Order: [] as PDFObject[], RBGroups: [] as PDFObject[], Locked: [] as PDFObject[], AS: [] as PDFObject[] };
-  const muat = (n: number) => { if (s.halaman() + n > BATAS_GABUNG.halaman) throw new GalatFile(`Hasil gabungan maksimal ${BATAS_GABUNG.halaman} halaman. Kurangi file atau pilih sebagian halamannya.`); };
+  const muat = (n: number) => { if (s.halaman() + n > maks) throw new GalatFile(`Hasilnya maksimal ${maks} halaman. Kurangi file atau pilih sebagian halamannya.`); };
 
   /** Lapisan yang disembunyikan di file asal akan tampil bila daftarnya tidak ikut disalin. */
   const salinLapisan = (S: Sumber, salin: <T extends PDFObject>(o: T) => T) => {
@@ -306,8 +306,9 @@ export const gabungan = async () => {
   return {
     halaman: s.halaman,
     gambar(g: Gambar) { muat(1); s.tambah(g); },
-    /** Tambahkan halaman terpilih (nomor mulai dari 0; bawaan semua). `S` tidak boleh dipakai lagi sesudahnya. */
-    pdf: (S: Sumber, pilih: number[] = S.daun.map((_, i) => i), denyut?: () => void) => jaga(async () => {
+    /** Tambahkan halaman terpilih (nomor mulai dari 0; bawaan semua). Halaman yang sudah disalin tidak boleh disalin lagi dari `S`
+        yang sama. `putar`: tambahan putaran per halaman terpilih. */
+    pdf: (S: Sumber, pilih: number[] = S.daun.map((_, i) => i), denyut?: () => void, putar?: number[]) => jaga(async () => {
       muat(pilih.length);
       const tujuan = tujuanBernama(L, S.doc), nomor = new Map(S.daun.map((d, i) => [d as PDFObject, i]));
       const salin = L.PDFObjectCopier.for(S.doc.context, ctx).copy;
@@ -315,6 +316,7 @@ export const gabungan = async () => {
         if (!S.daun[n]) throw new GalatFile(RUSAK);
         if (i % 25 === 0) denyut?.();
         const leaf = salin(siapkan(S, S.daun[n], tujuan, nomor));
+        if (putar?.[i]) leaf.set(N('Rotate'), L.PDFNumber.of((((angka(L, leaf, 'Rotate') + putar[i]) % 360) + 360) % 360));
         return { n, leaf, ref: ctx.register(leaf) };
       });
       // nomor halaman asal di tautan menjadi halaman di hasil; tautan ke halaman yang tidak ikut dibuang
@@ -340,7 +342,7 @@ export const gabungan = async () => {
       }
       const b = await s.selesai();
       const utuh = latin(b, 0, 5) === '%PDF-' && (await bukaPdf(b).then((x) => x.daun.length === s.halaman(), (e) => { if (e instanceof GalatFile) return false; throw e; }));
-      if (!utuh) throw new GalatFile('Hasil gabungan tidak lengkap, jadi tidak disimpan. Coba lagi dengan lebih sedikit file.');
+      if (!utuh) throw new GalatFile('Hasilnya tidak lengkap, jadi tidak disimpan. Coba lagi dengan lebih sedikit halaman.');
       return b;
     },
   };

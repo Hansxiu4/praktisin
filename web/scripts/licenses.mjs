@@ -1,11 +1,11 @@
 /* Menyusun public/licenses/THIRD_PARTY_LICENSES.txt dari dependensi produksi (npm ls --omit=dev).
    Pemakaian: node scripts/licenses.mjs. Jalankan ulang setelah menambah atau memperbarui dependensi.
-   Paket biner khusus platform yang hanya dipakai saat build (@img/*, @next/swc-*) tidak ikut ke situs, jadi dilewati. */
+   Paket biner khusus platform yang hanya dipakai saat build (@img/*, @next/swc-*) dan @napi-rs/canvas (pdf.js di Node) tidak ikut ke situs, jadi dilewati. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-const SKIP = /^(@img\/|@next\/swc-)/;
+const SKIP = /^(@img\/|@next\/swc-|@napi-rs\/)/;
 const dirs = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], { encoding: 'utf8' }).trim().split('\n').slice(1);
 const seen = new Map();
 for (const d of dirs) {

@@ -28,3 +28,15 @@ export const namaHasil = (asli: string, ext: string, dipakai: Set<string>): stri
 
 export const ukuranFile = (n: number): string => (n < 1e6 ? (n ? Math.max(1, Math.round(n / 1024)) : 0) + ' KB' : (n / 1024 ** 2).toFixed(1).replace('.', ',') + ' MB');
 export const ukuranPiksel = (w: number, h: number): string => `${w.toLocaleString('id-ID')} x ${h.toLocaleString('id-ID')} px`;
+
+/** Nama PDF tanpa akhiran, untuk menamai hasilnya. */
+export const dasarNama = (nama: string): string => bersihkanNama(nama, /\.pdf$/i) || 'dokumen';
+/** Nama yang belum dipakai; kembarannya diberi nomor. */
+export const namaUnik = (dasar: string, ext: string, dipakai: Set<string>): string => {
+  for (let i = 1; ; i++) {
+    const s = `${dasar}${i > 1 ? ` (${i})` : ''}.${ext}`;
+    if (dipakai.has(s.toLowerCase())) continue;
+    dipakai.add(s.toLowerCase());
+    return s;
+  }
+};

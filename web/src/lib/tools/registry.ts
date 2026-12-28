@@ -31,6 +31,8 @@ export interface ToolDef {
 /** Sama dengan BATAS di lib/tools/gambar/batas.ts (dijaga tests/unit/gambar.test.ts); Gabung PDF sama dengan BATAS_GABUNG,
     dan video sama dengan BATAS_VIDEO. */
 const VIDEO: ToolDef['accept'] = { kinds: ['mp4', 'mov', 'webm'], maxFiles: 1, maxFileBytes: 1024 ** 3, maxTotalBytes: 1024 ** 3 };
+/** Sama dengan BATAS_SATU_PDF. */
+const SATU_PDF: ToolDef['accept'] = { kinds: ['pdf'], maxFiles: 1, maxFileBytes: 100 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 };
 const GAMBAR = { maxFiles: 20, maxFileBytes: 25 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 };
 
 /** Urutan tampil: beranda memakai enam pertama dan kaki halaman empat pertama. */
@@ -39,13 +41,13 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
     desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
     keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
-    rel: { tools: ['gambarpdf'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
+    rel: { tools: ['gambarpdf', 'aturpdf'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
   },
   {
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
     desc: 'Satukan JPG, PNG, dan WebP menjadi satu PDF. Atur urutan, kertas, dan margin; resolusi tetap.',
     keys: 'convert konversi foto scan jpeg jpg to pdf png webp gabung satukan lampiran',
-    rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg', 'dngjpg', 'kompres'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
+    rel: { tools: ['gabungpdf', 'pdfgambar', 'pngjpg', 'jpgpng', 'heicjpg', 'dngjpg', 'kompres'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
   {
     id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
@@ -100,6 +102,18 @@ const ALL_TOOLS: ToolDef[] = [
     desc: 'Buat pas foto 2x3, 3x4, dan 4x6 siap cetak, satuan atau satu lembar 4R dan A4.',
     keys: 'foto ukuran 2x3 3x4 4x6 cm 300 dpi cetak lembar 4r a4 ktp ijazah lamaran cpns passport photo close up',
     rel: { tools: ['ubahukuran'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFiles: 1, maxTotalBytes: 25 * 1024 ** 2 },
+  },
+  {
+    id: 'aturpdf', slug: 'atur-pdf', live: true, name: 'Atur PDF', short: 'Atur PDF', icon: 'layout-grid', col: 'cyan', group: 'pdf',
+    desc: 'Putar, hapus, urutkan, dan pisahkan halaman PDF sambil melihat gambar kecilnya.',
+    keys: 'split pisah pecah pdf hapus halaman delete rotate putar reorder urutkan susun ekstrak extract ambil halaman organize',
+    rel: { tools: ['gabungpdf', 'pdfgambar'], docs: ['resmi'] }, accept: SATU_PDF,
+  },
+  {
+    id: 'pdfgambar', slug: 'pdf-ke-gambar', live: true, name: 'PDF ke Gambar', short: 'PDF ke Gambar', icon: 'images', col: 'purple', group: 'pdf',
+    desc: 'Ubah halaman PDF menjadi JPG atau PNG pada 150, 300, atau 600 dpi.',
+    keys: 'convert konversi pdf to jpg jpeg png image foto halaman 300 dpi resolusi tinggi',
+    rel: { tools: ['aturpdf', 'gambarpdf'], docs: ['sertifikat'] }, accept: SATU_PDF,
   },
   {
     id: 'dngjpg', slug: 'dng-ke-jpg', live: true, name: 'DNG ke JPG', short: 'DNG ke JPG', icon: 'aperture', col: 'amber', group: 'gambar',

@@ -11,7 +11,7 @@ type Tunggu = { p: Perintah; ok: (v: never) => void; no: (e: Error) => void; maj
 
 /** Gabung PDF dihentikan bila tidak ada kabar selama ini: PDF yang rusak bisa membuat pembacanya berputar tanpa akhir. */
 const MACET = 60, DETAK = 5;
-const dijaga = (p: Perintah) => p.apa === 'gabung' || p.apa === 'periksaGabung';
+const dijaga = (p: Perintah) => /^(gabung|periksaGabung|periksaPdf|aturPdf)$/.test(p.apa);
 
 export class Pekerja {
   private w: Worker | null = null;
@@ -56,7 +56,7 @@ export class Pekerja {
       const [id, t] = this.antre.entries().next().value!;
       if (!dijaga(t.p) || (this.diam += DETAK) < MACET) return;
       // Worker mengerjakan satu per satu, jadi yang macet selalu yang terdepan. Sisanya dilanjutkan di Worker baru.
-      const nama = t.p.apa === 'periksaGabung' ? t.p.file.name : this.sedang, sisa = [...this.antre].filter(([i]) => i !== id);
+      const nama = t.p.apa === 'periksaGabung' || t.p.apa === 'periksaPdf' ? t.p.file.name : this.sedang, sisa = [...this.antre].filter(([i]) => i !== id);
       this.antre.clear();
       this.hentikan();
       t.no(new Error(`${nama ? `${nama} membuat proses macet` : 'Proses macet'} lebih dari ${MACET} detik, jadi dihentikan. ${nama ? 'Hapus file itu, atau cetak ulang ke PDF lalu pilih hasilnya.' : 'Coba lagi dengan lebih sedikit file.'}`));
