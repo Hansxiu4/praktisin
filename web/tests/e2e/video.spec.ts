@@ -370,6 +370,25 @@ test('potong: geseran, tombol posisi video, keyboard, dan isian yang salah', asy
   await expect(utama(page)).toBeEnabled();
 });
 
+test('potong: pemutar yang macet di tengah lompatan dimuat ulang dan sampai di posisi terakhir', async ({ page, browser }) => {
+  // Ditiru: sesudah lompatan pertama pemutar mengaku masih melompat dan tidak pernah selesai, sampai dimuat ulang
+  await page.addInitScript(() => {
+    const P = HTMLMediaElement.prototype, asli = Object.getOwnPropertyDescriptor(P, 'seeking')!, muat = P.load, w = window as unknown as { __muat: number };
+    let macet = true;
+    w.__muat = 0;
+    Object.defineProperty(P, 'seeking', { get(this: HTMLMediaElement) { return (macet && this.currentTime > 0) || asli.get!.call(this); } });
+    window.addEventListener('seeked', (e) => { if (macet) e.stopImmediatePropagation(); }, true);
+    P.load = function () { if (this.currentTime > 0) { macet = false; w.__muat++; } muat.call(this); };
+  });
+  await buka(page, POTONG);
+  await pilih(page, await contoh(browser, 'a.mp4', { detik: 6 }));
+  await page.getByRole('slider', { name: 'Geser awal' }).focus();
+  await page.keyboard.press('PageUp');
+  await page.keyboard.press('PageUp');
+  await expect.poll(() => page.locator('.vd-p video').evaluate((v: HTMLVideoElement) => [v.seeking, v.currentTime.toFixed(1)]), { timeout: 10_000 }).toEqual([false, '2.0']);
+  expect(await page.evaluate(() => (window as unknown as { __muat: number }).__muat)).toBe(1);
+});
+
 /* ---------- Ambil Audio ---------- */
 
 test('audio: M4A menyalin suara asli, WAV membukanya, keduanya dengan waktu yang sama dan tanpa lokasi', async ({ page, browser }) => {
