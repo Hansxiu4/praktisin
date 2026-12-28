@@ -133,6 +133,9 @@ browser; tidak ada backend. Bahasa UI, komentar kode, dan pesan commit: Indonesi
     `tampak`, isi asli dibungkus menjadi satu objek). Pratinjau memakai `capPdf` yang sama pada satu halaman (`letak`).
   - Kunci PDF: `lib/tools/gabung/kunci.ts` (AES-256 revisi 6 saja; hasil dibuka kembali tanpa sandi, dengan sandi salah, dan dengan yang benar) dan
     `sandi-baru.ts`. Pemeriksaannya memakai `utuh`: dokumen tidak disalin per halaman, jadi formulir tetap bisa diisi.
+  - `lib/tools/kecil/`: Kompres PDF. `pdf.ts` hanya mengganti objek gambar (JPG dan titik mentah 8 bit, RGB atau abu-abu) lewat canvas; isi halaman tidak
+    pernah ditulis ulang, jadi teks tetap teks. `ukuran.ts` membaca ukuran tampil gambar dari isi halaman, `aliran.ts` membuka data berikut Predictor
+    (pdf-lib tidak menerapkannya: pakai `uraikan`, bukan `decodePDFRawStream`). Yang tidak pasti aman dibiarkan; hasil yang tidak lebih kecil dibuang.
   - `lib/tools/zip/`: `zip.ts` membaca direktori pusat sendiri; batas bom ada di `BATAS_ISI`, dan isi dibuka per potongan kecil (`SUAP`) sampai ukuran
     yang tercatat. CRC dicocokkan sebelum file diserahkan. `nama.ts`: jalur dibersihkan, program dan makro ditandai. ZIP contoh: `tests/contoh/zip.ts`.
   - `lib/tools/video/utuh.ts` menelusuri kotak MP4/MOV dan elemen WebM: yang melewati akhir file berarti terpotong (pembaca video melewatinya

@@ -475,6 +475,35 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
       ['Apakah isian formulir ikut terlihat?', 'Ya, selama isian itu memang tampil di PDF aslinya.'],
     ],
   },
+  kecilpdf: {
+    title: 'Kompres PDF: Perkecil Hasil Scan',
+    desc: 'Perkecil ukuran PDF dengan mengompres gambarnya saja. Teks tetap bisa dipilih dan dicari, dan prosesnya berjalan di browsermu.',
+    lead: 'Kecilkan PDF yang terlalu berat untuk email atau formulir unggah, tanpa mengubah teksnya menjadi gambar.',
+    heading: 'Cara memperkecil ukuran PDF',
+    partsTitle: 'Memilih kualitas',
+    privasi: 'Dikompres di browsermu. PDF dan sandinya tidak dikirim dan tidak disimpan.',
+    when: [
+      'PDF menjadi berat hampir selalu karena foto dan hasil scan. Satu lembar yang dipindai berwarna bisa lebih besar dari seratus halaman ketikan.',
+      'Pakai saat lampiran ditolak email, atau situs pendaftaran membatasi ukuran unggahan. Penerima pun lebih cepat membukanya di HP dengan sinyal lemah.',
+    ],
+    parts: [
+      ['Tinggi', 'Untuk dokumen yang akan dicetak lagi. Pengurangannya paling sedikit.'],
+      ['Seimbang', 'Cocok untuk sebagian besar scan KTP, ijazah, dan surat yang dibaca di layar.'],
+      ['Kecil', 'Untuk batas unggah yang ketat. Tulisan sangat kecil di hasil scan bisa mulai kabur.'],
+      ['Yang tidak disentuh', 'Teks, garis, tautan, formulir, daftar isi, scan hitam putih, dan gambar berwarna cetak CMYK.'],
+    ],
+    steps: [
+      'Pilih PDF yang ingin dikecilkan.',
+      'Mulai dari Seimbang, lalu klik Kompres PDF.',
+      'Buka hasilnya dan perbesar bagian yang tulisannya paling kecil.',
+      'Bila masih terlalu besar, ulangi dari file asli dengan kualitas Kecil.',
+    ],
+    faq: [
+      ['Mengapa PDF saya tidak mengecil?', 'Kalau isinya hanya ketikan, atau gambarnya sudah pernah dikompres, tidak ada lagi yang bisa dikurangi. Praktisin memberitahumu dan file asli tetap dipakai.'],
+      ['Bisakah menentukan target seperti 200 KB?', 'Belum. Hasilnya bergantung pada jumlah halaman dan isi gambarnya, jadi bandingkan ketiga pilihan.'],
+      ['Bolehkah mengompres hasil yang sudah dikompres?', 'Sebaiknya jangan. Setiap pengulangan mengurangi detail gambar, sedangkan ukurannya hampir tidak berubah. Selalu mulai lagi dari file asli.'],
+    ],
+  },
   nomorpdf: {
     title: 'Nomor Halaman dan Watermark PDF',
     desc: 'Beri nomor halaman atau watermark teks dan logo pada PDF. Atur posisi, format, dan angka awalnya sambil melihat pratinjau di browsermu.',

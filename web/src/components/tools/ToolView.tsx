@@ -23,6 +23,7 @@ const VIEWS: Record<string, React.ComponentType> = {
   pdfgambar: dynamic(() => import('./PdfGambarTool').then((m) => m.PdfGambarTool)),
   nomorpdf: dynamic(() => import('./NomorTool').then((m) => m.NomorTool)),
   kuncipdf: dynamic(() => import('./KunciTool').then((m) => m.KunciTool)),
+  kecilpdf: dynamic(() => import('./KompresPdfTool').then((m) => m.KompresPdfTool)),
   zip: dynamic(() => import('./ZipTool').then((m) => m.ZipTool)),
   gabungpdf: dynamic(() => import('./GabungTool').then((m) => m.GabungTool)),
 };

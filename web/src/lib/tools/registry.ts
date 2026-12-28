@@ -41,7 +41,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'gabungpdf', slug: 'gabung-pdf', live: true, name: 'Gabung PDF', short: 'Gabung PDF', icon: 'files', col: 'navy', group: 'pdf',
     desc: 'Satukan beberapa PDF dan gambar menjadi satu file. Pilih halaman dan atur urutannya.',
     keys: 'merge combine pdf satukan jadikan satu berkas lamaran lampiran ijazah halaman urutan',
-    rel: { tools: ['gambarpdf', 'aturpdf', 'kuncipdf', 'zip'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
+    rel: { tools: ['gambarpdf', 'aturpdf', 'kecilpdf', 'kuncipdf', 'zip'], docs: ['cv', 'lamaran'] }, accept: { kinds: ['pdf', 'jpg', 'png', 'webp'], maxFiles: 20, maxFileBytes: 50 * 1024 ** 2, maxTotalBytes: 100 * 1024 ** 2 },
   },
   {
     id: 'gambarpdf', slug: 'gambar-ke-pdf', live: true, name: 'Gambar ke PDF', short: 'Gambar ke PDF', icon: 'file-up', col: 'maroon', group: 'pdf',
@@ -53,7 +53,7 @@ const ALL_TOOLS: ToolDef[] = [
     id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
     desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
     keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
-    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo', 'ubahukuran', 'zip'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
+    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf', 'kompresvideo', 'ubahukuran', 'kecilpdf', 'zip'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
   },
   {
     id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
@@ -114,6 +114,12 @@ const ALL_TOOLS: ToolDef[] = [
     desc: 'Ubah halaman PDF menjadi JPG atau PNG pada 150, 300, atau 600 dpi.',
     keys: 'convert konversi pdf to jpg jpeg png image foto halaman 300 dpi resolusi tinggi',
     rel: { tools: ['aturpdf', 'gambarpdf'], docs: ['sertifikat'] }, accept: SATU_PDF,
+  },
+  {
+    id: 'kecilpdf', slug: 'kompres-pdf', live: true, name: 'Kompres PDF', short: 'Kompres PDF', icon: 'file-down', col: 'green', group: 'pdf',
+    desc: 'Kecilkan PDF hasil scan dan PDF berfoto. Teksnya tetap teks, bukan gambar.',
+    keys: 'compress perkecil kecilkan ukuran pdf reduce size scan 100kb 200kb 500kb 1mb email unggah syarat',
+    rel: { tools: ['gabungpdf', 'kompres'], docs: ['resmi'] }, accept: SATU_PDF,
   },
   {
     id: 'nomorpdf', slug: 'nomor-watermark-pdf', live: true, name: 'Nomor dan Watermark PDF', short: 'Nomor PDF', icon: 'stamp', col: 'brown', group: 'pdf',

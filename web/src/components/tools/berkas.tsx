@@ -101,7 +101,7 @@ export const rinciGambar = (i: Info) => `, ${ukuranPiksel(i.w, i.h)}`;
 
 /** Satu pekerjaan panjang: progres, Batal, galat, dan hasil. */
 /** `total` untuk progres: jumlah file, atau jumlah hasil bila satu file menjadi banyak. */
-export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto' | 'aturPdf' | 'capPdf' | 'kunciPdf' | 'buatZip'>(pekerja: Pekerja) {
+export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres' | 'ukur' | 'pasfoto' | 'aturPdf' | 'capPdf' | 'kunciPdf' | 'kecilPdf' | 'buatZip'>(pekerja: Pekerja) {
   const toast = useToast();
   const [maju, setMaju] = useState<Maju | null>(null);
   const [hasil, setHasil] = useState<Jawaban[A] | null>(null);
@@ -249,7 +249,7 @@ export function PindahTool({ daftar, sibuk }: { daftar: Berkas<unknown>[]; sibuk
   });
 }
 
-export function Progress({ maju: { n, total, nama }, onBatal }: { maju: Maju; onBatal: () => void }) {
+export function Progress({ maju: { n, total, nama }, satuan = 'file', onBatal }: { maju: Maju; satuan?: string; onBatal: () => void }) {
   const batal = useRef<HTMLButtonElement>(null);
   useEffect(() => { batal.current?.focus(); }, []);
   // diumumkan tiap sekitar seperempat pekerjaan, bukan tiap file
@@ -259,7 +259,7 @@ export function Progress({ maju: { n, total, nama }, onBatal }: { maju: Maju; on
       <p aria-hidden="true"><b>{n} dari {total}</b> {nama ? <bdi>{nama}</bdi> : n === total ? 'Menyelesaikan...' : 'Menyiapkan...'}</p>
       <progress max={total} value={n} aria-label="Progres" />
       <button ref={batal} type="button" className="btn out" onClick={onBatal}><Icon name="x" /> Batal</button>
-      <p className="sr" role="status">Memproses, {ucap} dari {total} file selesai.</p>
+      <p className="sr" role="status">Memproses, {ucap} dari {total} {satuan} selesai.</p>
     </div>
   );
 }

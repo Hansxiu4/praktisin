@@ -11,7 +11,7 @@ type Tunggu = { p: Perintah; ok: (v: never) => void; no: (e: Error) => void; maj
 
 /** Gabung PDF dihentikan bila tidak ada kabar selama ini: PDF yang rusak bisa membuat pembacanya berputar tanpa akhir. */
 const MACET = 60, DETAK = 5;
-const dijaga = (p: Perintah) => /^(gabung|periksaGabung|periksaPdf|aturPdf|capPdf|kunciPdf)$/.test(p.apa);
+const dijaga = (p: Perintah) => /^(gabung|periksaGabung|periksaPdf|aturPdf|capPdf|kunciPdf|kecilPdf)$/.test(p.apa);
 
 export class Pekerja {
   private w: Worker | null = null;

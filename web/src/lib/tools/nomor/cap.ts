@@ -6,6 +6,7 @@ import { bukaPdf, gabungan, jaga } from '../gabung/pdf';
 import { BATAS_SATU_PDF } from '../gambar/batas';
 import { GalatFile, type Byte } from '../gambar/jenis';
 import { dasarNama } from '../gambar/nama';
+import { uraikan } from '../kecil/aliran';
 import type { FilePdf } from '../atur/pdf';
 import { hurufAsing, tulisNomor, type OpsiCap, type OpsiNomor, type OpsiTanda, type Ukuran } from './teks';
 
@@ -53,7 +54,7 @@ const rgb = (h: string) => angka(...[1, 3, 5].map((i) => parseInt(h.slice(i, i +
 const bungkus = (L: Lib, doc: PDFDocument, d: PDFDict) => {
   const N = L.PDFName.of, ctx = doc.context, c = d.lookup(N('Contents')), bagian = c instanceof L.PDFArray ? c.asArray().map((_, i) => c.lookup(i)) : c ? [c] : [];
   const isi = bagian.map((s) => {
-    if (s instanceof L.PDFRawStream) return L.decodePDFRawStream(s).decode();
+    if (s instanceof L.PDFRawStream) return uraikan(L, s);
     if (s instanceof L.PDFContentStream) return s.getUnencodedContents();
     if (s instanceof L.PDFFlateStream) return L.decodePDFRawStream(L.PDFRawStream.of(s.dict, s.getContents())).decode();
     throw new GalatFile('Isi halaman PDF ini tidak bisa dibaca.');

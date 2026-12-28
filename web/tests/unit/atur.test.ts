@@ -65,7 +65,7 @@ describe('susunan halaman', () => {
 
 it('batas satu PDF sama di registry', () => {
   const { file, perFile, total } = BATAS_SATU_PDF;
-  for (const id of ['aturpdf', 'pdfgambar', 'nomorpdf', 'kuncipdf']) expect(TOOLS.find((t) => t.id === id)!.accept).toEqual({ kinds: ['pdf'], maxFiles: file, maxFileBytes: perFile, maxTotalBytes: total });
+  for (const id of ['aturpdf', 'pdfgambar', 'kecilpdf', 'nomorpdf', 'kuncipdf']) expect(TOOLS.find((t) => t.id === id)!.accept).toEqual({ kinds: ['pdf'], maxFiles: file, maxFileBytes: perFile, maxTotalBytes: total });
 });
 it('nama gambar halaman berurutan, dan halaman yang terlalu besar ditolak dengan ukurannya', () => {
   expect([0, 9, 119].map((n) => namaHalaman('a', n, 120, 'jpg'))).toEqual(['a-hal-001.jpg', 'a-hal-010.jpg', 'a-hal-120.jpg']);
