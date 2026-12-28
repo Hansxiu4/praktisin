@@ -46,22 +46,34 @@ const ALL_TOOLS: ToolDef[] = [
     rel: { tools: ['gabungpdf', 'pngjpg', 'jpgpng', 'heicjpg', 'dngjpg', 'kompres'], docs: ['lamaran', 'resmi'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
   {
+    id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
+    desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
+    keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
+    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR, maxFileBytes: 50 * 1024 ** 2 },
+  },
+  {
+    id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
+    desc: 'Buka foto HEIC dari iPhone dan ubah menjadi JPG atau PNG dengan resolusi tetap.',
+    keys: 'convert konversi ubah foto iphone ipad heif hif live photo apple heic to jpg jpeg png',
+    rel: { tools: ['pngjpg', 'gambarpdf', 'dngjpg'], docs: ['lamaran'] }, accept: { kinds: ['heic'], ...GAMBAR },
+  },
+  {
     id: 'pngjpg', slug: 'png-ke-jpg', live: true, name: 'PNG ke JPG', short: 'PNG ke JPG', icon: 'file-image', col: 'emerald', group: 'gambar',
     desc: 'Ubah PNG menjadi JPG kualitas tertinggi dengan resolusi tetap, satu atau banyak sekaligus.',
     keys: 'convert konversi ubah gambar foto jpeg png to jpg screenshot tangkapan layar zip',
     rel: { tools: ['jpgpng', 'gambarpdf', 'heicjpg', 'kompres'], docs: ['cv'] }, accept: { kinds: ['png'], ...GAMBAR },
   },
   {
-    id: 'jpgpng', slug: 'jpg-ke-png', live: true, name: 'JPG ke PNG', short: 'JPG ke PNG', icon: 'image', col: 'indigo', group: 'gambar',
-    desc: 'Ubah JPG menjadi PNG tanpa kehilangan detail tambahan. Resolusi tetap sama dengan aslinya.',
-    keys: 'convert konversi ubah gambar foto jpeg jpg to png zip',
-    rel: { tools: ['pngjpg', 'gambarpdf', 'kompres'], docs: ['sertifikat'] }, accept: { kinds: ['jpg'], ...GAMBAR },
-  },
-  {
     id: 'qr', slug: 'qr-code', live: true, name: 'QR Code Generator', short: 'QR Code', icon: 'qr-code', col: 'violet', group: 'qr',
     desc: 'Buat QR untuk link, teks, WhatsApp, atau WiFi, lalu unduh sebagai PNG, SVG, atau PDF.',
     keys: 'barcode kode batang pindai scan wifi tautan menu stiker cetak',
     rel: { tools: ['whatsapp'], docs: [] },
+  },
+  {
+    id: 'jpgpng', slug: 'jpg-ke-png', live: true, name: 'JPG ke PNG', short: 'JPG ke PNG', icon: 'image', col: 'indigo', group: 'gambar',
+    desc: 'Ubah JPG menjadi PNG tanpa kehilangan detail tambahan. Resolusi tetap sama dengan aslinya.',
+    keys: 'convert konversi ubah gambar foto jpeg jpg to png zip',
+    rel: { tools: ['pngjpg', 'gambarpdf', 'kompres'], docs: ['sertifikat'] }, accept: { kinds: ['jpg'], ...GAMBAR },
   },
   {
     id: 'whatsapp', slug: 'link-whatsapp', live: true, name: 'Link WhatsApp', short: 'Link WhatsApp', icon: 'link', col: 'orange', group: 'teks',
@@ -76,22 +88,10 @@ const ALL_TOOLS: ToolDef[] = [
     rel: { tools: [], docs: ['kuitansi'] },
   },
   {
-    id: 'heicjpg', slug: 'heic-ke-jpg', live: true, name: 'HEIC ke JPG', short: 'HEIC ke JPG', icon: 'smartphone', col: 'pink', group: 'gambar',
-    desc: 'Buka foto HEIC dari iPhone dan ubah menjadi JPG atau PNG dengan resolusi tetap.',
-    keys: 'convert konversi ubah foto iphone ipad heif hif live photo apple heic to jpg jpeg png',
-    rel: { tools: ['pngjpg', 'gambarpdf', 'dngjpg'], docs: ['lamaran'] }, accept: { kinds: ['heic'], ...GAMBAR },
-  },
-  {
     id: 'dngjpg', slug: 'dng-ke-jpg', live: true, name: 'DNG ke JPG', short: 'DNG ke JPG', icon: 'aperture', col: 'amber', group: 'gambar',
     desc: 'Olah foto RAW berformat DNG menjadi JPG, PNG, atau PDF pada resolusi penuh.',
     keys: 'convert konversi ubah raw foto mentah kamera hp android proraw adobe dng to jpg jpeg png pdf',
     rel: { tools: ['heicjpg', 'gambarpdf'], docs: ['penawaran'] }, accept: { kinds: ['dng'], maxFiles: 10, maxFileBytes: 100 * 1024 ** 2, maxTotalBytes: 1000 * 1024 ** 2 },
-  },
-  {
-    id: 'kompres', slug: 'kompres-gambar', live: true, name: 'Kompres Gambar', short: 'Kompres Gambar', icon: 'shrink', col: 'sky', group: 'gambar',
-    desc: 'Perkecil ukuran file JPG, PNG, dan WebP, atau tentukan target seperti 200 KB. Resolusi tetap.',
-    keys: 'compress perkecil kecilkan ukuran file foto 100kb 200kb 500kb 1mb reduce size webp syarat unggah cpns',
-    rel: { tools: ['pngjpg', 'jpgpng', 'gambarpdf'], docs: ['sertifikat'] }, accept: { kinds: ['jpg', 'png', 'webp'], ...GAMBAR },
   },
 ];
 

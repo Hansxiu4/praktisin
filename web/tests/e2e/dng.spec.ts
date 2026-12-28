@@ -1,4 +1,5 @@
 /* DNG ke JPG, PNG, atau PDF. DNG-nya dibuat tests/contoh/dng.ts: sensor Bayer dengan empat bidang warna. */
+import { readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { PDFDict, PDFDocument, PDFName, PDFRawStream } from '@cantoo/pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
@@ -115,6 +116,11 @@ test('varian JPEG XL dimuat hanya saat ada file yang memakainya, dan data rusakn
   for (const u of jxl()) expect(u).toMatch(/flashraw_simd_jxl/);
   await expect(hasil(page)).toContainText('1 JPG siap diunduh');
   await expect(hasil(page)).toContainText(/jxl\.dng.*(rusak|terpotong|belum didukung)/s);
+});
+
+test('hanya varian pengolah RAW yang dipakai yang ikut terbit', () => {
+  const L = readdirSync('out/_next/static/media').filter((f) => /^flashraw.*\.wasm$/.test(f)).map((f) => f.split('.')[0]).sort();
+  expect(L).toEqual(['flashraw', 'flashraw_simd', 'flashraw_simd_jxl']);
 });
 
 test('DNG: Batal menghentikan proses, daftar tetap ada, dan bisa dijalankan lagi', async ({ page }) => {

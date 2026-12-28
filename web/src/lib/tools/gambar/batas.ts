@@ -2,6 +2,8 @@
    dan tests/unit/gabung.test.ts). */
 const MB = 1024 ** 2;
 export const BATAS = { file: 20, perFile: 25 * MB, total: 100 * MB, piksel: 50e6 };
+/** Hasil HEIC ke JPG 48 MP bisa mencapai 40 MB, dan harus bisa langsung dikompres. */
+export const BATAS_KOMPRES = { ...BATAS, perFile: 50 * MB };
 /** Gambar di Gabung PDF tetap mengikuti BATAS per file dan piksel. */
 export const BATAS_GABUNG = { file: 20, perFile: 50 * MB, total: 100 * MB, halaman: 500 };
 /** Foto RAW jauh lebih besar; diproses satu per satu. Piksel tetap mengikuti BATAS. */

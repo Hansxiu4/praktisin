@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       ...Object.fromEntries(['fs', 'path', 'crypto'].map((m) => [m, { browser: './src/lib/tools/gambar/kosong.ts' }])),
       // flashraw hanya berjalan di browser; pintu masuk Node-nya tidak bisa dibundel untuk render HTML
       flashraw: './node_modules/flashraw/dist/browser.js',
+      // varian GPU dan multi-utas tidak pernah dimuat (init memakai threads: false), jadi 16 MB-nya tidak ikut terbit
+      ...Object.fromEntries(['gpu', 'threads', 'threads_jxl'].map((v) => [`./flashraw_simd_${v}.wasm`, './src/lib/tools/gambar/kosong.ts'])),
     },
     rules: {
       '*.css': {

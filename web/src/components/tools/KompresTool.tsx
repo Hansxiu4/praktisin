@@ -2,6 +2,7 @@
 /* Kompres Gambar: mode kualitas atau target ukuran. Pengompresannya di lib/tools/gambar/kompres-proses.ts lewat Worker. */
 import Image from 'next/image';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { BATAS_KOMPRES } from '@/lib/tools/gambar/batas';
 import type { HasilKompres, OpsiKompres } from '@/lib/tools/gambar/kompres-proses';
 import { ukuranPiksel } from '@/lib/tools/gambar/nama';
 import { bacaTarget, type Mutu } from '@/lib/tools/gambar/target';
@@ -61,7 +62,7 @@ export function KompresTool() {
   const adaWebp = useSyncExternalStore(tetap, bisaWebp, () => false);
   const pekerja = usePekerja();
   const { maju, hasil: H, galat, utama, jalankan, batal, bersihkan } = useKerja<'kompres'>(pekerja);
-  const B = useBerkas(pekerja, PERIKSA, bersihkan), isiAwal = B.kotak;
+  const B = useBerkas(pekerja, PERIKSA, bersihkan, undefined, BATAS_KOMPRES), isiAwal = B.kotak;
   const pasang = useCallback((el: HTMLDivElement | null) => {
     kotak.current = el;
     if (el) setP((l) => baca(el, l));
@@ -89,7 +90,7 @@ export function KompresTool() {
 
   return (
     <div className="tb" ref={pasang}>
-      <FileDrop id="p-file" accept="image/jpeg,image/png,image/webp" jenis="Gambar" sibuk={sibuk} ada={!!B.daftar.length} onFile={B.tambah} />
+      <FileDrop id="p-file" accept="image/jpeg,image/png,image/webp" jenis="Gambar" sibuk={sibuk} ada={!!B.daftar.length} batas="Maksimal 20 file, 50 MB per file, 100 MB total, dan 50 MP per gambar." onFile={B.tambah} />
       <Galat>{B.pesan}</Galat>
       {B.daftar.length ? <FileList daftar={B.daftar} sibuk={sibuk} rinci={rinciGambar} onHapus={B.hapus} onHapusSemua={B.hapusSemua} /> : null}
       <PindahTool daftar={B.daftar} sibuk={sibuk} />

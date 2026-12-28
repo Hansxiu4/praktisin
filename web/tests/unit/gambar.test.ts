@@ -1,7 +1,7 @@
 /* Pembacaan file gambar (jenis, struktur, metadata, profil warna, baris PNG), batas, dan nama hasil. */
 import { describe, expect, it } from 'vitest';
 import { apng, chunk, icc, iccp, jpg, png, segmen, sudut, tiff, webpExif, type OpsiPng } from '../contoh/gambar';
-import { BATAS, masalahFile, terima } from '@/lib/tools/gambar/batas';
+import { BATAS, BATAS_KOMPRES, masalahFile, terima } from '@/lib/tools/gambar/batas';
 import { MATRIKS, orientasi, ukuranTegak } from '@/lib/tools/gambar/exif';
 import { lebar, ruangIcc } from '@/lib/tools/gambar/icc';
 import { kenali, tolak, tolakan, type Jenis } from '@/lib/tools/gambar/jenis';
@@ -196,8 +196,11 @@ describe('pemeriksaan gambar', () => {
   });
   it('batas di registry sama dengan yang dipakai tool', () => {
     const L = TOOLS.filter((t) => t.accept && t.id !== 'gabungpdf' && t.id !== 'dngjpg'); // punya batas sendiri (gabung.test.ts dan dng.test.ts)
-    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'pngjpg', 'jpgpng', 'heicjpg', 'kompres']);
-    for (const t of L) expect(t.accept).toMatchObject({ maxFiles: BATAS.file, maxFileBytes: BATAS.perFile, maxTotalBytes: BATAS.total });
+    expect(L.map((t) => t.id)).toEqual(['gambarpdf', 'kompres', 'heicjpg', 'pngjpg', 'jpgpng']);
+    for (const t of L) {
+      const B = t.id === 'kompres' ? BATAS_KOMPRES : BATAS;
+      expect(t.accept).toMatchObject({ maxFiles: B.file, maxFileBytes: B.perFile, maxTotalBytes: B.total });
+    }
   });
 });
 
