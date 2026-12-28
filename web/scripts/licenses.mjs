@@ -2,8 +2,8 @@
    Pemakaian: node scripts/licenses.mjs. Jalankan ulang setelah menambah atau memperbarui dependensi.
    Paket biner khusus platform yang hanya dipakai saat build (@img/*, @next/swc-*) tidak ikut ke situs, jadi dilewati. */
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 
 const SKIP = /^(@img\/|@next\/swc-)/;
 const dirs = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], { encoding: 'utf8' }).trim().split('\n').slice(1);
@@ -13,8 +13,9 @@ for (const d of dirs) {
   const id = `${p.name}@${p.version}`;
   if (SKIP.test(p.name) || seen.has(id)) continue;
   const lic = typeof p.license === 'string' ? p.license : JSON.stringify(p.licenses || p.license || 'UNKNOWN');
-  const files = readdirSync(d).filter((f) => /^(licen[cs]e|copying|notice)/i.test(f)).sort();
-  const text = files.map((f) => readFileSync(join(d, f), 'utf8').trim()).join('\n\n');
+  const files = [d, ...(existsSync(join(d, 'licenses')) ? readdirSync(join(d, 'licenses'), { recursive: true }).map((f) => join(d, 'licenses', f)) : [])]
+    .flatMap((p) => (statSync(p).isDirectory() ? p === d ? readdirSync(d).map((f) => join(d, f)) : [] : [p])).filter((p) => /^(licen[cs]e|copying|notice)/i.test(basename(p)) && statSync(p).isFile()).sort();
+  const text = files.map((f) => readFileSync(f, 'utf8').trim()).join('\n\n');
   seen.set(id, { id, lic, repo: typeof p.repository === 'string' ? p.repository : p.repository?.url || '', text });
 }
 const list = [...seen.values()].sort((a, b) => a.id.localeCompare(b.id));

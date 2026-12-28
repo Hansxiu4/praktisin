@@ -133,7 +133,8 @@ export function useKerja<A extends 'ubah' | 'pdf' | 'gabung' | 'kompres'>(pekerj
   return { maju, hasil, galat, utama, jalankan, batal: () => pekerja.hentikan(), bersihkan };
 }
 
-export function FileDrop({ id, accept, jenis, sibuk, ada, batas = 'Maksimal 20 file, 25 MB per file, 100 MB total, dan 50 MP per gambar.', onFile }: { id: string; accept: string; jenis: string; sibuk: boolean; ada: boolean; batas?: string; onFile: (L: File[]) => void }) {
+/** `satu`: tool yang hanya menerima satu file; file berikutnya menggantikannya. */
+export function FileDrop({ id, satu, accept, jenis, sibuk, ada, batas = 'Maksimal 20 file, 25 MB per file, 100 MB total, dan 50 MP per gambar.', onFile }: { id: string; satu?: boolean; accept: string; jenis: string; sibuk: boolean; ada: boolean; batas?: string; onFile: (L: File[]) => void }) {
   const [seret, setSeret] = useState(false);
   useEffect(() => {
     /* File yang dijatuhkan di mana pun pada halaman ditangkap, supaya browser tidak membukanya dan meninggalkan halaman. */
@@ -153,8 +154,8 @@ export function FileDrop({ id, accept, jenis, sibuk, ada, batas = 'Maksimal 20 f
   }, [onFile, sibuk]);
   return (
     <div className={seret ? 'bk-z bk-drag' : 'bk-z'}>
-      <input type="file" id={id} multiple accept={accept} disabled={sibuk} aria-describedby={`${id}-info`} onChange={(e) => { onFile([...(e.target.files ?? [])]); e.target.value = ''; }} />
-      <label key={String(ada)} className={ada ? 'btn out' : 'btn pri'} htmlFor={id}><Icon name={ada ? 'plus' : 'upload'} /> {ada ? 'Tambah File' : `Pilih File ${jenis}`}</label>
+      <input type="file" id={id} multiple={!satu} accept={accept} disabled={sibuk} aria-describedby={`${id}-info`} onChange={(e) => { onFile([...(e.target.files ?? [])]); e.target.value = ''; }} />
+      <label key={String(ada)} className={ada ? 'btn out' : 'btn pri'} htmlFor={id}><Icon name={ada && !satu ? 'plus' : 'upload'} /> {ada ? (satu ? `Ganti ${jenis}` : 'Tambah File') : `Pilih File ${jenis}`}</label>
       <p className="bk-s">atau seret filenya ke halaman ini</p>
       <p id={`${id}-info`}>{batas}</p>
     </div>

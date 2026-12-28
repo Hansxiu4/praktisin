@@ -32,9 +32,14 @@ dijual tersendiri. Kunci internal `lora` dan `playfair` di kode dan draf hanyala
 - Semua dependensi npm produksi (React, Next.js, fflate, Zod, React Hook Form, Radix UI, Lucide, dan
   turunannya) beserta teks lisensinya tercantum di
   [`web/public/licenses/THIRD_PARTY_LICENSES.txt`](web/public/licenses/THIRD_PARTY_LICENSES.txt),
-  yang dibuat oleh `web/scripts/licenses.mjs`. Selain libheif di bawah ini, semuanya berlisensi permisif (MIT, ISC,
+  yang dibuat oleh `web/scripts/licenses.mjs`. Selain libheif, Mediabunny, dan FFmpeg di bawah ini, semuanya berlisensi permisif (MIT, ISC,
   Apache-2.0, BSD, 0BSD, MPL-2.0/Apache-2.0).
 - **libheif** 1.23.7 dengan **libde265** (LGPL-3.0), lewat paket `libheif-js`: membuka foto HEIC di `/tools/heic-ke-jpg/`.
   Berkas `.wasm`-nya terbit apa adanya, terpisah dari kode aplikasi, dan bisa diganti dengan mengganti paketnya lalu membangun
   ulang. Pemberitahuan serta teks LGPL v3 dan GPL v3 ada di
   [`LGPL-libheif.txt`](web/public/licenses/LGPL-libheif.txt), yang juga terbit di `/licenses/`.
+- **Mediabunny** 1.66.8 dan **@mediabunny/aac-encoder** 1.66.8 (MPL-2.0): membaca dan menulis video di `/tools/kompres-video/`,
+  `/tools/potong-video/`, dan `/tools/ambil-audio/`. Kodenya tidak diubah; sumbernya ada di https://github.com/Vanilagy/mediabunny.
+- **FFmpeg** (LGPL-2.1 atau lebih baru), hanya encoder AAC di dalam `@mediabunny/aac-encoder`, tanpa bagian GPL. Dimuat hanya bila
+  browser tidak bisa membuat suara AAC. Pemberitahuan dan teks lisensinya ada di
+  [`LGPL-ffmpeg.txt`](web/public/licenses/LGPL-ffmpeg.txt), yang juga terbit di `/licenses/`.

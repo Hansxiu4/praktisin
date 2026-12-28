@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: {
     resolveAlias: {
+      // Versi satu berkas dari paket yang sama. Dari modul terpisahnya, Turbopack membuat dua salinan kelas di Worker dan `instanceof` gagal.
+      mediabunny: './node_modules/mediabunny/dist/bundles/mediabunny.mjs',
       // libheif.js menyebut modul Node di cabang yang tidak pernah berjalan di browser
       ...Object.fromEntries(['fs', 'path', 'crypto'].map((m) => [m, { browser: './src/lib/tools/gambar/kosong.ts' }])),
       // flashraw hanya berjalan di browser; pintu masuk Node-nya tidak bisa dibundel untuk render HTML
