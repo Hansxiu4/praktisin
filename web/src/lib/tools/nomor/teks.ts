@@ -1,10 +1,10 @@
 /* Isi nomor halaman dan watermark: murni, dipakai halaman dan Worker. */
-export const FORMAT: [string, string, (n: number, akhir: number) => string][] = [
-  ['angka', '1', (n) => String(n)],
-  ['strip', '- 1 -', (n) => `- ${n} -`],
-  ['hal', 'Halaman 1', (n) => `Halaman ${n}`],
-  ['garis', '1 / 9', (n, a) => `${n} / ${a}`],
-  ['dari', 'Halaman 1 dari 9', (n, a) => `Halaman ${n} dari ${a}`],
+export const FORMAT: [string, (n: number, akhir: number | string) => string][] = [
+  ['angka', (n) => String(n)],
+  ['strip', (n) => `- ${n} -`],
+  ['hal', (n) => `Halaman ${n}`],
+  ['garis', (n, a) => `${n} / ${a}`],
+  ['dari', (n, a) => `Halaman ${n} dari ${a}`],
 ];
 export type Posisi = `${'atas' | 'bawah'}-${'kiri' | 'tengah' | 'kanan'}`;
 export type Ukuran = 'kecil' | 'sedang' | 'besar';
@@ -19,8 +19,12 @@ export const MAKS_MULAI = 99999, MAKS_TANDA = 60;
 /** Tulisan nomor untuk halaman ke-i (mulai 0) dari `jumlah`; kosong bila halaman pertama dilewati. */
 export const tulisNomor = (i: number, jumlah: number, o: Pick<OpsiNomor, 'format' | 'mulai' | 'lewati'>): string => {
   const geser = o.lewati ? 1 : 0;
-  return i < geser ? '' : FORMAT.find((f) => f[0] === o.format)![2](o.mulai + i - geser, o.mulai + jumlah - geser - 1);
+  return i < geser ? '' : FORMAT.find((f) => f[0] === o.format)![1](o.mulai + i - geser, o.mulai + jumlah - geser - 1);
 };
+
+/** Contoh di pilihan format: nomor pertama yang akan tertulis di PDF ini. `jumlah` 0 berarti PDF-nya belum dipilih. */
+export const contohFormat = (jumlah: number, o: Pick<OpsiNomor, 'format' | 'mulai' | 'lewati'>): string =>
+  FORMAT.find((f) => f[0] === o.format)![1](o.mulai, jumlah ? Math.max(o.mulai, o.mulai + jumlah - (o.lewati ? 2 : 1)) : 'total');
 
 /** Huruf yang tidak ada di font bawaan PDF (WinAnsi). Kosong berarti semuanya bisa ditulis. */
 export const hurufAsing = (s: string): string[] => [...new Set(s.match(/[^\x20-\x7e\xa1-\xac\xae-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/gu) ?? [])];

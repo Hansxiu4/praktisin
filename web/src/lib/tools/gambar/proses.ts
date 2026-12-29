@@ -43,6 +43,8 @@ export type Perintah =
   /** `letak`: file ini cuplikan satu halaman untuk pratinjau */
   | { apa: 'capPdf'; files: { name: string; isi: Blob }[]; logo: File | null; opsi: OpsiCap; letak?: { i: number; jumlah: number } }
   | { apa: 'kunciPdf'; files: { name: string; isi: Blob }[]; sandi: string }
+  /** `isi`: salinan yang sudah terbuka dari periksaPdf */
+  | { apa: 'lepasSandi'; files: { name: string; isi: Blob }[]; halaman: number }
   | { apa: 'kecilPdf'; files: { name: string; isi: Blob }[]; mutu: MutuPdf }
   | { apa: 'bacaTabel'; file: File } | { apa: 'bacaTempel'; teks: string }
   | { apa: 'massal'; S: DocState; orang: Orang[]; cara: CaraMassal }
@@ -65,6 +67,7 @@ export interface Jawaban {
   aturPdf: FilePdf[];
   capPdf: FilePdf;
   kunciPdf: { blob: Blob; halaman: number };
+  lepasSandi: { blob: Blob; halaman: number };
   kecilPdf: HasilKecil;
   bacaTabel: InfoTabel;
   bacaTempel: InfoTabel;
@@ -205,6 +208,10 @@ export const kerjakan = async (p: Perintah, maju: Maju): Promise<Jawaban[Perinta
   if (p.apa === 'kunciPdf') {
     maju(0, 1, p.files[0].name);
     return (await import('../gabung/kunci')).kunciPdf(await bacaByte(p.files[0].isi), p.sandi, () => maju(0, 1, p.files[0].name));
+  }
+  if (p.apa === 'lepasSandi') {
+    maju(0, 1, p.files[0].name);
+    return (await import('../gabung/kunci')).lepasSandi(await bacaByte(p.files[0].isi), p.halaman, () => maju(0, 1, p.files[0].name));
   }
   if (p.apa === 'kecilPdf') {
     maju(0, 1, p.files[0].name);

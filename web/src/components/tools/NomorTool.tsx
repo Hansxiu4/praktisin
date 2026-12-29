@@ -2,7 +2,7 @@
 /* Nomor halaman dan watermark PDF. Pratinjaunya dibuat mesin yang sama dengan hasilnya, dari satu halaman yang sedang dilihat. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bacaBulat } from '@/lib/tools/gambar/potong';
-import { FORMAT, hurufAsing, MAKS_MULAI, MAKS_TANDA, tulisNomor, WARNA, type OpsiCap, type OpsiNomor, type OpsiTanda, type Posisi, type Ukuran } from '@/lib/tools/nomor/teks';
+import { contohFormat, FORMAT, hurufAsing, MAKS_MULAI, MAKS_TANDA, tulisNomor, WARNA, type OpsiCap, type OpsiNomor, type OpsiTanda, type Posisi, type Ukuran } from '@/lib/tools/nomor/teks';
 import { Icon } from '../Icon';
 import { Isian, useTenang } from './bersama';
 import { Galat, Progress, useKerja, usePekerja } from './berkas';
@@ -91,7 +91,7 @@ export function NomorTool() {
               <h2 id="nw-hn">Nomor halaman</h2>
               <Pilih nama="nw-posisi" judul="Posisi" kelas="k3 nw-p" L={POSISI} nilai={N.posisi} sibuk={sibuk} onPilih={(posisi) => ubahN({ posisi })} />
               <div className="nw-d">
-                <div className="gb-n"><label htmlFor="nw-format">Format</label><select id="nw-format" className="inp" value={N.format} disabled={sibuk} onChange={(e) => ubahN({ format: e.target.value })}>{FORMAT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+                <div className="gb-n"><label htmlFor="nw-format">Format</label><select id="nw-format" className="inp" value={N.format} disabled={sibuk} onChange={(e) => ubahN({ format: e.target.value })}>{FORMAT.map(([v]) => <option key={v} value={v}>{contohFormat(jumlah, { format: v, mulai: angka || 1, lewati: N.lewati })}</option>)}</select></div>
                 <div className="gb-n"><label htmlFor="nw-mulai">Mulai dari angka</label><Isian id="nw-mulai" className="inp" type="text" inputMode="numeric" autoComplete="off" value={mulai} disabled={sibuk} aria-invalid={!angka || undefined} onIsi={(v) => { setMulai(v); bersihkan(); }} /></div>
               </div>
               <label className="tg"><input id="nw-lewati" type="checkbox" checked={N.lewati} disabled={sibuk} onChange={(e) => ubahN({ lewati: e.target.checked })} /> Lewati halaman pertama (sampul)</label>

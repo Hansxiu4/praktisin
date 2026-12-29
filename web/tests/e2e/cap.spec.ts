@@ -55,6 +55,23 @@ test('Nomor PDF: pratinjau mengikuti posisi dan halaman, sampul dilewati, dan ha
   ok();
 });
 
+test('Nomor PDF: contoh di pilihan format mengikuti jumlah halaman PDF, angka awal, dan sampul', async ({ page }) => {
+  const ok = guard(page), O = page.locator('#nw-format option'), dua = async (a: string, b: string) => { await expect(O.nth(3)).toHaveText(a); await expect(O.nth(4)).toHaveText(b); };
+  await buka(page, NOMOR);
+  await dua('1 / total', 'Halaman 1 dari total');
+  await pilih(page, [f('a.pdf', polos('A', 4))]);
+  await dua('1 / 4', 'Halaman 1 dari 4');
+  await page.locator('#nw-format').selectOption('dari');
+  await page.locator('#nw-mulai').fill('15');
+  await dua('15 / 18', 'Halaman 15 dari 18');
+  await page.getByLabel('Lewati halaman pertama').check();
+  await dua('15 / 17', 'Halaman 15 dari 17');
+  await expect(page.locator('#nw-format')).toHaveValue('dari');
+  await pilih(page, [f('b.pdf', polos('B', 12))]);
+  await dua('15 / 25', 'Halaman 15 dari 25');
+  ok();
+});
+
 test('Watermark: teks dan logo terlihat di pratinjau, isian yang salah dijelaskan', async ({ page }) => {
   const ok = guard(page);
   await buka(page, NOMOR);
@@ -135,6 +152,77 @@ test('Kunci PDF: sandi lama diganti, dan PDF yang dibatasi pemiliknya ditolak', 
   await pilih(page, [f('batas.pdf', sandi('batas-tanpa-sandi'))]);
   await expect(baris(page).locator('.bad')).toBeVisible();
   await expect(utama(page)).toBeDisabled();
+});
+
+const bukaSandi = async (page: Page, s: string) => { await page.getByLabel('Sandi untuk membuka file ini').fill(s); await page.getByRole('button', { name: 'Buka', exact: true }).click(); };
+
+test('Lepas sandi: hanya sesudah sandinya benar, hasilnya terbuka tanpa sandi, dan sandinya tidak tertinggal', async ({ page }) => {
+  const ok = guard(page), lepas = page.getByRole('radio', { name: 'Lepas sandi' });
+  await buka(page, KUNCI);
+  await pilih(page, [f('polos.pdf', polos('A'))]);
+  await expect(baris(page)).toContainText('1 halaman');
+  await expect(lepas).toHaveCount(0);
+  await pilih(page, [f('slip.pdf', sandi('aes-256'))]);
+  await bukaSandi(page, 'keliru');
+  await expect(page.getByText('Sandinya belum cocok.')).toBeVisible();
+  await expect(lepas).toHaveCount(0);
+  await expect(utama(page)).toBeDisabled();
+  await bukaSandi(page, 'rahasia');
+  await expect(page.getByRole('radio', { name: 'Ganti sandi' })).toBeChecked();
+  await lepas.check({ force: true });
+  await expect(page.locator('#kn-satu')).toHaveCount(0);
+  await expect(page.locator('.tb')).toContainText('Siapa pun bisa membuka hasilnya.');
+  await expect(utama(page)).toHaveText('Lepas Sandi');
+  await proses(page);
+  await expect(hasil(page).getByRole('heading')).toHaveText('PDF tanpa sandi siap');
+  const r = await unduh(page, 'Unduh slip-tanpa-sandi.pdf'), d = await PDFDocument.load(new Uint8Array(r.isi));
+  expect([d.isEncrypted, d.getPageCount()]).toEqual([false, 2]);
+  expect(r.isi.toString('latin1')).not.toMatch(/\/Encrypt|AESV3/);
+  expect(await jejak(page)).not.toMatch(/rahasia|slip/);
+  // hasil lama hilang saat pilihannya diubah, dan mengunci tetap bisa
+  await page.getByRole('radio', { name: 'Ganti sandi' }).check({ force: true });
+  await expect(hasil(page)).toHaveCount(0);
+  await expect(utama(page)).toBeDisabled();
+  await page.getByLabel('Sandi baru').fill('sandi baru 1');
+  await page.getByLabel('Ketik sandi sekali lagi').fill('sandi baru 1');
+  await proses(page);
+  await expect(PDFDocument.load(new Uint8Array((await unduh(page, 'Unduh slip-terkunci.pdf')).isi))).rejects.toThrow(/encrypted/);
+  // file berikutnya tidak mewarisi pilihan Lepas sandi
+  await lepas.check({ force: true });
+  await pilih(page, [f('lain.pdf', sandi('rc4-128'))]);
+  await bukaSandi(page, 'rahasia');
+  await expect(page.getByRole('radio', { name: 'Ganti sandi' })).toBeChecked();
+  ok();
+});
+
+test('Lepas sandi: PDF yang dibatasi pemiliknya tetap ditolak walau sandi pembukanya benar', async ({ page }) => {
+  await buka(page, KUNCI);
+  for (const n of ['batas-aes-256', 'batas-rc4']) {
+    await pilih(page, [f(`${n}.pdf`, sandi(n))]);
+    await bukaSandi(page, 'rahasia');
+    await expect(baris(page).locator('.bad')).toContainText('dibatasi pemiliknya');
+    await expect(page.getByRole('radio', { name: 'Lepas sandi' })).toHaveCount(0);
+    await expect(utama(page)).toBeDisabled();
+  }
+});
+
+test('Lepas sandi: dengan keyboard, target sentuh cukup, lolos axe, dan rapi di 360 sampai 1440 px', async ({ page }) => {
+  await buka(page, KUNCI);
+  await pilih(page, [f('slip.pdf', sandi('aes-128'))]);
+  await page.getByLabel('Sandi untuk membuka file ini').fill('rahasia');
+  await page.keyboard.press('Enter');
+  await page.getByRole('radio', { name: 'Ganti sandi' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Lepas sandi' })).toBeChecked();
+  for (const width of [360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}`).toBeLessThanOrEqual(0);
+    for (const l of await page.locator('.tb-gaya label').all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  expect((await new AxeBuilder({ page }).include('.tp').analyze()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  await utama(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(hasil(page).getByRole('heading')).toBeFocused();
 });
 
 /* ---------- ZIP ---------- */

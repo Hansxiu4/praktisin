@@ -4,11 +4,11 @@ import path from 'node:path';
 import { PDFDocument, PDFName, decodePDFRawStream, type PDFRawStream } from '@cantoo/pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it } from 'vitest';
-import { kunciPdf } from '@/lib/tools/gabung/kunci';
+import { kunciPdf, lepasSandi } from '@/lib/tools/gabung/kunci';
 import { periksaPdf } from '@/lib/tools/gabung/pdf';
 import { masalahSandi } from '@/lib/tools/gabung/sandi-baru';
 import { capPdf, letakNomor, letakTanda, tampak } from '@/lib/tools/nomor/cap';
-import { hurufAsing, tulisNomor, type OpsiNomor, type OpsiTanda } from '@/lib/tools/nomor/teks';
+import { contohFormat, FORMAT, hurufAsing, tulisNomor, type OpsiNomor, type OpsiTanda } from '@/lib/tools/nomor/teks';
 import { formulir, pdf, polos } from '../contoh/pdf';
 
 const byte = (b: Buffer) => new Uint8Array(b) as Uint8Array<ArrayBuffer>;
@@ -24,6 +24,17 @@ describe('tulisan nomor', () => {
     expect(t('dari')).toEqual(['Halaman 1 dari 3', 'Halaman 2 dari 3', 'Halaman 3 dari 3']);
     expect(t('garis', 1, true)).toEqual(['', '1 / 2', '2 / 2']);
     expect(t('hal', 10, true)).toEqual(['', 'Halaman 10', 'Halaman 11']);
+  });
+  it('contoh di pilihan format memakai jumlah halaman PDF, bukan angka karangan', () => {
+    const L = (jumlah: number, mulai = 1, lewati = false) => FORMAT.map(([format]) => contohFormat(jumlah, { format, mulai, lewati }));
+    expect(L(24)).toEqual(['1', '- 1 -', 'Halaman 1', '1 / 24', 'Halaman 1 dari 24']);
+    expect(L(1).slice(3)).toEqual(['1 / 1', 'Halaman 1 dari 1']);
+    // sama dengan nomor pertama yang benar-benar tertulis
+    for (const [j, m, l] of [[24, 15, false], [24, 1, true], [2, 7, true]] as const) expect(L(j, m, l)).toEqual(FORMAT.map(([format]) => tulisNomor(l ? 1 : 0, j, { format, mulai: m, lewati: l })));
+    // satu halaman yang dilewati: tidak pernah "1 / 0"
+    expect(L(1, 1, true)[3]).toBe('1 / 1');
+    // belum ada PDF
+    expect(L(0).slice(3)).toEqual(['1 / total', 'Halaman 1 dari total']);
   });
   it('huruf di luar font bawaan disebut, tidak dihapus diam-diam', () => {
     expect(hurufAsing('Contoh: "Résumé" – 50% €')).toEqual([]);
@@ -132,5 +143,46 @@ describe('Kunci PDF', () => {
     expect((await periksaPdf(F, undefined, true)).catatan).toEqual([]);
     expect((await kunciPdf(F, 'Rahasia 123')).halaman).toBeGreaterThan(0);
     await expect(periksaPdf(byte(readFileSync(path.join(__dirname, '../contoh/sandi/batas-tanpa-sandi.pdf'))), undefined, true)).rejects.toThrow(/pemilik|dibatasi/i);
+  });
+});
+
+describe('Lepas sandi', () => {
+  const contoh = (n: string) => byte(readFileSync(path.join(__dirname, '../contoh/sandi', n + '.pdf')));
+  const buka = async (b: Uint8Array<ArrayBuffer>, sandi: string) => { const i = await periksaPdf(b, sandi, true); return { i, b: await isi(i.isi!) }; };
+  /** Dibaca pdf.js, pustaka lain dari yang menulisnya, dan tanpa sandi. */
+  const baca = async (b: Uint8Array) => {
+    const d = await getDocument({ data: new Uint8Array(b), verbosity: 0 }).promise, L: string[] = [];
+    for (let i = 1; i <= d.numPages; i++) L.push((await (await d.getPage(i)).getTextContent()).items.map((x) => ('str' in x ? x.str : '')).join(''));
+    const A = (await (await d.getPage(1)).getAnnotations()) as { url?: string; contentsObj?: { str: string } }[];
+    return { L, url: A.find((a) => a.url)?.url, catatan: A.map((a) => a.contentsObj?.str).filter(Boolean) };
+  };
+
+  it.each(['rc4-40', 'rc4-128', 'rc4-128-padat', 'aes-128', 'aes-128-padat', 'aes-256', 'aes-256-padat'])('%s: hasilnya terbuka tanpa sandi, isinya utuh, dan tanpa sisa enkripsi', async (n) => {
+    const { b, i } = await buka(contoh(n), 'rahasia'), { blob, halaman } = await lepasSandi(b, i.halaman), h = await isi(blob);
+    expect(halaman).toBe(2);
+    expect(blob.type).toBe('application/pdf');
+    const d = await PDFDocument.load(h, { ignoreEncryption: true });
+    expect(d.isEncrypted).toBe(false);
+    expect(d.context.trailerInfo.Encrypt).toBeUndefined();
+    const semua = d.context.enumerateIndirectObjects().map(([, o]) => String(o)).join('\n') + Buffer.from(h).toString('latin1');
+    expect(semua).not.toMatch(/\/Encrypt\b|\/StdCF\b|\/AESV[23]\b|\/CFM\b|\/OE\b|\/UE\b/);
+    const r = await baca(h);
+    expect(r.L).toEqual(['Kunci 1', 'Kunci 2']);
+    expect(r.url).toMatch(/^https:\/\/contoh\.test\/a\(b/);
+    expect(r.catatan).toContain('\u2028 catatan \u0128');
+  });
+  it('bolak-balik: dikunci di sini, lalu dilepas; formulirnya tetap bisa diisi', async () => {
+    const asal = byte(formulir()), kolom = async (b: Uint8Array) => (await PDFDocument.load(b)).getForm().getFields().map((f) => f.getName());
+    const { b, i } = await buka(await isi((await kunciPdf(asal, 'Rahasia 123')).blob), 'Rahasia 123'), h = await isi((await lepasSandi(b, i.halaman)).blob);
+    expect((await kolom(asal)).length).toBeGreaterThan(0);
+    expect(await kolom(h)).toEqual(await kolom(asal));
+  });
+  it('yang masih terkunci atau jumlah halamannya berbeda tidak pernah diserahkan', async () => {
+    for (const n of ['aes-256', 'rc4-40', 'batas-tanpa-sandi', 'bebas-tanpa-sandi']) await expect(lepasSandi(contoh(n), 2), n).rejects.toThrow(/tidak lolos pemeriksaan/);
+    await expect(lepasSandi(byte(polos('A', 3)), 2)).rejects.toThrow(/tidak lolos pemeriksaan/);
+  });
+  it('dibatasi pemiliknya: sandi pembuka saja tidak cukup, jadi tidak ada yang bisa dilepas', async () => {
+    for (const n of ['batas-rc4', 'batas-aes-256']) await expect(periksaPdf(contoh(n), 'rahasia', true), n).rejects.toThrow(/dibatasi pemiliknya/);
+    await expect(periksaPdf(contoh('batas-tanpa-sandi'), undefined, true)).rejects.toThrow(/dibatasi pemiliknya/);
   });
 });

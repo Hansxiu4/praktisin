@@ -565,9 +565,9 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
   },
   kuncipdf: {
     title: 'Kunci PDF dengan Sandi AES-256',
-    desc: 'Pasang sandi pada PDF supaya hanya penerima yang tahu sandinya bisa membuka. Enkripsi AES-256, dikerjakan di browsermu tanpa mengunggah file.',
+    desc: 'Pasang sandi AES-256 pada PDF, atau lepas sandi dari PDF yang sandinya kamu tahu. Dikerjakan di browsermu tanpa mengunggah file.',
     lead: 'Pasang sandi sebelum mengirim slip gaji, kontrak, atau data pribadi.',
-    heading: 'Cara mengunci PDF dengan sandi',
+    heading: 'Cara mengunci PDF dan melepas sandinya',
     partsTitle: 'Yang perlu diketahui',
     privasi: 'Dikunci di browsermu. PDF dan sandinya tidak dikirim dan tidak disimpan.',
     when: [
@@ -577,6 +577,7 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
     parts: [
       ['Enkripsi', 'AES-256 sesuai standar PDF 2.0. Seluruh isi diacak, bukan sekadar ditandai terkunci.'],
       ['Kekuatan sandi', 'Enkripsinya tidak menolong bila sandinya mudah ditebak. Hindari nama, nomor HP, dan tanggal lahir.'],
+      ['Melepas sandi', 'Setelah sandi lamanya cocok, pilih Lepas sandi untuk membuat salinan yang terbuka bagi siapa saja.'],
       ['Izin cetak dan salin', 'Setelah dibuka, penerima bebas mencetak dan menyalin. Batasan semacam itu gampang dilewati, jadi tidak ditawarkan di sini.'],
       ['Aplikasi pembaca', 'Pembaca PDF yang masih diperbarui umumnya mendukungnya. Aplikasi yang sangat lama mungkin gagal membuka.'],
     ],
@@ -588,7 +589,7 @@ export const TOOL_GUIDES: Record<string, ToolGuideText> = {
     ],
     faq: [
       ['Bagaimana kalau sandinya lupa?', 'Tidak ada jalan pintas dan tidak ada salinan sandi. Kunci ulang dari berkas aslinya, jadi jangan menghapus yang asli.'],
-      ['Bisakah melepas sandi dari PDF orang lain?', 'Tidak. Berkas bersandi hanya diterima bila kamu mengetik sandinya, dan yang dibatasi pemiliknya ditolak.'],
+      ['Bisakah melepas sandi yang tidak kuketahui?', 'Tidak. Tool ini tidak menebak sandi: kamu harus mengetik yang benar lebih dulu, dan PDF yang dibatasi pemiliknya ditolak.'],
       ['Apakah formulir di dalamnya tetap bisa diisi?', 'Ya, isi dan formulirnya tidak diubah. Tanda tangan digital perlu dibubuhkan ulang karena berkasnya ditulis kembali.'],
     ],
   },

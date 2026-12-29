@@ -135,8 +135,8 @@ const ALL_TOOLS: ToolDef[] = [
   },
   {
     id: 'kuncipdf', slug: 'kunci-pdf', live: true, name: 'Kunci PDF', short: 'Kunci PDF', icon: 'lock-keyhole', col: 'slate', group: 'pdf',
-    desc: 'Beri sandi pada PDF dengan enkripsi AES-256, supaya hanya yang tahu sandinya bisa membuka.',
-    keys: 'password protect encrypt enkripsi proteksi sandi kata sandi gembok aman aes 256 lindungi',
+    desc: 'Beri sandi AES-256 pada PDF, atau lepas sandi dari PDF yang sandinya kamu tahu.',
+    keys: 'password protect encrypt enkripsi proteksi sandi kata sandi gembok aman aes 256 lindungi lepas hapus buka unlock decrypt remove password',
     rel: { tools: ['nomorpdf', 'gabungpdf'], docs: ['resmi'] }, accept: SATU_PDF,
   },
   {
